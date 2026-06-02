@@ -78,6 +78,11 @@ const resumeLayouts: Array<{
     id: "compact",
     title: "Compact",
     description: "Dense layout for more experience."
+  },
+  {
+    id: "corporate",
+    title: "Corporate",
+    description: "Dark sidebar with structured sections."
   }
 ];
 
@@ -95,7 +100,10 @@ export function ResumeBuilder({
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [mode, setMode] = useState<"ai" | "manual">(resumeId ? "manual" : "ai");
-  const [layout, setLayout] = useState<ResumeLayout>("modern");
+  const [layout, setLayout] = useState<ResumeLayout>(() => {
+    const template = templates.find((item) => item.id === initialValues.templateId);
+    return template?.slug === "corporate" ? "corporate" : "modern";
+  });
   const [isPending, startTransition] = useTransition();
   const form = useForm<ResumeFormInput>({
     resolver: zodResolver(resumeCreateSchema),
@@ -132,6 +140,14 @@ export function ResumeBuilder({
         router.refresh();
       }
     });
+  }
+
+  function selectTemplate(templateId: string) {
+    form.setValue("templateId", templateId || null, { shouldDirty: true });
+    const template = templates.find((item) => item.id === templateId);
+    if (template?.slug === "corporate") {
+      setLayout("corporate");
+    }
   }
 
   async function downloadPdf() {
@@ -215,7 +231,7 @@ export function ResumeBuilder({
             </div>
             <div className="grid gap-3">
               <Label>CV Layout</Label>
-              <div className="grid gap-2 sm:grid-cols-3">
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {resumeLayouts.map((item) => (
                   <button
                     key={item.id}
@@ -241,7 +257,8 @@ export function ResumeBuilder({
               <select
                 id="template"
                 className="h-10 rounded-md border bg-background px-3 text-sm"
-                {...form.register("templateId")}
+                value={form.watch("templateId") ?? ""}
+                onChange={(event) => selectTemplate(event.target.value)}
               >
                 <option value="">Modern default</option>
                 {templates.map((template) => (

@@ -4,6 +4,7 @@ export const defaultTemplates = [
   ["modern", "Modern", "Clean single-column layout with strong headings.", "FREE"],
   ["classic", "Classic", "Traditional resume for conservative industries.", "FREE"],
   ["compact", "Compact", "Dense layout for experienced professionals.", "FREE"],
+  ["corporate", "Corporate", "Two-column professional layout with a dark sidebar.", "FREE"],
   ["technical", "Technical", "Skills-forward engineering template.", "FREE"],
   ["executive", "Executive", "Polished layout for leadership roles.", "FREE"],
   ["creative", "Creative", "Friendly profile-forward resume.", "FREE"],

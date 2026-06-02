@@ -81,6 +81,88 @@ const styles = StyleSheet.create({
     width: "32%",
     borderLeft: "1px solid #e5e7eb",
     paddingLeft: 10
+  },
+  corporatePage: {
+    flexDirection: "row",
+    padding: 0,
+    fontSize: 9.5,
+    fontFamily: "Helvetica",
+    color: "#111827"
+  },
+  corporateSidebar: {
+    width: 172,
+    minHeight: "100%",
+    backgroundColor: "#111827",
+    color: "#ffffff",
+    paddingTop: 34,
+    paddingHorizontal: 20,
+    paddingBottom: 28
+  },
+  corporateMain: {
+    flex: 1,
+    paddingTop: 34,
+    paddingHorizontal: 30,
+    paddingBottom: 28
+  },
+  corporateEyebrow: {
+    fontSize: 8,
+    color: "#cbd5e1",
+    textTransform: "uppercase",
+    marginBottom: 8
+  },
+  corporateName: {
+    fontSize: 22,
+    lineHeight: 1.05,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    marginBottom: 6
+  },
+  corporateHeadline: {
+    color: "#fde68a",
+    fontSize: 10,
+    lineHeight: 1.3,
+    marginBottom: 18
+  },
+  corporateSideSection: {
+    marginTop: 14
+  },
+  corporateSideHeading: {
+    color: "#ffffff",
+    fontSize: 9,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    borderBottom: "1px solid #475569",
+    paddingBottom: 4,
+    marginBottom: 6
+  },
+  corporateSideText: {
+    color: "#e5e7eb",
+    lineHeight: 1.55
+  },
+  corporateMainSection: {
+    marginBottom: 13
+  },
+  corporateMainHeading: {
+    fontSize: 11,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    borderBottom: "1px solid #cbd5e1",
+    paddingBottom: 4,
+    marginBottom: 7
+  },
+  corporateRole: {
+    fontSize: 10.5,
+    fontWeight: 700,
+    textTransform: "uppercase"
+  },
+  corporateCompany: {
+    color: "#475569",
+    fontWeight: 700,
+    marginTop: 2
+  },
+  corporateBody: {
+    lineHeight: 1.5,
+    color: "#334155"
   }
 });
 
@@ -198,6 +280,117 @@ function Projects({ data }: { data: ResumeData }) {
   );
 }
 
+function CorporateSideSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.corporateSideSection}>
+      <Text style={styles.corporateSideHeading}>{title}</Text>
+      <View>{children}</View>
+    </View>
+  );
+}
+
+function CorporateMainSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.corporateMainSection}>
+      <Text style={styles.corporateMainHeading}>{title}</Text>
+      <View>{children}</View>
+    </View>
+  );
+}
+
+function CorporateResume({ data }: { data: ResumeData }) {
+  return (
+    <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
+      <Page size="A4" style={styles.corporatePage}>
+        <View style={styles.corporateSidebar}>
+          <Text style={styles.corporateEyebrow}>Corporate Resume</Text>
+          <Text style={styles.corporateName}>{data.personalInfo.fullName || "Candidate Name"}</Text>
+          <Text style={styles.corporateHeadline}>{data.personalInfo.headline || "Target Role"}</Text>
+
+          <CorporateSideSection title="Contact">
+            {[data.personalInfo.phone, data.personalInfo.email, data.personalInfo.location, data.personalInfo.linkedin]
+              .filter(Boolean)
+              .map((item) => (
+                <Text key={item} style={styles.corporateSideText}>
+                  {item}
+                </Text>
+              ))}
+          </CorporateSideSection>
+
+          <CorporateSideSection title="Skills">
+            {(data.skills.length ? data.skills : ["Customer Service", "Communication", "Teamwork"]).map((skill) => (
+              <Text key={skill} style={styles.corporateSideText}>
+                {skill}
+              </Text>
+            ))}
+          </CorporateSideSection>
+
+          <CorporateSideSection title="Education">
+            {data.education.length ? (
+              data.education.map((item) => (
+                <View key={item.id} style={{ marginBottom: 6 }}>
+                  <Text style={{ color: "#ffffff", fontWeight: 700 }}>{item.degree || "Degree"}</Text>
+                  <Text style={styles.corporateSideText}>{item.school || "School"}</Text>
+                </View>
+              ))
+            ) : (
+              <Text style={styles.corporateSideText}>Education details</Text>
+            )}
+          </CorporateSideSection>
+
+          <CorporateSideSection title="Languages">
+            <Text style={styles.corporateSideText}>
+              {data.languages.length
+                ? data.languages.map((item) => item.name).join(" | ")
+                : "English | Hindi"}
+            </Text>
+          </CorporateSideSection>
+        </View>
+
+        <View style={styles.corporateMain}>
+          <CorporateMainSection title="Summary">
+            <Text style={styles.corporateBody}>{data.summary}</Text>
+          </CorporateMainSection>
+
+          <CorporateMainSection title="Work Experience">
+            {data.experience.map((item) => (
+              <View key={item.id} style={{ marginBottom: 9 }}>
+                <Text style={styles.corporateRole}>{item.role}</Text>
+                <Text style={styles.corporateCompany}>{item.company}</Text>
+                <Text style={{ color: "#64748b", marginTop: 2 }}>
+                  {[item.location, item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" | ")}
+                </Text>
+                {item.bullets.filter(Boolean).map((bullet) => (
+                  <Text key={bullet} style={[styles.bullet, styles.corporateBody]}>
+                    - {bullet}
+                  </Text>
+                ))}
+              </View>
+            ))}
+          </CorporateMainSection>
+
+          {data.projects.length ? (
+            <CorporateMainSection title="Projects">
+              {data.projects.map((project) => (
+                <View key={project.id} style={{ marginBottom: 7 }}>
+                  <Text style={styles.rowTitle}>{project.name}</Text>
+                  <Text style={styles.corporateBody}>{project.description}</Text>
+                </View>
+              ))}
+            </CorporateMainSection>
+          ) : null}
+
+          <CorporateMainSection title="Declaration">
+            <Text style={styles.corporateBody}>
+              I hereby confirm that the above-mentioned information is correct to the best of my knowledge.
+            </Text>
+          </CorporateMainSection>
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
 export function ResumePdfDocument({
   data,
   layout = "modern"
@@ -205,6 +398,10 @@ export function ResumePdfDocument({
   data: ResumeData;
   layout?: ResumeLayout;
 }) {
+  if (layout === "corporate") {
+    return <CorporateResume data={data} />;
+  }
+
   if (layout === "compact") {
     return (
       <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>

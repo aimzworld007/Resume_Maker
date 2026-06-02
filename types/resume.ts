@@ -55,7 +55,7 @@ export type ResumeData = {
   }>;
 };
 
-export type ResumeLayout = "modern" | "classic" | "compact";
+export type ResumeLayout = "modern" | "classic" | "compact" | "corporate";
 
 export type TemplateSummary = {
   id: string;

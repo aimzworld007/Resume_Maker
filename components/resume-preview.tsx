@@ -68,6 +68,28 @@ function SkillsBlock({ data }: { data: ResumeData }) {
   );
 }
 
+function CorporateSidebarSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-5">
+      <h2 className="border-b border-white/25 pb-1 text-[10px] font-bold uppercase tracking-normal text-white">
+        {title}
+      </h2>
+      <div className="mt-2 text-xs leading-5 text-white/85">{children}</div>
+    </section>
+  );
+}
+
+function CorporateMainSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-5">
+      <h2 className="border-b border-slate-300 pb-1 text-xs font-bold uppercase tracking-normal text-slate-900">
+        {title}
+      </h2>
+      <div className="mt-2 text-sm leading-6 text-slate-700">{children}</div>
+    </section>
+  );
+}
+
 export function ResumePreview({
   data,
   layout = "modern"
@@ -75,6 +97,112 @@ export function ResumePreview({
   data: ResumeData;
   layout?: ResumeLayout;
 }) {
+  if (layout === "corporate") {
+    return (
+      <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]">
+        <aside className="bg-slate-900 px-6 py-8 text-white">
+          <div className="mb-8">
+            <p className="text-xs uppercase tracking-normal text-white/60">Corporate Resume</p>
+            <h1 className="mt-2 text-2xl font-bold uppercase leading-tight">
+              {data.personalInfo.fullName || "Candidate Name"}
+            </h1>
+            <p className="mt-2 text-sm text-amber-200">{data.personalInfo.headline || "Target Role"}</p>
+          </div>
+
+          <CorporateSidebarSection title="Contact">
+            <p>{data.personalInfo.phone || "+971 000 000 000"}</p>
+            <p>{data.personalInfo.email || "email@example.com"}</p>
+            <p>{data.personalInfo.location || "Location"}</p>
+            {data.personalInfo.linkedin ? <p>{data.personalInfo.linkedin}</p> : null}
+          </CorporateSidebarSection>
+
+          <CorporateSidebarSection title="Skills">
+            <ul className="space-y-1">
+              {(data.skills.length ? data.skills : ["Customer Service", "Communication", "Teamwork"]).map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
+          </CorporateSidebarSection>
+
+          <CorporateSidebarSection title="Education">
+            <div className="space-y-2">
+              {data.education.length ? (
+                data.education.map((item) => (
+                  <div key={item.id}>
+                    <p className="font-semibold text-white">{item.degree || "Degree"}</p>
+                    <p>{item.school || "School"}</p>
+                  </div>
+                ))
+              ) : (
+                <p>Education details</p>
+              )}
+            </div>
+          </CorporateSidebarSection>
+
+          <CorporateSidebarSection title="Languages">
+            <p>
+              {data.languages.length
+                ? data.languages.map((item) => item.name).join(" | ")
+                : "English | Hindi"}
+            </p>
+          </CorporateSidebarSection>
+        </aside>
+
+        <main className="px-8 py-8">
+          <CorporateMainSection title="Summary">
+            <p>{data.summary || "A concise professional summary will appear here."}</p>
+          </CorporateMainSection>
+
+          <CorporateMainSection title="Work Experience">
+            <div className="space-y-4">
+              {data.experience.length ? (
+                data.experience.map((item) => (
+                  <div key={item.id}>
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h3 className="text-sm font-bold uppercase text-slate-900">{item.role || "Role"}</h3>
+                        <p className="text-xs font-semibold text-slate-600">{item.company || "Company"}</p>
+                      </div>
+                      <p className="text-right text-xs text-slate-500">
+                        {[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" - ")}
+                      </p>
+                    </div>
+                    <ul className="mt-2 list-disc space-y-1 pl-5">
+                      {item.bullets.filter(Boolean).map((bullet) => (
+                        <li key={bullet}>{bullet}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))
+              ) : (
+                <p>Add work experience to complete this corporate CV.</p>
+              )}
+            </div>
+          </CorporateMainSection>
+
+          {data.projects.length ? (
+            <CorporateMainSection title="Projects">
+              <div className="space-y-3">
+                {data.projects.map((project) => (
+                  <div key={project.id}>
+                    <p className="font-semibold text-slate-900">{project.name}</p>
+                    <p>{project.description}</p>
+                  </div>
+                ))}
+              </div>
+            </CorporateMainSection>
+          ) : null}
+
+          <CorporateMainSection title="Declaration">
+            <p>
+              I hereby confirm that the above-mentioned information is correct to the best of my knowledge.
+            </p>
+          </CorporateMainSection>
+        </main>
+      </article>
+    );
+  }
+
   if (layout === "classic") {
     return (
       <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-9 font-serif text-slate-950 shadow-sm">
