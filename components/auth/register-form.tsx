@@ -45,7 +45,19 @@ export function RegisterForm() {
         return;
       }
 
-      await signIn("credentials", { email, password, callbackUrl: "/dashboard" });
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+        callbackUrl: "/dashboard"
+      });
+
+      if (result?.error) {
+        setError("Account created, but automatic login failed. Please login with your new account.");
+        return;
+      }
+
+      window.location.href = "/dashboard";
     });
   }
 
