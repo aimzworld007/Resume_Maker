@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Download, Save } from "lucide-react";
+import { Download, LayoutTemplate, PencilLine, Save, Sparkles } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { AiAssistantModal } from "@/components/ai-assistant-modal";
 import { ResumePreview } from "@/components/resume-preview";
 import { resumeCreateSchema, ResumeFormInput } from "@/schemas/resume";
-import { emptyResumeData, ResumeData, TemplateSummary } from "@/types/resume";
+import { emptyResumeData, ResumeData, ResumeLayout, TemplateSummary } from "@/types/resume";
+import { cn } from "@/lib/utils";
 
 const starter: ResumeFormInput = {
   title: "Untitled Resume",
@@ -42,6 +43,43 @@ const starter: ResumeFormInput = {
   }
 };
 
+const builderModes = [
+  {
+    id: "ai",
+    title: "AI Resume Builder",
+    description: "Generate a complete first draft from career notes.",
+    icon: Sparkles
+  },
+  {
+    id: "manual",
+    title: "Manual Input",
+    description: "Type your own details and build the CV section by section.",
+    icon: PencilLine
+  }
+] as const;
+
+const resumeLayouts: Array<{
+  id: ResumeLayout;
+  title: string;
+  description: string;
+}> = [
+  {
+    id: "modern",
+    title: "Modern",
+    description: "Clean layout with strong headings."
+  },
+  {
+    id: "classic",
+    title: "Classic",
+    description: "Traditional CV style for formal roles."
+  },
+  {
+    id: "compact",
+    title: "Compact",
+    description: "Dense layout for more experience."
+  }
+];
+
 export function ResumeBuilder({
   templates,
   canSave
@@ -50,6 +88,8 @@ export function ResumeBuilder({
   canSave: boolean;
 }) {
   const [message, setMessage] = useState("");
+  const [mode, setMode] = useState<"ai" | "manual">("ai");
+  const [layout, setLayout] = useState<ResumeLayout>("modern");
   const [isPending, startTransition] = useTransition();
   const form = useForm<ResumeFormInput>({
     resolver: zodResolver(resumeCreateSchema),
@@ -62,6 +102,7 @@ export function ResumeBuilder({
   function applyAiData(aiData: ResumeData) {
     form.setValue("data", aiData, { shouldValidate: true, shouldDirty: true });
     form.setValue("title", `${aiData.personalInfo.fullName || "AI"} Resume`);
+    setMessage("AI draft generated. Review it, pick a layout, then download or save.");
   }
 
   function save(values: ResumeFormInput) {
@@ -87,7 +128,7 @@ export function ResumeBuilder({
     const response = await fetch("/api/resumes/pdf", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form.getValues("data"))
+      body: JSON.stringify({ data: form.getValues("data"), layout })
     });
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);
@@ -101,6 +142,52 @@ export function ResumeBuilder({
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(360px,520px)_1fr]">
       <form onSubmit={form.handleSubmit(save)} className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {builderModes.map((item) => {
+            const Icon = item.icon;
+            const active = mode === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setMode(item.id)}
+                className={cn(
+                  "rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary",
+                  active && "border-primary ring-2 ring-primary/20"
+                )}
+                aria-pressed={active}
+              >
+                <span className="flex items-center gap-3">
+                  <span className={cn("rounded-md border p-2", active && "border-primary bg-primary text-primary-foreground")}>
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span>
+                    <span className="block font-semibold">{item.title}</span>
+                    <span className="mt-1 block text-sm text-muted-foreground">{item.description}</span>
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {mode === "ai" ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5" />
+                AI Resume Builder
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Start with AI, then edit any field manually before exporting the CV.
+              </p>
+              <AiAssistantModal onGenerated={applyAiData} triggerLabel="Generate with AI" />
+            </CardContent>
+          </Card>
+        ) : null}
+
         <Card>
           <CardHeader>
             <CardTitle>Resume Details</CardTitle>
@@ -109,6 +196,29 @@ export function ResumeBuilder({
             <div className="grid gap-2">
               <Label htmlFor="title">Title</Label>
               <Input id="title" {...form.register("title")} />
+            </div>
+            <div className="grid gap-3">
+              <Label>CV Layout</Label>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {resumeLayouts.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setLayout(item.id)}
+                    className={cn(
+                      "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",
+                      layout === item.id && "border-primary bg-secondary"
+                    )}
+                    aria-pressed={layout === item.id}
+                  >
+                    <span className="flex items-center gap-2 font-medium">
+                      <LayoutTemplate className="h-4 w-4" />
+                      {item.title}
+                    </span>
+                    <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="template">Template</Label>
@@ -180,7 +290,7 @@ export function ResumeBuilder({
         {message ? <p className="rounded-md bg-secondary p-3 text-sm">{message}</p> : null}
 
         <div className="flex flex-wrap gap-2">
-          <AiAssistantModal onGenerated={applyAiData} />
+          {mode === "manual" ? <AiAssistantModal onGenerated={applyAiData} triggerLabel="Use AI Instead" /> : null}
           <Button type="button" variant="outline" onClick={downloadPdf}>
             <Download className="h-4 w-4" />
             Download PDF
@@ -193,7 +303,7 @@ export function ResumeBuilder({
       </form>
 
       <div className="xl:sticky xl:top-20 xl:self-start">
-        <ResumePreview data={previewData} />
+        <ResumePreview data={previewData} layout={layout} />
       </div>
     </div>
   );

@@ -55,6 +55,8 @@ export type ResumeData = {
   }>;
 };
 
+export type ResumeLayout = "modern" | "classic" | "compact";
+
 export type TemplateSummary = {
   id: string;
   slug: string;
