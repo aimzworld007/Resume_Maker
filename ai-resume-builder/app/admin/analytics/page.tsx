@@ -1,0 +1,22 @@
+import { DashboardShell } from "@/components/dashboard-shell";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { prisma } from "@/lib/prisma";
+
+export default async function AnalyticsPage() {
+  const [atsReports, coverLetters, premiumUsers] = await Promise.all([
+    prisma.atsReport.count(),
+    prisma.coverLetter.count(),
+    prisma.subscription.count({ where: { status: "ACTIVE", plan: { in: ["PREMIUM_MONTHLY", "PREMIUM_YEARLY"] } } })
+  ]);
+
+  return (
+    <DashboardShell>
+      <h1 className="mb-6 text-3xl font-bold">Analytics</h1>
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card><CardHeader><CardTitle>ATS Reports</CardTitle></CardHeader><CardContent className="text-3xl font-bold">{atsReports}</CardContent></Card>
+        <Card><CardHeader><CardTitle>Cover Letters</CardTitle></CardHeader><CardContent className="text-3xl font-bold">{coverLetters}</CardContent></Card>
+        <Card><CardHeader><CardTitle>Premium Users</CardTitle></CardHeader><CardContent className="text-3xl font-bold">{premiumUsers}</CardContent></Card>
+      </div>
+    </DashboardShell>
+  );
+}

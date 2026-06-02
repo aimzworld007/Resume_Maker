@@ -1,0 +1,80 @@
+export type ResumeData = {
+  personalInfo: {
+    fullName: string;
+    headline?: string;
+    email: string;
+    phone?: string;
+    location?: string;
+    website?: string;
+    linkedin?: string;
+    github?: string;
+  };
+  summary: string;
+  experience: Array<{
+    id: string;
+    company: string;
+    role: string;
+    location?: string;
+    startDate: string;
+    endDate?: string;
+    current?: boolean;
+    bullets: string[];
+  }>;
+  education: Array<{
+    id: string;
+    school: string;
+    degree: string;
+    location?: string;
+    startDate?: string;
+    endDate?: string;
+  }>;
+  skills: string[];
+  projects: Array<{
+    id: string;
+    name: string;
+    url?: string;
+    description: string;
+    highlights: string[];
+  }>;
+  certifications: Array<{
+    id: string;
+    name: string;
+    issuer: string;
+    issuedAt?: string;
+  }>;
+  languages: Array<{
+    id: string;
+    name: string;
+    proficiency: string;
+  }>;
+  references: Array<{
+    id: string;
+    name: string;
+    relation: string;
+    contact: string;
+  }>;
+};
+
+export type TemplateSummary = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  tier: "FREE" | "PREMIUM";
+  previewUrl?: string | null;
+};
+
+export const emptyResumeData: ResumeData = {
+  personalInfo: {
+    fullName: "",
+    email: ""
+  },
+  summary: "",
+  experience: [],
+  education: [],
+  skills: [],
+  projects: [],
+  certifications: [],
+  languages: [],
+  references: []
+};

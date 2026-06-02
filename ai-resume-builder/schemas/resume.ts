@@ -1,0 +1,110 @@
+import { z } from "zod";
+
+const optionalUrl = z
+  .string()
+  .trim()
+  .optional()
+  .or(z.literal(""))
+  .refine((value) => !value || /^https?:\/\//i.test(value), {
+    message: "URL must start with http:// or https://"
+  });
+
+export const resumeDataSchema = z.object({
+  personalInfo: z.object({
+    fullName: z.string().trim().min(2).max(120),
+    headline: z.string().trim().max(160).optional().or(z.literal("")),
+    email: z.string().trim().email(),
+    phone: z.string().trim().max(40).optional().or(z.literal("")),
+    location: z.string().trim().max(120).optional().or(z.literal("")),
+    website: optionalUrl,
+    linkedin: optionalUrl,
+    github: optionalUrl
+  }),
+  summary: z.string().trim().min(20).max(1200),
+  experience: z.array(
+    z.object({
+      id: z.string(),
+      company: z.string().trim().min(1).max(120),
+      role: z.string().trim().min(1).max(120),
+      location: z.string().trim().max(120).optional().or(z.literal("")),
+      startDate: z.string().trim().min(1),
+      endDate: z.string().trim().optional().or(z.literal("")),
+      current: z.boolean().optional(),
+      bullets: z.array(z.string().trim().min(1).max(240)).min(1).max(8)
+    })
+  ),
+  education: z.array(
+    z.object({
+      id: z.string(),
+      school: z.string().trim().min(1).max(160),
+      degree: z.string().trim().min(1).max(160),
+      location: z.string().trim().max(120).optional().or(z.literal("")),
+      startDate: z.string().trim().optional().or(z.literal("")),
+      endDate: z.string().trim().optional().or(z.literal(""))
+    })
+  ),
+  skills: z.array(z.string().trim().min(1).max(80)).max(80),
+  projects: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string().trim().min(1).max(120),
+      url: optionalUrl,
+      description: z.string().trim().min(1).max(400),
+      highlights: z.array(z.string().trim().min(1).max(220)).max(6)
+    })
+  ),
+  certifications: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string().trim().min(1).max(140),
+      issuer: z.string().trim().min(1).max(140),
+      issuedAt: z.string().trim().optional().or(z.literal(""))
+    })
+  ),
+  languages: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string().trim().min(1).max(80),
+      proficiency: z.string().trim().min(1).max(80)
+    })
+  ),
+  references: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string().trim().min(1).max(120),
+      relation: z.string().trim().min(1).max(120),
+      contact: z.string().trim().min(1).max(160)
+    })
+  )
+});
+
+export const resumeCreateSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  templateId: z.string().optional().nullable(),
+  data: resumeDataSchema
+});
+
+export const resumeUpdateSchema = resumeCreateSchema.partial().extend({
+  data: resumeDataSchema.optional()
+});
+
+export const aiPromptSchema = z.object({
+  prompt: z.string().trim().min(20).max(5000),
+  targetRole: z.string().trim().max(160).optional()
+});
+
+export const atsSchema = z.object({
+  resumeId: z.string().optional(),
+  data: resumeDataSchema.optional(),
+  jobDescription: z.string().trim().min(20).max(10000)
+});
+
+export const coverLetterSchema = z.object({
+  resumeId: z.string().optional(),
+  data: resumeDataSchema.optional(),
+  jobTitle: z.string().trim().min(2).max(160),
+  company: z.string().trim().min(1).max(160),
+  jobDescription: z.string().trim().max(10000).optional()
+});
+
+export type ResumeFormInput = z.infer<typeof resumeCreateSchema>;

@@ -1,0 +1,47 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+import { analyzeAts } from "@/lib/openai";
+import { isPremium } from "@/lib/permissions";
+import { prisma } from "@/lib/prisma";
+import { rateLimit } from "@/lib/rate-limit";
+import { atsSchema } from "@/schemas/resume";
+import { ResumeData } from "@/types/resume";
+
+export async function POST(request: Request) {
+  const session = await auth();
+  if (!session?.user.id) {
+    return NextResponse.json({ error: "Login required for ATS analysis." }, { status: 401 });
+  }
+
+  const subscriptions = await prisma.subscription.findMany({ where: { userId: session.user.id } });
+  if (!isPremium(subscriptions)) {
+    return NextResponse.json({ error: "Premium subscription required." }, { status: 403 });
+  }
+
+  const limit = rateLimit(`ats:${session.user.id}`, 20, 60 * 60 * 1000);
+  if (!limit.ok) return NextResponse.json({ error: "ATS limit reached." }, { status: 429 });
+
+  const parsed = atsSchema.safeParse(await request.json());
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  }
+
+  const resume = parsed.data.resumeId
+    ? await prisma.resume.findFirst({ where: { id: parsed.data.resumeId, userId: session.user.id } })
+    : null;
+  const data = (parsed.data.data ?? resume?.data) as ResumeData | undefined;
+  if (!data) return NextResponse.json({ error: "Resume data required." }, { status: 400 });
+
+  const report = await analyzeAts(data, parsed.data.jobDescription);
+  const saved = await prisma.atsReport.create({
+    data: {
+      userId: session.user.id,
+      resumeId: resume?.id,
+      jobDescription: parsed.data.jobDescription,
+      score: report.score,
+      findings: report.findings
+    }
+  });
+
+  return NextResponse.json({ report: saved });
+}

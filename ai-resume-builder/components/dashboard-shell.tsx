@@ -1,0 +1,44 @@
+import Link from "next/link";
+import { BarChart3, FileText, LayoutTemplate, Settings, Sparkles, Users } from "lucide-react";
+import { auth } from "@/lib/auth";
+
+const nav = [
+  { href: "/dashboard", label: "Resumes", icon: FileText },
+  { href: "/templates", label: "Templates", icon: LayoutTemplate },
+  { href: "/pricing", label: "Billing", icon: Sparkles },
+  { href: "/admin", label: "Admin", icon: Users },
+  { href: "/admin/templates", label: "Manage Templates", icon: LayoutTemplate },
+  { href: "/admin/payments", label: "Payments", icon: Sparkles },
+  { href: "/admin/subscriptions", label: "Subscriptions", icon: FileText },
+  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/admin/settings", label: "Flags", icon: Settings }
+];
+
+export async function DashboardShell({ children }: { children: React.ReactNode }) {
+  const session = await auth();
+
+  return (
+    <div className="min-h-screen bg-secondary/35">
+      <div className="grid lg:grid-cols-[240px_1fr]">
+        <aside className="border-r bg-background lg:min-h-screen">
+          <div className="border-b p-5 font-semibold">AI Resume Builder</div>
+          <nav className="grid gap-1 p-3">
+            {nav
+              .filter((item) => session?.user.role === "ADMIN" || !item.href.startsWith("/admin"))
+              .map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
+                >
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                </Link>
+              ))}
+          </nav>
+        </aside>
+        <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}
