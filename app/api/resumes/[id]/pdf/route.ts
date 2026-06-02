@@ -6,7 +6,7 @@ import { ResumeData } from "@/types/resume";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
-  if (!session?.user.id) {
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
 

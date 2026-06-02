@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const session = await auth();
   const resumes = await prisma.resume.findMany({
-    where: { userId: session?.user.id, isArchived: false },
+    where: { userId: session?.user?.id, isArchived: false },
     include: { template: true },
     orderBy: { updatedAt: "desc" }
   });

@@ -14,7 +14,7 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   const session = await auth();
-  if (!session?.user.id) {
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Login required for AI rewrite." }, { status: 401 });
   }
 

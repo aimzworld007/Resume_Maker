@@ -11,7 +11,7 @@ const checkoutSchema = z.object({
 
 export async function POST(request: Request) {
   const session = await auth();
-  if (!session?.user.id || !session.user.email) {
+  if (!session?.user?.id || !session.user.email) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
 

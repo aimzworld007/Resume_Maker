@@ -7,7 +7,7 @@ import { resumeCreateSchema } from "@/schemas/resume";
 
 export async function GET() {
   const session = await auth();
-  if (!session?.user.id) {
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
 
@@ -22,7 +22,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const session = await auth();
-  if (!session?.user.id) {
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Guests cannot save resumes." }, { status: 401 });
   }
 

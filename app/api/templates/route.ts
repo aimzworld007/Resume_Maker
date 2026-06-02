@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getActiveTemplates } from "@/lib/template-service";
 
 export async function GET() {
-  const templates = await prisma.template.findMany({
-    where: { isActive: true },
-    orderBy: [{ tier: "asc" }, { name: "asc" }]
-  });
+  const templates = await getActiveTemplates();
 
   return NextResponse.json({ templates });
 }

@@ -1,3 +1,5 @@
+import type { TemplateSummary } from "@/types/resume";
+
 export const defaultTemplates = [
   ["modern", "Modern", "Clean single-column layout with strong headings.", "FREE"],
   ["classic", "Classic", "Traditional resume for conservative industries.", "FREE"],
@@ -12,3 +14,13 @@ export const defaultTemplates = [
   ["premium-apex", "Apex", "Premium executive positioning.", "PREMIUM"],
   ["premium-studio", "Studio", "Premium creative professional layout.", "PREMIUM"]
 ] as const;
+
+export const defaultTemplateSummaries: TemplateSummary[] = defaultTemplates.map(
+  ([slug, name, description, tier]) => ({
+    id: slug,
+    slug,
+    name,
+    description,
+    tier
+  })
+);

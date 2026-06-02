@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { FileText, Moon, Sun } from "lucide-react";
-import { auth } from "@/lib/auth";
+import { getOptionalSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 
 export async function SiteHeader() {
-  const session = await auth();
+  const session = await getOptionalSession();
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">

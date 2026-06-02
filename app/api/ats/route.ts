@@ -9,7 +9,7 @@ import { ResumeData } from "@/types/resume";
 
 export async function POST(request: Request) {
   const session = await auth();
-  if (!session?.user.id) {
+  if (!session?.user?.id) {
     return NextResponse.json({ error: "Login required for ATS analysis." }, { status: 401 });
   }
 

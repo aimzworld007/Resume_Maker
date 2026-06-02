@@ -1,16 +1,12 @@
 import { ResumeBuilder } from "@/components/resume-builder";
 import { SiteHeader } from "@/components/site-header";
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { getOptionalSession } from "@/lib/session";
+import { getActiveTemplates } from "@/lib/template-service";
 
 export const dynamic = "force-dynamic";
 
 export default async function BuilderPage() {
-  const session = await auth();
-  const templates = await prisma.template.findMany({
-    where: { isActive: true },
-    orderBy: [{ tier: "asc" }, { name: "asc" }]
-  });
+  const [session, templates] = await Promise.all([getOptionalSession(), getActiveTemplates()]);
 
   return (
     <div>
@@ -24,7 +20,7 @@ export default async function BuilderPage() {
             </p>
           </div>
         </div>
-        <ResumeBuilder templates={templates} canSave={Boolean(session?.user.id)} />
+        <ResumeBuilder templates={templates} canSave={Boolean(session?.user?.id)} />
       </main>
     </div>
   );

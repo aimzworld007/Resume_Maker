@@ -8,7 +8,7 @@ import { resumeCreateSchema, resumeUpdateSchema } from "@/schemas/resume";
 
 export async function saveResume(input: unknown) {
   const session = await auth();
-  if (!session?.user.id) {
+  if (!session?.user?.id) {
     throw new Error("Guests can preview and download resumes, but must log in to save.");
   }
 
@@ -48,7 +48,7 @@ export async function saveResume(input: unknown) {
 
 export async function updateResume(id: string, input: unknown) {
   const session = await auth();
-  if (!session?.user.id) throw new Error("Authentication required.");
+  if (!session?.user?.id) throw new Error("Authentication required.");
 
   const existing = await prisma.resume.findFirst({
     where: { id, userId: session.user.id }
