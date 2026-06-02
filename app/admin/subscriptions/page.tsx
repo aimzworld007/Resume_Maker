@@ -1,6 +1,8 @@
 import { DashboardShell } from "@/components/dashboard-shell";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminSubscriptionsPage() {
   const subscriptions = await prisma.subscription.findMany({
     include: { user: true },

@@ -2,6 +2,8 @@ import { SiteHeader } from "@/components/site-header";
 import { TemplateGallery } from "@/components/template-gallery";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export default async function TemplatesPage() {
   const templates = await prisma.template.findMany({
     where: { isActive: true },

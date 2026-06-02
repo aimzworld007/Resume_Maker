@@ -1,6 +1,8 @@
 import { DashboardShell } from "@/components/dashboard-shell";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export default async function FeatureFlagsPage() {
   const flags = await prisma.featureFlag.findMany({ orderBy: { key: "asc" } });
 

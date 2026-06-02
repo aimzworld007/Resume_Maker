@@ -2,6 +2,8 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 
+export const dynamic = "force-dynamic";
+
 export default async function AnalyticsPage() {
   const [atsReports, coverLetters, premiumUsers] = await Promise.all([
     prisma.atsReport.count(),

@@ -2,6 +2,8 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency } from "@/lib/utils";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminPaymentsPage() {
   const payments = await prisma.payment.findMany({
     include: { user: true },

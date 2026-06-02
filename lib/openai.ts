@@ -71,6 +71,12 @@ const client = process.env.OPENAI_API_KEY
 
 const model = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
 
+const atsFindingsSchema = z.object({
+  strengths: z.array(z.string()),
+  gaps: z.array(z.string()),
+  suggestions: z.array(z.string())
+});
+
 function withIds(data: z.infer<typeof resumeAiSchema>): ResumeData {
   return {
     personalInfo: data.personalInfo,
@@ -169,7 +175,7 @@ export async function analyzeAts(data: ResumeData, jobDescription: string) {
   return z
     .object({
       score: z.number().int().min(0).max(100),
-      findings: z.record(z.unknown())
+      findings: atsFindingsSchema
     })
     .parse(JSON.parse(response.choices[0]?.message.content ?? "{}"));
 }
