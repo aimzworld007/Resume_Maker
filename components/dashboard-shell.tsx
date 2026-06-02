@@ -24,7 +24,7 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
           <div className="border-b p-5 font-semibold">AI Resume Builder</div>
           <nav className="grid gap-1 p-3">
             {nav
-              .filter((item) => session?.user.role === "ADMIN" || !item.href.startsWith("/admin"))
+              .filter((item) => session?.user?.role === "ADMIN" || !item.href.startsWith("/admin"))
               .map((item) => (
                 <Link
                   key={item.href}

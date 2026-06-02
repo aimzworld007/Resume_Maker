@@ -80,7 +80,10 @@ export const resumeDataSchema = z.object({
 
 export const resumeCreateSchema = z.object({
   title: z.string().trim().min(1).max(120),
-  templateId: z.string().optional().nullable(),
+  templateId: z.preprocess(
+    (value) => (value === "" ? null : value),
+    z.string().optional().nullable()
+  ),
   data: resumeDataSchema
 });
 

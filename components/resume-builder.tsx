@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Download, LayoutTemplate, PencilLine, Save, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -82,18 +83,23 @@ const resumeLayouts: Array<{
 
 export function ResumeBuilder({
   templates,
-  canSave
+  canSave,
+  initialValues = starter,
+  resumeId
 }: {
   templates: TemplateSummary[];
   canSave: boolean;
+  initialValues?: ResumeFormInput;
+  resumeId?: string;
 }) {
+  const router = useRouter();
   const [message, setMessage] = useState("");
-  const [mode, setMode] = useState<"ai" | "manual">("ai");
+  const [mode, setMode] = useState<"ai" | "manual">(resumeId ? "manual" : "ai");
   const [layout, setLayout] = useState<ResumeLayout>("modern");
   const [isPending, startTransition] = useTransition();
   const form = useForm<ResumeFormInput>({
     resolver: zodResolver(resumeCreateSchema),
-    defaultValues: starter
+    defaultValues: initialValues
   });
 
   const data = form.watch("data");
@@ -108,13 +114,23 @@ export function ResumeBuilder({
   function save(values: ResumeFormInput) {
     setMessage("");
     startTransition(async () => {
-      const response = await fetch("/api/resumes", {
-        method: "POST",
+      const response = await fetch(resumeId ? `/api/resumes/${resumeId}` : "/api/resumes", {
+        method: resumeId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values)
       });
       const body = await response.json();
-      setMessage(response.ok ? "Resume saved." : body.error ?? "Unable to save resume.");
+      if (!response.ok) {
+        setMessage(body.error ?? "Unable to save resume.");
+        return;
+      }
+
+      setMessage(resumeId ? "Resume updated." : "Resume saved.");
+      if (!resumeId && body.resume?.id) {
+        router.push(`/builder/${body.resume.id}`);
+      } else {
+        router.refresh();
+      }
     });
   }
 
@@ -297,7 +313,7 @@ export function ResumeBuilder({
           </Button>
           <Button type="submit" disabled={!canSave || isPending}>
             <Save className="h-4 w-4" />
-            {canSave ? "Save Resume" : "Login to Save"}
+            {canSave ? (resumeId ? "Update Resume" : "Save Resume") : "Login to Save"}
           </Button>
         </div>
       </form>

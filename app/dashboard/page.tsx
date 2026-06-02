@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Download, FileText, Plus } from "lucide-react";
+import { Download, FileText, FolderOpen, Pencil, Plus, Sparkles } from "lucide-react";
+import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,39 +11,104 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const session = await auth();
+  if (!session?.user?.id) {
+    redirect("/login");
+  }
+
   const resumes = await prisma.resume.findMany({
-    where: { userId: session?.user?.id, isArchived: false },
+    where: { userId: session.user.id, isArchived: false },
     include: { template: true },
     orderBy: { updatedAt: "desc" }
   });
+  const latest = resumes[0]?.updatedAt;
 
   return (
     <DashboardShell>
       <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
+          <p className="text-sm text-muted-foreground">Dashboard</p>
           <h1 className="text-3xl font-bold">Your Resumes</h1>
-          <p className="mt-2 text-muted-foreground">Save, edit, version, and download multiple resumes.</p>
+          <p className="mt-2 text-muted-foreground">Save, edit, version, and download your CVs from one place.</p>
         </div>
         <Button asChild>
           <Link href="/builder"><Plus className="h-4 w-4" /> New Resume</Link>
         </Button>
       </div>
+
+      <div className="mb-6 grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <FileText className="h-4 w-4" />
+              Saved CVs
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold">{resumes.length}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Sparkles className="h-4 w-4" />
+              Account
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-lg font-semibold">{session.user.name ?? session.user.email ?? "User"}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{session.user.role}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <FolderOpen className="h-4 w-4" />
+              Latest Update
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-lg font-semibold">{latest ? latest.toLocaleDateString() : "No resumes yet"}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{latest ? latest.toLocaleTimeString() : "Create your first CV"}</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {!resumes.length ? (
+        <div className="rounded-lg border bg-background p-8 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md border bg-secondary">
+            <FileText className="h-5 w-5 text-primary" />
+          </div>
+          <h2 className="mt-4 text-xl font-semibold">No saved resumes yet</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+            Build a CV as a guest or logged-in user. Once you save it, it will appear here for editing and download.
+          </p>
+          <Button asChild className="mt-5">
+            <Link href="/builder"><Plus className="h-4 w-4" /> Create Resume</Link>
+          </Button>
+        </div>
+      ) : null}
+
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {resumes.map((resume) => (
           <Card key={resume.id}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-primary" />
-                {resume.title}
+              <CardTitle className="flex items-start gap-2 text-lg">
+                <FileText className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                <span>{resume.title}</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-muted-foreground">
                 Template: {resume.template?.name ?? "Default"} · Updated {resume.updatedAt.toLocaleDateString()}
               </p>
-              <Button asChild variant="outline" className="w-full">
-                <a href={`/api/resumes/${resume.id}/pdf`}><Download className="h-4 w-4" /> Download PDF</a>
-              </Button>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Button asChild variant="outline">
+                  <Link href={`/builder/${resume.id}`}><Pencil className="h-4 w-4" /> Edit</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <a href={`/api/resumes/${resume.id}/pdf`}><Download className="h-4 w-4" /> PDF</a>
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ))}
