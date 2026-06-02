@@ -5,9 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 
 const registerSchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  email: z.string().trim().email(),
-  password: z.string().min(8).max(128)
+  name: z.string().trim().min(2, "Name must be at least 2 characters.").max(120),
+  email: z.string().trim().email("Enter a valid email address."),
+  password: z.string().min(8, "Password must be at least 8 characters.").max(128)
 });
 
 export async function POST(request: Request) {
@@ -19,7 +19,14 @@ export async function POST(request: Request) {
 
   const parsed = registerSchema.safeParse(await request.json());
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    const fieldErrors = parsed.error.flatten().fieldErrors;
+    const error =
+      fieldErrors.name?.[0] ??
+      fieldErrors.email?.[0] ??
+      fieldErrors.password?.[0] ??
+      "Please check your registration details.";
+
+    return NextResponse.json({ error, fieldErrors }, { status: 400 });
   }
 
   const email = parsed.data.email.toLowerCase();

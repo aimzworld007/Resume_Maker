@@ -7,6 +7,23 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+function getErrorMessage(error: unknown) {
+  if (typeof error === "string") return error;
+
+  if (typeof error === "object" && error !== null) {
+    const fieldErrors = "fieldErrors" in error ? error.fieldErrors : undefined;
+    if (typeof fieldErrors === "object" && fieldErrors !== null) {
+      for (const value of Object.values(fieldErrors)) {
+        if (Array.isArray(value) && typeof value[0] === "string") {
+          return value[0];
+        }
+      }
+    }
+  }
+
+  return "Registration failed.";
+}
+
 export function RegisterForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -24,7 +41,7 @@ export function RegisterForm() {
       });
       const body = await response.json();
       if (!response.ok) {
-        setError(typeof body.error === "string" ? body.error : "Registration failed.");
+        setError(getErrorMessage(body.error ?? body));
         return;
       }
 
@@ -40,15 +57,15 @@ export function RegisterForm() {
       <CardContent className="space-y-4">
         <div className="grid gap-2">
           <Label>Name</Label>
-          <Input value={name} onChange={(event) => setName(event.target.value)} />
+          <Input value={name} onChange={(event) => setName(event.target.value)} minLength={2} required />
         </div>
         <div className="grid gap-2">
           <Label>Email</Label>
-          <Input value={email} onChange={(event) => setEmail(event.target.value)} type="email" />
+          <Input value={email} onChange={(event) => setEmail(event.target.value)} type="email" required />
         </div>
         <div className="grid gap-2">
           <Label>Password</Label>
-          <Input value={password} onChange={(event) => setPassword(event.target.value)} type="password" />
+          <Input value={password} onChange={(event) => setPassword(event.target.value)} type="password" minLength={8} required />
         </div>
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
         <Button className="w-full" onClick={register} disabled={isPending}>
