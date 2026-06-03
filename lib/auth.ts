@@ -7,13 +7,13 @@ import { UserRole } from "@prisma/client";
 import { compare } from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { authSecret } from "@/lib/env";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8)
 });
 
-const authSecret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
 const providers: NextAuthConfig["providers"] = [
   Credentials({
     credentials: {

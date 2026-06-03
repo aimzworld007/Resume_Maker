@@ -41,7 +41,11 @@ export function LoginForm({ callbackUrl = "/dashboard" }: { callbackUrl?: string
       }).catch(() => null);
 
       if (!result || result.error) {
-        setError("Login failed. Check your email, password, and server auth settings.");
+        setError(
+          result?.error === "CredentialsSignin"
+            ? "Invalid email or password."
+            : `Login failed${result?.error ? `: ${result.error}` : ""}. Check server auth settings.`
+        );
         return;
       }
 
