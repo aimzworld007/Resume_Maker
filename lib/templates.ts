@@ -11,10 +11,10 @@ export const defaultTemplates = [
   ["creative", "Creative", "Friendly profile-forward resume.", "FREE"],
   ["academic", "Academic", "Education and publications friendly.", "FREE"],
   ["minimal", "Minimal", "Quiet, whitespace-heavy design.", "FREE"],
-  ["premium-atlas", "Atlas", "Premium consulting-style layout.", "PREMIUM"],
-  ["premium-nova", "Nova", "Premium product and tech resume.", "PREMIUM"],
-  ["premium-apex", "Apex", "Premium executive positioning.", "PREMIUM"],
-  ["premium-studio", "Studio", "Premium creative professional layout.", "PREMIUM"]
+  ["atlas", "Atlas", "Open consulting-style layout.", "FREE"],
+  ["nova", "Nova", "Open product and tech resume.", "FREE"],
+  ["apex", "Apex", "Open executive positioning layout.", "FREE"],
+  ["studio", "Studio", "Open creative professional layout.", "FREE"]
 ] as const;
 
 export const defaultTemplateSummaries: TemplateSummary[] = defaultTemplates.map(

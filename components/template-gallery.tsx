@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Lock, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ResumePreview } from "@/components/resume-preview";
@@ -86,8 +86,6 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
     [selectedId, templates]
   );
   const selectedLayout = getLayoutForTemplate(selectedTemplate?.slug);
-  const freeCount = templates.filter((template) => template.tier === "FREE").length;
-  const premiumCount = templates.length - freeCount;
 
   if (!selectedTemplate) {
     return (
@@ -102,12 +100,12 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
       <aside className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
           <div className="rounded-lg border bg-background p-4">
-            <p className="text-sm text-muted-foreground">Free templates</p>
-            <p className="mt-1 text-2xl font-bold">{freeCount}</p>
+            <p className="text-sm text-muted-foreground">Open templates</p>
+            <p className="mt-1 text-2xl font-bold">{templates.length}</p>
           </div>
           <div className="rounded-lg border bg-background p-4">
-            <p className="text-sm text-muted-foreground">Premium templates</p>
-            <p className="mt-1 text-2xl font-bold">{premiumCount}</p>
+            <p className="text-sm text-muted-foreground">Cost</p>
+            <p className="mt-1 text-2xl font-bold">Free</p>
           </div>
         </div>
 
@@ -134,11 +132,7 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
                       {layout} PDF layout
                     </span>
                   </span>
-                  {template.tier === "PREMIUM" ? (
-                    <Lock className="h-4 w-4 shrink-0 text-accent" />
-                  ) : (
-                    <Sparkles className="h-4 w-4 shrink-0 text-primary" />
-                  )}
+                  <Sparkles className="h-4 w-4 shrink-0 text-primary" />
                 </span>
               </button>
             );
@@ -153,7 +147,7 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
               <CardTitle>{selectedTemplate.name}</CardTitle>
               <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{selectedTemplate.description}</p>
               <p className="mt-2 text-xs uppercase tracking-normal text-muted-foreground">
-                {selectedTemplate.tier} · {selectedLayout} PDF layout
+                Open source · {selectedLayout} PDF layout
               </p>
             </div>
             <Button asChild>

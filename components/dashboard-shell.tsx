@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { BarChart3, FileText, LayoutTemplate, Settings, Sparkles, Users } from "lucide-react";
 import { auth } from "@/lib/auth";
+import { donateUrl } from "@/lib/donate";
 import { LogoutButton } from "@/components/auth/logout-button";
 
 const nav = [
   { href: "/dashboard", label: "Resumes", icon: FileText },
   { href: "/templates", label: "Templates", icon: LayoutTemplate },
-  { href: "/pricing", label: "Billing", icon: Sparkles },
+  { href: donateUrl, label: "Donate", icon: Sparkles, external: true },
   { href: "/admin", label: "Admin", icon: Users },
   { href: "/admin/templates", label: "Manage Templates", icon: LayoutTemplate },
-  { href: "/admin/payments", label: "Payments", icon: Sparkles },
-  { href: "/admin/subscriptions", label: "Subscriptions", icon: FileText },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/settings", label: "Flags", icon: Settings }
 ];
@@ -33,6 +32,8 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
                 <Link
                   key={item.href}
                   href={item.href}
+                  target={"external" in item && item.external ? "_blank" : undefined}
+                  rel={"external" in item && item.external ? "noreferrer" : undefined}
                   className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
                   <item.icon className="h-4 w-4" />

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getFeatureFlags, getUsageLimits } from "@/lib/edge-config";
-import { canUseTemplate } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { buildResumeTitle } from "@/lib/resume-title";
 import { localDraftImportSchema, localDraftSchema } from "@/schemas/resume";
 
 export async function POST(request: Request) {
@@ -22,7 +22,6 @@ export async function POST(request: Request) {
   }
 
   const rawDrafts = parsed.data.drafts.slice(0, limits.guestDrafts);
-  const subscriptions = await prisma.subscription.findMany({ where: { userId: session.user.id } });
   const imported: Array<{ localId: string; serverId: string; action: "created" | "updated" | "kept" }> = [];
   const skipped: Array<{ localId: string; reason: string }> = [];
 
@@ -42,11 +41,6 @@ export async function POST(request: Request) {
       ? await prisma.template.findUnique({ where: { id: draft.templateId } })
       : null;
 
-    if (template && !canUseTemplate(template.tier, subscriptions)) {
-      skipped.push({ localId: draft.localId, reason: "Premium template required." });
-      continue;
-    }
-
     const existing = draft.serverId
       ? await prisma.resume.findFirst({ where: { id: draft.serverId, userId: session.user.id, isArchived: false } })
       : await prisma.resume.findFirst({
@@ -64,7 +58,7 @@ export async function POST(request: Request) {
       const resume = await prisma.resume.update({
         where: { id: existing.id },
         data: {
-          title: draft.title,
+          title: buildResumeTitle(draft.data),
           templateId: template?.id ?? null,
           clientDraftId: draft.localId,
           layout: draft.layout,
@@ -87,7 +81,7 @@ export async function POST(request: Request) {
       data: {
         userId: session.user.id,
         clientDraftId: draft.localId,
-        title: draft.title,
+        title: buildResumeTitle(draft.data),
         templateId: template?.id ?? null,
         layout: draft.layout,
         data: draft.data,

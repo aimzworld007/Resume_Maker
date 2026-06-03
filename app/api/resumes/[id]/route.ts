@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { buildResumeTitle } from "@/lib/resume-title";
 import { resumeUpdateSchema } from "@/schemas/resume";
+import { ResumeData } from "@/types/resume";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -37,7 +39,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const resume = await prisma.resume.update({
     where: { id },
     data: {
-      title: parsed.data.title,
+      title: parsed.data.data ? buildResumeTitle(parsed.data.data as ResumeData) : existing.title,
       templateId: parsed.data.templateId,
       layout: parsed.data.layout,
       data: parsed.data.data,

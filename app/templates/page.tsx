@@ -14,7 +14,7 @@ export default async function TemplatesPage() {
         <div className="mb-8 max-w-2xl">
           <h1 className="text-3xl font-bold">Template Gallery</h1>
           <p className="mt-3 text-muted-foreground">
-            Fourteen resume templates: ten free and four premium, ready for dynamic switching in the builder.
+            Open-source resume templates ready for dynamic switching in the builder.
           </p>
         </div>
         <TemplateGallery templates={templates} />

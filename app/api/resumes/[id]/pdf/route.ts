@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { renderResumePdf } from "@/lib/pdf";
 import { prisma } from "@/lib/prisma";
+import { buildResumePdfFilename } from "@/lib/resume-title";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 
 const layouts: ResumeLayout[] = ["modern", "classic", "compact", "corporate", "executive"];
@@ -20,11 +21,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (!resume) return NextResponse.json({ error: "Not found." }, { status: 404 });
 
   const layout = layouts.includes(resume.layout as ResumeLayout) ? (resume.layout as ResumeLayout) : "modern";
-  const stream = await renderResumePdf(resume.data as ResumeData, layout);
+  const data = resume.data as ResumeData;
+  const stream = await renderResumePdf(data, layout);
   return new Response(stream as unknown as BodyInit, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${resume.title}.pdf"`
+      "Content-Disposition": `attachment; filename="${buildResumePdfFilename(data)}"`
     }
   });
 }

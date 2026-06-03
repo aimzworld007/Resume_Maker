@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
-import { canUseTemplate } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { buildResumeTitle } from "@/lib/resume-title";
 import { resumeCreateSchema, resumeUpdateSchema } from "@/schemas/resume";
+import { ResumeData } from "@/types/resume";
 
 export async function saveResume(input: unknown) {
   const session = await auth();
@@ -17,21 +18,11 @@ export async function saveResume(input: unknown) {
     ? await prisma.template.findUnique({ where: { id: parsed.templateId } })
     : null;
 
-  if (template) {
-    const subscriptions = await prisma.subscription.findMany({
-      where: { userId: session.user.id }
-    });
-
-    if (!canUseTemplate(template.tier, subscriptions)) {
-      throw new Error("This premium template requires an active subscription.");
-    }
-  }
-
   const resume = await prisma.resume.create({
     data: {
       userId: session.user.id,
-      templateId: parsed.templateId,
-      title: parsed.title,
+      templateId: template?.id ?? null,
+      title: buildResumeTitle(parsed.data as ResumeData),
       data: parsed.data,
       versions: {
         create: {
@@ -60,7 +51,7 @@ export async function updateResume(id: string, input: unknown) {
   const resume = await prisma.resume.update({
     where: { id },
     data: {
-      ...("title" in parsed ? { title: parsed.title } : {}),
+      ...("data" in parsed && parsed.data ? { title: buildResumeTitle(parsed.data as ResumeData) } : {}),
       ...("templateId" in parsed ? { templateId: parsed.templateId } : {}),
       ...("data" in parsed ? { data: parsed.data } : {}),
       versions: parsed.data

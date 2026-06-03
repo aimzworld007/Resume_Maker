@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FileText, Moon, Sun } from "lucide-react";
 import { getOptionalSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
+import { donateUrl } from "@/lib/donate";
 
 export async function SiteHeader() {
   const session = await getOptionalSession();
@@ -15,7 +16,7 @@ export async function SiteHeader() {
         </Link>
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
           <Link href="/templates">Templates</Link>
-          <Link href="/pricing">Pricing</Link>
+          <a href={donateUrl} target="_blank" rel="noreferrer">Donate</a>
           <Link href="/builder">Builder</Link>
         </nav>
         <div className="flex items-center gap-2">

@@ -14,7 +14,7 @@ async function main() {
         description,
         tier: tier as TemplateTier,
         config: {
-          accent: tier === "PREMIUM" ? "#0f766e" : "#2563eb",
+          accent: "#2563eb",
           font: "Inter",
           density: slug === "compact" ? "compact" : "comfortable"
         }
@@ -27,7 +27,7 @@ async function main() {
     update: { enabled: true },
     create: {
       key: "ai_rewrite",
-      description: "Enables premium AI rewrite features.",
+      description: "Enables open-source AI rewrite features.",
       enabled: true
     }
   });

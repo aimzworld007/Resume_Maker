@@ -9,10 +9,12 @@ export function getLayoutForTemplate(slug?: string | null): ResumeLayout {
     case "technical":
       return "compact";
     case "corporate":
+    case "atlas":
     case "premium-atlas":
       return "corporate";
     case "executive":
     case "executive-profile":
+    case "apex":
     case "premium-apex":
       return "executive";
     default:

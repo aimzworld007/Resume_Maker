@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { renderResumePdf } from "@/lib/pdf";
+import { buildResumePdfFilename } from "@/lib/resume-title";
 import { resumeDataSchema } from "@/schemas/resume";
 
 const pdfRequestSchema = z.union([
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
   return new Response(stream as unknown as BodyInit, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": "attachment; filename=resume.pdf"
+      "Content-Disposition": `attachment; filename="${buildResumePdfFilename(parsed.data.data)}"`
     }
   });
 }

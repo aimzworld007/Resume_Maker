@@ -35,6 +35,7 @@ import { emptyResumeData, ResumeData, ResumeLayout, TemplateSummary } from "@/ty
 import { cn } from "@/lib/utils";
 import { getLayoutForTemplate } from "@/lib/template-layout";
 import { getActiveDraft, upsertLocalDraft } from "@/lib/resume-drafts";
+import { buildResumePdfFilename, buildResumeTitle } from "@/lib/resume-title";
 import professionPresets from "@/lib/profession-presets.json";
 
 const AtsPanel = dynamic(() => import("@/components/ats-panel").then((mod) => mod.AtsPanel), {
@@ -295,8 +296,8 @@ const resumeLayouts: Array<{
 ];
 
 const builderSteps = [
-  { id: "start", title: "Start", icon: Sparkles, optional: false },
-  { id: "profile", title: "Profile", icon: PencilLine, optional: false },
+  { id: "start", title: "Profession", icon: Briefcase, optional: false },
+  { id: "profile", title: "Details", icon: PencilLine, optional: false },
   { id: "experience", title: "Experience", icon: FileText, optional: true },
   { id: "education", title: "Education", icon: FileText, optional: true },
   { id: "template", title: "Template", icon: LayoutTemplate, optional: false },
@@ -334,7 +335,7 @@ const fontWeightOptions = [
 ] as const;
 
 const requiredStepFields: Record<BuilderStepId, Array<FieldPath<ResumeFormInput>>> = {
-  start: ["title"],
+  start: [],
   profile: ["data.personalInfo.fullName", "data.personalInfo.email", "data.summary"],
   experience: ["data.experience"],
   education: ["data.education"],
@@ -397,6 +398,7 @@ export function ResumeBuilder({
   const headingColor = useWatch({ control: form.control, name: "data.customization.headingColor" });
   const fontFamily = useWatch({ control: form.control, name: "data.customization.fontFamily" });
   const fontWeight = useWatch({ control: form.control, name: "data.customization.fontWeight" });
+  const generatedTitle = buildResumeTitle(data as ResumeData);
 
   useEffect(() => {
     if (resumeId || !runtimeConfig.features.guestDrafts) return;
@@ -421,6 +423,7 @@ export function ResumeBuilder({
   useEffect(() => {
     const timeout = window.setTimeout(() => {
       setPreviewData(data as ResumeData);
+      form.setValue("title", buildResumeTitle(data as ResumeData), { shouldDirty: true });
     }, runtimeConfig.limits.autosaveDebounceMs);
 
     return () => window.clearTimeout(timeout);
@@ -434,7 +437,7 @@ export function ResumeBuilder({
       const saved = upsertLocalDraft(
         {
           localId: localDraftIdRef.current ?? undefined,
-          title: values.title || "Untitled Resume",
+          title: buildResumeTitle(values.data as ResumeData),
           templateId: values.templateId,
           layout,
           data: values.data as ResumeData,
@@ -454,7 +457,7 @@ export function ResumeBuilder({
 
   function applyAiData(aiData: ResumeData) {
     form.setValue("data", aiData, { shouldValidate: true, shouldDirty: true });
-    form.setValue("title", `${aiData.personalInfo.fullName || "AI"} Resume`);
+    form.setValue("title", buildResumeTitle(aiData));
     setMessage("AI draft generated. Review it, pick a layout, then download or save.");
   }
 
@@ -479,6 +482,7 @@ export function ResumeBuilder({
       shouldDirty: true,
       shouldValidate: true
     });
+    form.setValue("title", buildResumeTitle({ ...(form.getValues("data") as ResumeData), personalInfo: { ...form.getValues("data").personalInfo, headline: preset.title } }));
     setMessage(`${preset.title} profile applied. You can edit the summary and skills.`);
   }
 
@@ -657,10 +661,11 @@ export function ResumeBuilder({
   function save(values: ResumeFormInput) {
     setMessage("");
     startTransition(async () => {
+      const autoTitle = buildResumeTitle(values.data as ResumeData);
       const response = await fetch(resumeId ? `/api/resumes/${resumeId}` : "/api/resumes", {
         method: resumeId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, layout })
+        body: JSON.stringify({ ...values, title: autoTitle, layout })
       });
       const body = await response.json();
       if (!response.ok) {
@@ -700,7 +705,7 @@ export function ResumeBuilder({
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "resume.pdf";
+    anchor.download = buildResumePdfFilename(form.getValues("data") as ResumeData);
     anchor.click();
     URL.revokeObjectURL(url);
   }
@@ -785,23 +790,39 @@ export function ResumeBuilder({
 
         <Card>
           <CardHeader>
-            <CardTitle>Resume Details</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Briefcase className="h-5 w-5" />
+              Profession Profile
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="grid gap-2">
+              <Label htmlFor="profession">Profession</Label>
+              <div className="relative">
+                <Briefcase className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <select
+                  id="profession"
+                  className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm"
+                  value={selectedProfessionId}
+                  onChange={(event) => applyProfessionPreset(event.target.value)}
+                >
+                  <option value="">Manual / custom profile</option>
+                  {professionOptions.map((profession) => (
+                    <option key={profession.id} value={profession.id}>
+                      {profession.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="rounded-md border bg-secondary/50 p-3">
+              <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">Auto CV Title</p>
+              <p className="mt-1 text-sm font-semibold">{generatedTitle}</p>
+            </div>
             <Button type="button" variant="outline" onClick={loadSampleProfile}>
               <Sparkles className="h-4 w-4" />
               Load Sample CV
             </Button>
-            <div className="grid gap-2">
-              <Label htmlFor="title">Title</Label>
-              <Input
-                id="title"
-                aria-invalid={Boolean(getFieldMessage("title"))}
-                className={invalidFieldClass("title")}
-                {...form.register("title")}
-              />
-              <FieldError path="title" />
-            </div>
           </CardContent>
         </Card>
           </>
@@ -895,25 +916,6 @@ export function ResumeBuilder({
             <CardTitle>Profile</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-2">
-              <Label htmlFor="profession">Profession</Label>
-              <div className="relative">
-                <Briefcase className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <select
-                  id="profession"
-                  className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm"
-                  value={selectedProfessionId}
-                  onChange={(event) => applyProfessionPreset(event.target.value)}
-                >
-                  <option value="">Select profession</option>
-                  {professionOptions.map((profession) => (
-                    <option key={profession.id} value={profession.id}>
-                      {profession.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
             <div className="grid gap-2">
               <Textarea
                 placeholder="Professional summary"
@@ -1354,7 +1356,7 @@ export function ResumeBuilder({
                     >
                       <span className="flex items-center justify-between gap-3">
                         <span className="font-medium">{template.name}</span>
-                        <span className="text-xs uppercase text-muted-foreground">{template.tier}</span>
+                        <span className="text-xs uppercase text-muted-foreground">Open</span>
                       </span>
                       <span className="mt-1 block text-xs text-muted-foreground">{template.description}</span>
                     </button>

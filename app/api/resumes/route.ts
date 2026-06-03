@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { canUseTemplate } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
+import { buildResumeTitle } from "@/lib/resume-title";
 import { resumeCreateSchema } from "@/schemas/resume";
 
 export async function GET() {
@@ -38,17 +38,10 @@ export async function POST(request: Request) {
     ? await prisma.template.findUnique({ where: { id: parsed.data.templateId } })
     : null;
 
-  if (template) {
-    const subscriptions = await prisma.subscription.findMany({ where: { userId: session.user.id } });
-    if (!canUseTemplate(template.tier, subscriptions)) {
-      return NextResponse.json({ error: "Premium template required." }, { status: 403 });
-    }
-  }
-
   const resume = await prisma.resume.create({
     data: {
       userId: session.user.id,
-      title: parsed.data.title,
+      title: buildResumeTitle(parsed.data.data),
       templateId: parsed.data.templateId,
       layout: parsed.data.layout,
       data: parsed.data.data,

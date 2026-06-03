@@ -3,6 +3,7 @@ import { ArrowRight, FileCheck2, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/site-header";
 import { ResumePreview } from "@/components/resume-preview";
+import { donateUrl } from "@/lib/donate";
 import { emptyResumeData } from "@/types/resume";
 
 const sample = {
@@ -49,7 +50,7 @@ export default function HomePage() {
                 AI Resume Builder
               </h1>
               <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-                Create polished resumes as a guest, save versions when logged in, and unlock premium templates with job-specific optimization tools.
+                Create polished resumes as a guest, save versions when logged in, and use open-source resume tools with optional community support.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button asChild size="lg">
@@ -58,7 +59,7 @@ export default function HomePage() {
                   </Link>
                 </Button>
                 <Button asChild size="lg" variant="outline">
-                  <Link href="/pricing">View Pricing</Link>
+                  <a href={donateUrl} target="_blank" rel="noreferrer">Buy Me a Coffee</a>
                 </Button>
               </div>
               <div className="mt-8 grid gap-3 text-sm text-muted-foreground sm:grid-cols-3">
