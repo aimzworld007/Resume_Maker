@@ -1,6 +1,21 @@
 import { Document, Image, Page, StyleSheet, Text, View, renderToStream } from "@react-pdf/renderer";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 
+function getPdfAccent(data: ResumeData) {
+  return data.customization?.accentColor || "#0f766e";
+}
+
+function getPdfFont(data: ResumeData, layout?: ResumeLayout) {
+  switch (data.customization?.fontFamily) {
+    case "serif":
+      return "Times-Roman";
+    case "mono":
+      return "Courier";
+    default:
+      return layout === "classic" ? "Times-Roman" : "Helvetica";
+  }
+}
+
 const styles = StyleSheet.create({
   page: {
     padding: 36,
@@ -239,7 +254,7 @@ function Header({
       <View style={styles.classicHeader}>
         {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.photoRound} /> : null}
         <Text style={styles.name}>{data.personalInfo.fullName || "Candidate Name"}</Text>
-        {data.personalInfo.headline ? <Text>{data.personalInfo.headline}</Text> : null}
+        {data.personalInfo.headline ? <Text style={{ color: getPdfAccent(data) }}>{data.personalInfo.headline}</Text> : null}
         <Text style={styles.contact}>{contact}</Text>
       </View>
     );
@@ -250,10 +265,27 @@ function Header({
       {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.photo} /> : null}
       <Text style={styles.name}>{data.personalInfo.fullName || "Candidate Name"}</Text>
       {data.personalInfo.headline ? (
-        <Text style={styles.headline}>{data.personalInfo.headline}</Text>
+        <Text style={[styles.headline, { color: getPdfAccent(data) }]}>{data.personalInfo.headline}</Text>
       ) : null}
       <Text style={styles.contact}>{contact}</Text>
     </View>
+  );
+}
+
+function Signature({ data }: { data: ResumeData }) {
+  const signatureImage = data.customization?.signatureImage;
+  const signatureText = data.customization?.signatureText;
+
+  if (!signatureImage && !signatureText) return null;
+
+  return (
+    <Section title="Signature">
+      {signatureImage ? (
+        <Image src={signatureImage} style={{ width: 110, height: 34, objectFit: "contain" }} />
+      ) : (
+        <Text style={{ fontFamily: "Times-Roman", fontSize: 18 }}>{signatureText}</Text>
+      )}
+    </Section>
   );
 }
 
@@ -396,8 +428,8 @@ function CorporateMainSection({ title, children }: { title: string; children: Re
 function CorporateResume({ data }: { data: ResumeData }) {
   return (
     <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
-      <Page size="A4" style={styles.corporatePage}>
-        <View style={styles.corporateSidebar}>
+      <Page size="A4" style={[styles.corporatePage, { fontFamily: getPdfFont(data, "corporate") }]}>
+        <View style={[styles.corporateSidebar, { backgroundColor: getPdfAccent(data) }]}>
           {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.corporatePhoto} /> : null}
           <Text style={styles.corporateEyebrow}>Corporate Resume</Text>
           <Text style={styles.corporateName}>{data.personalInfo.fullName || "Candidate Name"}</Text>
@@ -451,6 +483,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
                 </Text>
               ))}
           </CorporateSideSection>
+          <Signature data={data} />
         </View>
 
         <View style={styles.corporateMain}>
@@ -511,8 +544,8 @@ function CorporateResume({ data }: { data: ResumeData }) {
 function ExecutiveResume({ data }: { data: ResumeData }) {
   return (
     <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
-      <Page size="A4" style={styles.executivePage}>
-        <View style={styles.executiveHeader}>
+      <Page size="A4" style={[styles.executivePage, { fontFamily: getPdfFont(data, "executive") }]}>
+        <View style={[styles.executiveHeader, { backgroundColor: getPdfAccent(data) }]}>
           {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.corporatePhoto} /> : null}
           <View>
             <Text style={[styles.corporateName, { fontSize: 26 }]}>{data.personalInfo.fullName || "Candidate Name"}</Text>
@@ -539,6 +572,7 @@ function ExecutiveResume({ data }: { data: ResumeData }) {
             <Certifications data={data} />
             <Languages data={data} />
             <PersonalDetails data={data} />
+            <Signature data={data} />
           </View>
         </View>
       </Page>
@@ -564,7 +598,7 @@ export function ResumePdfDocument({
   if (layout === "compact") {
     return (
       <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
-        <Page size="A4" style={styles.compactPage}>
+        <Page size="A4" style={[styles.compactPage, { fontFamily: getPdfFont(data, layout) }]}>
           <Header data={data} layout={layout} />
           <View style={styles.sidebarRow}>
             <View style={styles.mainColumn}>
@@ -580,6 +614,7 @@ export function ResumePdfDocument({
               <Certifications data={data} />
               <Languages data={data} />
               <PersonalDetails data={data} />
+              <Signature data={data} />
             </View>
           </View>
         </Page>
@@ -589,7 +624,7 @@ export function ResumePdfDocument({
 
   return (
     <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
-      <Page size="A4" style={layout === "classic" ? styles.classicPage : styles.page}>
+      <Page size="A4" style={[layout === "classic" ? styles.classicPage : styles.page, { fontFamily: getPdfFont(data, layout) }]}>
         <Header data={data} layout={layout} />
 
         <Section title={layout === "classic" ? "Professional Profile" : "Summary"}>
@@ -603,6 +638,7 @@ export function ResumePdfDocument({
         <Languages data={data} />
         <PersonalDetails data={data} />
         <Projects data={data} />
+        <Signature data={data} />
       </Page>
     </Document>
   );

@@ -3,7 +3,23 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Download, ImagePlus, LayoutTemplate, PencilLine, Save, Sparkles, X } from "lucide-react";
+import {
+  BarChart3,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  FileSignature,
+  FileText,
+  ImagePlus,
+  LayoutTemplate,
+  Palette,
+  PencilLine,
+  Save,
+  Sparkles,
+  Type,
+  X
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -66,6 +82,10 @@ const starter: ResumeFormInput = {
   data: {
     ...emptyResumeData,
     personalInfo: { fullName: "", email: "" },
+    customization: {
+      accentColor: "#0f766e",
+      fontFamily: "sans"
+    },
     summary: "",
     experience: [
       {
@@ -102,6 +122,11 @@ const ainulSample: ResumeFormInput = {
       location: "Sharjah, U.A.E",
       website: "https://ainulislam.info",
       linkedin: "https://linkedin.com/in/aimzworld007"
+    },
+    customization: {
+      accentColor: "#0f766e",
+      fontFamily: "sans",
+      signatureText: "Ainul Islam"
     },
     personalDetails: {
       nationality: "Bangladeshi",
@@ -254,6 +279,26 @@ const resumeLayouts: Array<{
   }
 ];
 
+const builderSteps = [
+  { id: "start", title: "Start", icon: Sparkles, optional: false },
+  { id: "profile", title: "Profile", icon: PencilLine, optional: false },
+  { id: "experience", title: "Experience", icon: FileText, optional: true },
+  { id: "education", title: "Education", icon: FileText, optional: true },
+  { id: "template", title: "Template", icon: LayoutTemplate, optional: false },
+  { id: "customize", title: "Customize", icon: Palette, optional: true },
+  { id: "review", title: "Review", icon: BarChart3, optional: false }
+] as const;
+
+type BuilderStepId = (typeof builderSteps)[number]["id"];
+
+const fontOptions = [
+  { id: "sans", title: "Sans", description: "Clean professional type." },
+  { id: "serif", title: "Serif", description: "Formal editorial type." },
+  { id: "mono", title: "Mono", description: "Technical compact type." }
+] as const;
+
+const colorOptions = ["#0f766e", "#1d4ed8", "#7c2d12", "#334155", "#be123c", "#854d0e"];
+
 export function ResumeBuilder({
   templates,
   canSave,
@@ -272,6 +317,7 @@ export function ResumeBuilder({
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [mode, setMode] = useState<"ai" | "manual">(resumeId ? "manual" : "ai");
+  const [currentStep, setCurrentStep] = useState<BuilderStepId>("start");
   const [layout, setLayout] = useState<ResumeLayout>(() => {
     const template = templates.find((item) => item.id === (initialTemplateId ?? initialValues.templateId));
     return initialValues.layout ?? getLayoutForTemplate(template?.slug);
@@ -300,6 +346,9 @@ export function ResumeBuilder({
   const templateId = useWatch({ control: form.control, name: "templateId" });
   const [previewData, setPreviewData] = useState<ResumeData>(defaultValues.data as ResumeData);
   const photo = useWatch({ control: form.control, name: "data.personalInfo.photo" });
+  const signatureImage = useWatch({ control: form.control, name: "data.customization.signatureImage" });
+  const accentColor = useWatch({ control: form.control, name: "data.customization.accentColor" });
+  const fontFamily = useWatch({ control: form.control, name: "data.customization.fontFamily" });
 
   useEffect(() => {
     if (resumeId || !runtimeConfig.features.guestDrafts) return;
@@ -365,6 +414,42 @@ export function ResumeBuilder({
     return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   }
 
+  function stepIndex(stepId = currentStep) {
+    return builderSteps.findIndex((step) => step.id === stepId);
+  }
+
+  function goToStep(nextStep: BuilderStepId) {
+    setCurrentStep(nextStep);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function goNext() {
+    const next = builderSteps[Math.min(stepIndex() + 1, builderSteps.length - 1)];
+    goToStep(next.id);
+  }
+
+  function goPrevious() {
+    const previous = builderSteps[Math.max(stepIndex() - 1, 0)];
+    goToStep(previous.id);
+  }
+
+  function skipCurrentStep() {
+    if (currentStep === "experience") {
+      form.setValue("data.experience", [], { shouldDirty: true, shouldValidate: true });
+    }
+    if (currentStep === "education") {
+      form.setValue("data.education", [], { shouldDirty: true, shouldValidate: true });
+      form.setValue("data.certifications", [], { shouldDirty: true, shouldValidate: true });
+      form.setValue("data.projects", [], { shouldDirty: true, shouldValidate: true });
+      form.setValue("data.languages", [], { shouldDirty: true, shouldValidate: true });
+      form.setValue("data.references", [], { shouldDirty: true, shouldValidate: true });
+    }
+    if (currentStep === "customize") {
+      form.setValue("data.customization", { accentColor: "#0f766e", fontFamily: "sans" }, { shouldDirty: true });
+    }
+    goNext();
+  }
+
   function loadSampleProfile() {
     form.reset(ainulSample);
     setLayout("executive");
@@ -395,6 +480,28 @@ export function ResumeBuilder({
         shouldValidate: true
       });
       setMessage("Photo added to your CV.");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function uploadSignature(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setMessage("Please upload an image file for the signature.");
+      return;
+    }
+    if (file.size > 800_000) {
+      setMessage("Signature image must be under 800 KB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      form.setValue("data.customization.signatureImage", String(reader.result), {
+        shouldDirty: true,
+        shouldValidate: true
+      });
+      setMessage("Signature added to your CV.");
     };
     reader.readAsDataURL(file);
   }
@@ -452,6 +559,35 @@ export function ResumeBuilder({
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(360px,520px)_1fr]">
       <form onSubmit={form.handleSubmit(save)} className="space-y-4">
+        <div className="rounded-lg border bg-card p-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+            {builderSteps.map((step, index) => {
+              const Icon = step.icon;
+              const active = step.id === currentStep;
+              const complete = index < stepIndex();
+
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => goToStep(step.id)}
+                  className={cn(
+                    "flex min-h-12 items-center justify-center gap-2 rounded-md border px-2 text-xs font-medium transition-colors",
+                    active && "border-primary bg-primary text-primary-foreground",
+                    complete && !active && "border-primary/30 bg-secondary"
+                  )}
+                  aria-current={active ? "step" : undefined}
+                >
+                  {complete ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
+                  <span>{step.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {currentStep === "start" ? (
+          <>
         <div className="grid gap-3 sm:grid-cols-2">
           {builderModes.map((item) => {
             const Icon = item.icon;
@@ -511,48 +647,13 @@ export function ResumeBuilder({
               <Label htmlFor="title">Title</Label>
               <Input id="title" {...form.register("title")} />
             </div>
-            <div className="grid gap-3">
-              <Label>CV Layout</Label>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                {resumeLayouts.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => changeLayout(item.id)}
-                    className={cn(
-                      "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",
-                      layout === item.id && "border-primary bg-secondary"
-                    )}
-                    aria-pressed={layout === item.id}
-                  >
-                    <span className="flex items-center gap-2 font-medium">
-                      <LayoutTemplate className="h-4 w-4" />
-                      {item.title}
-                    </span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="template">Template</Label>
-              <select
-                id="template"
-                className="h-10 rounded-md border bg-background px-3 text-sm"
-                value={form.watch("templateId") ?? ""}
-                onChange={(event) => selectTemplate(event.target.value)}
-              >
-                <option value="">Modern default</option>
-                {templates.map((template) => (
-                  <option key={template.id} value={template.id}>
-                    {template.name} {template.tier === "PREMIUM" ? "(Premium)" : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
           </CardContent>
         </Card>
+          </>
+        ) : null}
 
+        {currentStep === "profile" ? (
+          <>
         <Card>
           <CardHeader>
             <CardTitle>Personal Information</CardTitle>
@@ -631,7 +732,11 @@ export function ResumeBuilder({
             />
           </CardContent>
         </Card>
+          </>
+        ) : null}
 
+        {currentStep === "experience" ? (
+          <>
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
@@ -687,7 +792,11 @@ export function ResumeBuilder({
             ))}
           </CardContent>
         </Card>
+          </>
+        ) : null}
 
+        {currentStep === "education" ? (
+          <>
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
@@ -860,7 +969,175 @@ export function ResumeBuilder({
             {!referenceFields.fields.length ? <p className="text-sm text-muted-foreground">No references added.</p> : null}
           </CardContent>
         </Card>
+          </>
+        ) : null}
 
+        {currentStep === "template" ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <LayoutTemplate className="h-5 w-5" />
+                Template View
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="grid gap-3">
+                <Label>CV Layout</Label>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {resumeLayouts.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => changeLayout(item.id)}
+                      className={cn(
+                        "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",
+                        layout === item.id && "border-primary bg-secondary"
+                      )}
+                      aria-pressed={layout === item.id}
+                    >
+                      <span className="flex items-center gap-2 font-medium">
+                        <LayoutTemplate className="h-4 w-4" />
+                        {item.title}
+                      </span>
+                      <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-3">
+                <Label>Template</Label>
+                <div className="grid gap-2">
+                  <button
+                    type="button"
+                    onClick={() => selectTemplate("")}
+                    className={cn(
+                      "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",
+                      !form.watch("templateId") && "border-primary bg-secondary"
+                    )}
+                  >
+                    <span className="font-medium">Modern default</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">Free clean layout for most applications.</span>
+                  </button>
+                  {templates.map((template) => (
+                    <button
+                      key={template.id}
+                      type="button"
+                      onClick={() => selectTemplate(template.id)}
+                      className={cn(
+                        "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",
+                        form.watch("templateId") === template.id && "border-primary bg-secondary"
+                      )}
+                    >
+                      <span className="flex items-center justify-between gap-3">
+                        <span className="font-medium">{template.name}</span>
+                        <span className="text-xs uppercase text-muted-foreground">{template.tier}</span>
+                      </span>
+                      <span className="mt-1 block text-xs text-muted-foreground">{template.description}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {currentStep === "customize" ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Palette className="h-5 w-5" />
+                Customize
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="grid gap-3">
+                <Label>Accent Color</Label>
+                <div className="flex flex-wrap gap-2">
+                  {colorOptions.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => form.setValue("data.customization.accentColor", color, { shouldDirty: true, shouldValidate: true })}
+                      className={cn(
+                        "h-10 w-10 rounded-md border transition-transform hover:scale-105",
+                        accentColor === color && "ring-2 ring-primary ring-offset-2"
+                      )}
+                      style={{ backgroundColor: color }}
+                      aria-label={`Use ${color}`}
+                    />
+                  ))}
+                  <Input
+                    type="color"
+                    value={accentColor || "#0f766e"}
+                    onChange={(event) => form.setValue("data.customization.accentColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
+                    className="h-10 w-16 p-1"
+                    aria-label="Custom accent color"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3">
+                <Label>Font</Label>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {fontOptions.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => form.setValue("data.customization.fontFamily", option.id, { shouldDirty: true, shouldValidate: true })}
+                      className={cn(
+                        "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",
+                        fontFamily === option.id && "border-primary bg-secondary"
+                      )}
+                    >
+                      <span className="flex items-center gap-2 font-medium">
+                        <Type className="h-4 w-4" />
+                        {option.title}
+                      </span>
+                      <span className="mt-1 block text-xs text-muted-foreground">{option.description}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-3">
+                <Label>Signature</Label>
+                <Input placeholder="Typed signature" {...form.register("data.customization.signatureText")} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button asChild type="button" variant="outline">
+                    <label>
+                      <FileSignature className="h-4 w-4" />
+                      Upload Signature
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="sr-only"
+                        onChange={(event) => uploadSignature(event.target.files?.[0])}
+                      />
+                    </label>
+                  </Button>
+                  {signatureImage ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => form.setValue("data.customization.signatureImage", "", { shouldDirty: true })}
+                    >
+                      <X className="h-4 w-4" />
+                      Remove
+                    </Button>
+                  ) : null}
+                </div>
+                {signatureImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={signatureImage} alt="Signature preview" className="h-14 max-w-[220px] rounded-md border object-contain p-2" />
+                ) : null}
+              </div>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {currentStep === "review" ? (
+          <>
         {runtimeConfig.features.ats ? (
           <AtsPanel data={previewData} resumeId={resumeId} canUse={canSave} />
         ) : null}
@@ -868,6 +1145,28 @@ export function ResumeBuilder({
         {runtimeConfig.features.coverLetters ? (
           <CoverLetterPanel data={previewData} resumeId={resumeId} canUse={canSave} />
         ) : null}
+          </>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3">
+          <Button type="button" variant="outline" onClick={goPrevious} disabled={stepIndex() === 0}>
+            <ChevronLeft className="h-4 w-4" />
+            Back
+          </Button>
+          <div className="flex flex-wrap gap-2">
+            {builderSteps[stepIndex()]?.optional ? (
+              <Button type="button" variant="ghost" onClick={skipCurrentStep}>
+                Skip
+              </Button>
+            ) : null}
+            {currentStep !== "review" ? (
+              <Button type="button" onClick={goNext}>
+                Next
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            ) : null}
+          </div>
+        </div>
 
         {message ? <p className="rounded-md bg-secondary p-3 text-sm">{message}</p> : null}
 

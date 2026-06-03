@@ -10,6 +10,12 @@ export type ResumeData = {
     github?: string;
     photo?: string;
   };
+  customization?: {
+    accentColor?: string;
+    fontFamily: "sans" | "serif" | "mono";
+    signatureText?: string;
+    signatureImage?: string;
+  };
   personalDetails?: {
     nationality?: string;
     dateOfBirth?: string;
@@ -78,6 +84,10 @@ export const emptyResumeData: ResumeData = {
   personalInfo: {
     fullName: "",
     email: ""
+  },
+  customization: {
+    accentColor: "#0f766e",
+    fontFamily: "sans"
   },
   personalDetails: {},
   summary: "",

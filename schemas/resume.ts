@@ -9,6 +9,15 @@ const optionalUrl = z
     message: "URL must start with http:// or https://"
   });
 
+const optionalImageData = z.string().max(1_500_000).optional().or(z.literal(""));
+
+const optionalColor = z
+  .string()
+  .trim()
+  .regex(/^#[0-9a-f]{6}$/i, "Use a hex color like #0f766e")
+  .optional()
+  .or(z.literal(""));
+
 export const resumeDataSchema = z.object({
   personalInfo: z.object({
     fullName: z.string().trim().min(2).max(120),
@@ -19,8 +28,14 @@ export const resumeDataSchema = z.object({
     website: optionalUrl,
     linkedin: optionalUrl,
     github: optionalUrl,
-    photo: z.string().max(1_500_000).optional().or(z.literal(""))
+    photo: optionalImageData
   }),
+  customization: z.object({
+    accentColor: optionalColor,
+    fontFamily: z.enum(["sans", "serif", "mono"]).default("sans"),
+    signatureText: z.string().trim().max(120).optional().or(z.literal("")),
+    signatureImage: optionalImageData
+  }).optional(),
   personalDetails: z.object({
     nationality: z.string().trim().max(80).optional().or(z.literal("")),
     dateOfBirth: z.string().trim().max(40).optional().or(z.literal("")),

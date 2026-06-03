@@ -5,8 +5,10 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DashboardResumeActions } from "@/components/dashboard-resume-actions";
+import { DashboardResumeTools } from "@/components/dashboard-resume-tools";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { ResumeData } from "@/types/resume";
 
 export const dynamic = "force-dynamic";
 
@@ -123,6 +125,16 @@ export default async function DashboardPage() {
           </Card>
         ))}
       </div>
+
+      {resumes.length ? (
+        <DashboardResumeTools
+          resumes={resumes.map((resume) => ({
+            id: resume.id,
+            title: resume.title,
+            data: resume.data as unknown as ResumeData
+          }))}
+        />
+      ) : null}
 
       {coverLetters.length ? (
         <section className="mt-8">

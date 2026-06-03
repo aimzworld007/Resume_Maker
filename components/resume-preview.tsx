@@ -1,6 +1,44 @@
 import { ResumeData, ResumeLayout } from "@/types/resume";
 import { cn } from "@/lib/utils";
 
+function getAccentColor(data: ResumeData) {
+  return data.customization?.accentColor || "#0f766e";
+}
+
+function getFontClass(data: ResumeData, fallback = "font-sans") {
+  switch (data.customization?.fontFamily) {
+    case "serif":
+      return "font-serif";
+    case "mono":
+      return "font-mono";
+    default:
+      return fallback;
+  }
+}
+
+function SignatureBlock({ data, inverse = false }: { data: ResumeData; inverse?: boolean }) {
+  const signatureImage = data.customization?.signatureImage;
+  const signatureText = data.customization?.signatureText;
+
+  if (!signatureImage && !signatureText) return null;
+
+  return (
+    <section className="mt-5">
+      <h2 className={cn("text-xs font-bold uppercase tracking-normal", inverse ? "text-white" : "text-slate-700")}>
+        Signature
+      </h2>
+      <div className="mt-2">
+        {signatureImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={signatureImage} alt="Signature" className="h-12 max-w-[180px] object-contain" />
+        ) : (
+          <p className={cn("font-serif text-2xl", inverse ? "text-white" : "text-slate-900")}>{signatureText}</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function ContactLine({ data, separator = " | " }: { data: ResumeData; separator?: string }) {
   return (
     <>
@@ -143,14 +181,17 @@ export function ResumePreview({
   data: ResumeData;
   layout?: ResumeLayout;
 }) {
+  const accentColor = getAccentColor(data);
+  const fontClass = getFontClass(data, layout === "classic" ? "font-serif" : "font-sans");
+
   if (layout === "executive") {
     return (
-      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm">
-        <header className="flex items-center gap-5 bg-slate-950 px-8 py-7 text-white">
+      <article className={cn("mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm", fontClass)}>
+        <header className="flex items-center gap-5 px-8 py-7 text-white" style={{ backgroundColor: accentColor }}>
           <ProfilePhoto src={data.personalInfo.photo} className="h-24 w-24 shrink-0 border border-white/20" />
           <div>
             <h1 className="text-4xl font-bold uppercase leading-tight">{data.personalInfo.fullName || "Candidate Name"}</h1>
-            <p className="mt-2 text-base text-cyan-200">{data.personalInfo.headline || "Target Role"}</p>
+            <p className="mt-2 text-base text-white/85">{data.personalInfo.headline || "Target Role"}</p>
             <p className="mt-3 text-xs text-white/75">
               <ContactLine data={data} separator="  |  " />
             </p>
@@ -189,6 +230,7 @@ export function ResumePreview({
             <EducationBlock data={data} />
             <CertificationsBlock data={data} />
             <PersonalDetailsBlock data={data} />
+            <SignatureBlock data={data} />
             {data.languages.length ? (
               <div>
                 <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Languages</h2>
@@ -205,15 +247,15 @@ export function ResumePreview({
 
   if (layout === "corporate") {
     return (
-      <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]">
-        <aside className="bg-slate-900 px-6 py-8 text-white">
+      <article className={cn("mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]", fontClass)}>
+        <aside className="px-6 py-8 text-white" style={{ backgroundColor: accentColor }}>
           <div className="mb-8">
             <ProfilePhoto src={data.personalInfo.photo} className="mb-4 h-24 w-24 border border-white/20" />
             <p className="text-xs uppercase tracking-normal text-white/60">Corporate Resume</p>
             <h1 className="mt-2 text-2xl font-bold uppercase leading-tight">
               {data.personalInfo.fullName || "Candidate Name"}
             </h1>
-            <p className="mt-2 text-sm text-amber-200">{data.personalInfo.headline || "Target Role"}</p>
+            <p className="mt-2 text-sm text-white/85">{data.personalInfo.headline || "Target Role"}</p>
           </div>
 
           <CorporateSidebarSection title="Contact">
@@ -259,6 +301,7 @@ export function ResumePreview({
             <p>{data.personalDetails?.visaStatus}</p>
             <p>{data.personalDetails?.drivingLicense}</p>
           </CorporateSidebarSection>
+          <SignatureBlock data={data} inverse />
         </aside>
 
         <main className="px-8 py-8">
@@ -331,11 +374,11 @@ export function ResumePreview({
 
   if (layout === "classic") {
     return (
-      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-9 font-serif text-slate-950 shadow-sm">
-        <header className="border-b-2 border-slate-800 pb-4 text-center">
+      <article className={cn("mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-9 text-slate-950 shadow-sm", fontClass)}>
+        <header className="border-b-2 pb-4 text-center" style={{ borderColor: accentColor }}>
           <ProfilePhoto src={data.personalInfo.photo} className="mx-auto mb-3 rounded-full" />
           <h1 className="text-3xl font-bold uppercase">{data.personalInfo.fullName || "Candidate Name"}</h1>
-          <p className="mt-2 text-sm">{data.personalInfo.headline || "Target Role"}</p>
+          <p className="mt-2 text-sm" style={{ color: accentColor }}>{data.personalInfo.headline || "Target Role"}</p>
           <p className="mt-2 text-xs text-slate-600">
             <ContactLine data={data} />
           </p>
@@ -355,6 +398,7 @@ export function ResumePreview({
           <SkillsBlock data={data} />
           <CertificationsBlock data={data} />
           <PersonalDetailsBlock data={data} />
+          <SignatureBlock data={data} />
         </section>
       </article>
     );
@@ -362,12 +406,12 @@ export function ResumePreview({
 
   if (layout === "compact") {
     return (
-      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-6 text-slate-950 shadow-sm">
+      <article className={cn("mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-6 text-slate-950 shadow-sm", fontClass)}>
         <header className="grid gap-4 border-b pb-4 sm:grid-cols-[1fr_180px]">
           <div>
             <ProfilePhoto src={data.personalInfo.photo} className="mb-3 h-16 w-16" />
             <h1 className="text-2xl font-bold">{data.personalInfo.fullName || "Candidate Name"}</h1>
-            <p className="mt-1 text-sm font-medium text-indigo-700">
+            <p className="mt-1 text-sm font-medium" style={{ color: accentColor }}>
               {data.personalInfo.headline || "Target Role"}
             </p>
           </div>
@@ -391,6 +435,7 @@ export function ResumePreview({
             <EducationBlock data={data} />
             <CertificationsBlock data={data} />
             <PersonalDetailsBlock data={data} />
+            <SignatureBlock data={data} />
           </aside>
         </div>
       </article>
@@ -398,12 +443,12 @@ export function ResumePreview({
   }
 
   return (
-    <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-8 text-slate-950 shadow-sm">
+    <article className={cn("mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-8 text-slate-950 shadow-sm", fontClass)}>
       <header className="flex items-start gap-4 border-b pb-4">
         <ProfilePhoto src={data.personalInfo.photo} className="shrink-0" />
         <div>
           <h1 className="text-3xl font-bold">{data.personalInfo.fullName || "Candidate Name"}</h1>
-          <p className="mt-1 text-sm font-medium text-teal-700">
+          <p className="mt-1 text-sm font-medium" style={{ color: accentColor }}>
             {data.personalInfo.headline || "Target Role"}
           </p>
           <p className="mt-2 text-xs text-slate-600">
@@ -426,6 +471,7 @@ export function ResumePreview({
         <SkillsBlock data={data} />
         <CertificationsBlock data={data} />
         <PersonalDetailsBlock data={data} />
+        <SignatureBlock data={data} />
       </section>
     </article>
   );
