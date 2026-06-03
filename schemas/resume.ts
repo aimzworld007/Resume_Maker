@@ -21,6 +21,13 @@ export const resumeDataSchema = z.object({
     github: optionalUrl,
     photo: z.string().max(1_500_000).optional().or(z.literal(""))
   }),
+  personalDetails: z.object({
+    nationality: z.string().trim().max(80).optional().or(z.literal("")),
+    dateOfBirth: z.string().trim().max(40).optional().or(z.literal("")),
+    visaStatus: z.string().trim().max(120).optional().or(z.literal("")),
+    drivingLicense: z.string().trim().max(120).optional().or(z.literal("")),
+    passportNo: z.string().trim().max(80).optional().or(z.literal(""))
+  }).optional(),
   summary: z.string().trim().min(20).max(1200),
   experience: z.array(
     z.object({

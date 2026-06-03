@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Download, ImagePlus, LayoutTemplate, PencilLine, Save, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import { ResumePreview } from "@/components/resume-preview";
 import { resumeCreateSchema, ResumeFormInput } from "@/schemas/resume";
 import { emptyResumeData, ResumeData, ResumeLayout, TemplateSummary } from "@/types/resume";
 import { cn } from "@/lib/utils";
+import { getLayoutForTemplate } from "@/lib/template-layout";
 
 const starter: ResumeFormInput = {
   title: "Untitled Resume",
@@ -41,6 +42,124 @@ const starter: ResumeFormInput = {
         degree: ""
       }
     ]
+  }
+};
+
+const ainulSample: ResumeFormInput = {
+  title: "Ainul Islam CV",
+  templateId: undefined,
+  data: {
+    ...emptyResumeData,
+    personalInfo: {
+      fullName: "Ainul Islam",
+      headline: "Document Controller",
+      email: "aimctgbd@gmail.com",
+      phone: "+971 52 284 9291",
+      location: "Sharjah, U.A.E",
+      website: "https://ainulislam.info",
+      linkedin: "https://linkedin.com/in/aimzworld007"
+    },
+    personalDetails: {
+      nationality: "Bangladeshi",
+      visaStatus: "UAE Employment Visa"
+    },
+    summary:
+      "Document Controller and administrative professional with 4 years of experience in the UAE, specializing in ICP, MOHRE, and DED government applications. Skilled in document control, compliance, visa processing, and customer service.",
+    experience: [
+      {
+        id: "exp-pro",
+        role: "PRO & Document Controller",
+        company: "Habat Al Rimal Typing",
+        location: "Sharjah",
+        startDate: "May 2025",
+        endDate: "Present",
+        current: true,
+        bullets: [
+          "Managed UAE government applications including ICP, MOHRE, DED, Tas-heel, and Emirates ID.",
+          "Handled documentation workflows, visa processing, and direct customer service.",
+          "Provided support in IATA-approved flight ticket booking systems."
+        ]
+      },
+      {
+        id: "exp-admin",
+        role: "Administration Manager",
+        company: "Al Rashidya Gas Trading",
+        location: "Dubai",
+        startDate: "Jun 2023",
+        endDate: "May 2025",
+        bullets: [
+          "Managed government relations and documentation for company licensing and permits.",
+          "Liaised with UAE government departments including MOHRE, DED, Immigration, and Labor.",
+          "Handled company compliance matters and ensured regulatory adherence."
+        ]
+      },
+      {
+        id: "exp-filing",
+        role: "Filing Clerk",
+        company: "Al Mutawakkil Typing Services",
+        location: "Abu Dhabi",
+        startDate: "Jul 2021",
+        endDate: "Feb 2023",
+        bullets: [
+          "Organized and maintained physical and electronic filing systems.",
+          "Managed document retrieval and distribution for internal departments.",
+          "Processed legal documents and government forms with accuracy."
+        ]
+      }
+    ],
+    education: [
+      {
+        id: "edu-msc",
+        degree: "M.Sc. Geography & Environment",
+        school: "National University of Bangladesh",
+        endDate: "CGPA: 2.97/4.00"
+      },
+      {
+        id: "edu-bsc",
+        degree: "B.Sc. Geography & Environment",
+        school: "National University of Bangladesh",
+        endDate: "CGPA: 3.02/4.00 - 1st Class"
+      }
+    ],
+    skills: [
+      "Document Control",
+      "Public Relations",
+      "UAE Government Portals",
+      "Customer Service",
+      "Compliance",
+      "Visa Processing",
+      "MS Office",
+      "Excel",
+      "WordPress",
+      "HTML/CSS/PHP/MySQL",
+      "Basic Python"
+    ],
+    certifications: [
+      {
+        id: "cert-office",
+        name: "MS Office & Excel Training",
+        issuer: "Muktopaath"
+      },
+      {
+        id: "cert-php",
+        name: "Certificate of Completion: PHP Course",
+        issuer: "Sololearn",
+        issuedAt: "Feb 2016"
+      },
+      {
+        id: "cert-html",
+        name: "Certificate of Completion: HTML Course",
+        issuer: "Sololearn",
+        issuedAt: "Feb 2016"
+      }
+    ],
+    projects: [],
+    languages: [
+      { id: "lang-en", name: "English", proficiency: "Professional" },
+      { id: "lang-bn", name: "Bangla", proficiency: "Native" },
+      { id: "lang-hi", name: "Hindi", proficiency: "Conversational" }
+    ],
+    references: []
   }
 };
 
@@ -83,6 +202,11 @@ const resumeLayouts: Array<{
     id: "corporate",
     title: "Corporate",
     description: "Dark sidebar with structured sections."
+  },
+  {
+    id: "executive",
+    title: "Executive",
+    description: "Polished profile CV with dense professional sections."
   }
 ];
 
@@ -90,25 +214,37 @@ export function ResumeBuilder({
   templates,
   canSave,
   initialValues = starter,
+  initialTemplateId,
   resumeId
 }: {
   templates: TemplateSummary[];
   canSave: boolean;
   initialValues?: ResumeFormInput;
+  initialTemplateId?: string;
   resumeId?: string;
 }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [mode, setMode] = useState<"ai" | "manual">(resumeId ? "manual" : "ai");
   const [layout, setLayout] = useState<ResumeLayout>(() => {
-    const template = templates.find((item) => item.id === initialValues.templateId);
-    return template?.slug === "corporate" ? "corporate" : "modern";
+    const template = templates.find((item) => item.id === (initialTemplateId ?? initialValues.templateId));
+    return getLayoutForTemplate(template?.slug);
   });
   const [isPending, startTransition] = useTransition();
+  const defaultValues = {
+    ...initialValues,
+    templateId: initialTemplateId ?? initialValues.templateId
+  };
   const form = useForm<ResumeFormInput>({
     resolver: zodResolver(resumeCreateSchema),
-    defaultValues: initialValues
+    defaultValues
   });
+  const experienceFields = useFieldArray({ control: form.control, name: "data.experience" });
+  const educationFields = useFieldArray({ control: form.control, name: "data.education" });
+  const certificationFields = useFieldArray({ control: form.control, name: "data.certifications" });
+  const projectFields = useFieldArray({ control: form.control, name: "data.projects" });
+  const languageFields = useFieldArray({ control: form.control, name: "data.languages" });
+  const referenceFields = useFieldArray({ control: form.control, name: "data.references" });
 
   const data = form.watch("data");
   const previewData = useMemo(() => data as ResumeData, [data]);
@@ -118,6 +254,17 @@ export function ResumeBuilder({
     form.setValue("data", aiData, { shouldValidate: true, shouldDirty: true });
     form.setValue("title", `${aiData.personalInfo.fullName || "AI"} Resume`);
     setMessage("AI draft generated. Review it, pick a layout, then download or save.");
+  }
+
+  function uid(prefix: string) {
+    return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function loadSampleProfile() {
+    form.reset(ainulSample);
+    setLayout("executive");
+    setMode("manual");
+    setMessage("Sample CV loaded. Edit any field, then download or save.");
   }
 
   function uploadPhoto(file?: File) {
@@ -168,9 +315,7 @@ export function ResumeBuilder({
   function selectTemplate(templateId: string) {
     form.setValue("templateId", templateId || null, { shouldDirty: true });
     const template = templates.find((item) => item.id === templateId);
-    if (template?.slug === "corporate") {
-      setLayout("corporate");
-    }
+    setLayout(getLayoutForTemplate(template?.slug));
   }
 
   async function downloadPdf() {
@@ -248,6 +393,10 @@ export function ResumeBuilder({
             <CardTitle>Resume Details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <Button type="button" variant="outline" onClick={loadSampleProfile}>
+              <Sparkles className="h-4 w-4" />
+              Load Sample CV
+            </Button>
             <div className="grid gap-2">
               <Label htmlFor="title">Title</Label>
               <Input id="title" {...form.register("title")} />
@@ -339,8 +488,23 @@ export function ResumeBuilder({
               <Input placeholder="Email" {...form.register("data.personalInfo.email")} />
               <Input placeholder="Phone" {...form.register("data.personalInfo.phone")} />
               <Input placeholder="Location" {...form.register("data.personalInfo.location")} />
+              <Input placeholder="Website URL" {...form.register("data.personalInfo.website")} />
               <Input placeholder="LinkedIn URL" {...form.register("data.personalInfo.linkedin")} />
+              <Input placeholder="GitHub URL" {...form.register("data.personalInfo.github")} />
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Additional Personal Details</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <Input placeholder="Nationality" {...form.register("data.personalDetails.nationality")} />
+            <Input placeholder="Date of birth" {...form.register("data.personalDetails.dateOfBirth")} />
+            <Input placeholder="Visa status" {...form.register("data.personalDetails.visaStatus")} />
+            <Input placeholder="Driving license" {...form.register("data.personalDetails.drivingLicense")} />
+            <Input placeholder="Passport number" {...form.register("data.personalDetails.passportNo")} />
           </CardContent>
         </Card>
 
@@ -360,26 +524,230 @@ export function ResumeBuilder({
 
         <Card>
           <CardHeader>
-            <CardTitle>Experience</CardTitle>
+            <CardTitle className="flex items-center justify-between gap-3">
+              Experience
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  experienceFields.append({
+                    id: uid("exp"),
+                    company: "",
+                    role: "",
+                    startDate: "",
+                    endDate: "",
+                    current: false,
+                    bullets: [""]
+                  })
+                }
+              >
+                Add
+              </Button>
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input placeholder="Role" {...form.register("data.experience.0.role")} />
-            <Input placeholder="Company" {...form.register("data.experience.0.company")} />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input placeholder="Start date" {...form.register("data.experience.0.startDate")} />
-              <Input placeholder="End date" {...form.register("data.experience.0.endDate")} />
-            </div>
-            <Textarea placeholder="Impact bullet" {...form.register("data.experience.0.bullets.0")} />
+            {experienceFields.fields.map((field, index) => (
+              <div key={field.id} className="space-y-3 rounded-md border p-3">
+                <div className="flex justify-end">
+                  {experienceFields.fields.length > 1 ? (
+                    <Button type="button" variant="ghost" size="sm" onClick={() => experienceFields.remove(index)}>
+                      Remove
+                    </Button>
+                  ) : null}
+                </div>
+                <Input placeholder="Role" {...form.register(`data.experience.${index}.role`)} />
+                <Input placeholder="Company" {...form.register(`data.experience.${index}.company`)} />
+                <Input placeholder="Location" {...form.register(`data.experience.${index}.location`)} />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input placeholder="Start date" {...form.register(`data.experience.${index}.startDate`)} />
+                  <Input placeholder="End date" {...form.register(`data.experience.${index}.endDate`)} />
+                </div>
+                <Textarea
+                  placeholder="Bullets, one per line"
+                  value={form.watch(`data.experience.${index}.bullets`).join("\n")}
+                  onChange={(event) =>
+                    form.setValue(
+                      `data.experience.${index}.bullets`,
+                      event.target.value.split("\n").map((bullet) => bullet.trim()).filter(Boolean)
+                    )
+                  }
+                />
+              </div>
+            ))}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Education</CardTitle>
+            <CardTitle className="flex items-center justify-between gap-3">
+              Education
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  educationFields.append({
+                    id: uid("edu"),
+                    school: "",
+                    degree: ""
+                  })
+                }
+              >
+                Add
+              </Button>
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Input placeholder="Degree" {...form.register("data.education.0.degree")} />
-            <Input placeholder="School" {...form.register("data.education.0.school")} />
+            {educationFields.fields.map((field, index) => (
+              <div key={field.id} className="space-y-3 rounded-md border p-3">
+                <div className="flex justify-end">
+                  {educationFields.fields.length > 1 ? (
+                    <Button type="button" variant="ghost" size="sm" onClick={() => educationFields.remove(index)}>
+                      Remove
+                    </Button>
+                  ) : null}
+                </div>
+                <Input placeholder="Degree" {...form.register(`data.education.${index}.degree`)} />
+                <Input placeholder="School" {...form.register(`data.education.${index}.school`)} />
+                <Input placeholder="Location" {...form.register(`data.education.${index}.location`)} />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input placeholder="Start date" {...form.register(`data.education.${index}.startDate`)} />
+                  <Input placeholder="End date / result" {...form.register(`data.education.${index}.endDate`)} />
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between gap-3">
+              Certifications
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => certificationFields.append({ id: uid("cert"), name: "", issuer: "", issuedAt: "" })}
+              >
+                Add
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {certificationFields.fields.map((field, index) => (
+              <div key={field.id} className="space-y-3 rounded-md border p-3">
+                <div className="flex justify-end">
+                  <Button type="button" variant="ghost" size="sm" onClick={() => certificationFields.remove(index)}>
+                    Remove
+                  </Button>
+                </div>
+                <Input placeholder="Certificate name" {...form.register(`data.certifications.${index}.name`)} />
+                <Input placeholder="Issuer" {...form.register(`data.certifications.${index}.issuer`)} />
+                <Input placeholder="Issued date / credential ID" {...form.register(`data.certifications.${index}.issuedAt`)} />
+              </div>
+            ))}
+            {!certificationFields.fields.length ? <p className="text-sm text-muted-foreground">No certifications added.</p> : null}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between gap-3">
+              Projects
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => projectFields.append({ id: uid("project"), name: "", description: "", highlights: [] })}
+              >
+                Add
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {projectFields.fields.map((field, index) => (
+              <div key={field.id} className="space-y-3 rounded-md border p-3">
+                <div className="flex justify-end">
+                  <Button type="button" variant="ghost" size="sm" onClick={() => projectFields.remove(index)}>
+                    Remove
+                  </Button>
+                </div>
+                <Input placeholder="Project name" {...form.register(`data.projects.${index}.name`)} />
+                <Input placeholder="Project URL" {...form.register(`data.projects.${index}.url`)} />
+                <Textarea placeholder="Project description" {...form.register(`data.projects.${index}.description`)} />
+                <Textarea
+                  placeholder="Highlights, one per line"
+                  value={form.watch(`data.projects.${index}.highlights`).join("\n")}
+                  onChange={(event) =>
+                    form.setValue(
+                      `data.projects.${index}.highlights`,
+                      event.target.value.split("\n").map((item) => item.trim()).filter(Boolean)
+                    )
+                  }
+                />
+              </div>
+            ))}
+            {!projectFields.fields.length ? <p className="text-sm text-muted-foreground">No projects added.</p> : null}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between gap-3">
+              Languages
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => languageFields.append({ id: uid("lang"), name: "", proficiency: "" })}
+              >
+                Add
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {languageFields.fields.map((field, index) => (
+              <div key={field.id} className="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_1fr_auto]">
+                <Input placeholder="Language" {...form.register(`data.languages.${index}.name`)} />
+                <Input placeholder="Proficiency" {...form.register(`data.languages.${index}.proficiency`)} />
+                <Button type="button" variant="ghost" size="sm" onClick={() => languageFields.remove(index)}>
+                  Remove
+                </Button>
+              </div>
+            ))}
+            {!languageFields.fields.length ? <p className="text-sm text-muted-foreground">No languages added.</p> : null}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between gap-3">
+              References
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => referenceFields.append({ id: uid("ref"), name: "", relation: "", contact: "" })}
+              >
+                Add
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {referenceFields.fields.map((field, index) => (
+              <div key={field.id} className="space-y-3 rounded-md border p-3">
+                <div className="flex justify-end">
+                  <Button type="button" variant="ghost" size="sm" onClick={() => referenceFields.remove(index)}>
+                    Remove
+                  </Button>
+                </div>
+                <Input placeholder="Reference name" {...form.register(`data.references.${index}.name`)} />
+                <Input placeholder="Relation / company" {...form.register(`data.references.${index}.relation`)} />
+                <Input placeholder="Contact" {...form.register(`data.references.${index}.contact`)} />
+              </div>
+            ))}
+            {!referenceFields.fields.length ? <p className="text-sm text-muted-foreground">No references added.</p> : null}
           </CardContent>
         </Card>
 

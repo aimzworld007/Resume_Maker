@@ -10,6 +10,13 @@ export type ResumeData = {
     github?: string;
     photo?: string;
   };
+  personalDetails?: {
+    nationality?: string;
+    dateOfBirth?: string;
+    visaStatus?: string;
+    drivingLicense?: string;
+    passportNo?: string;
+  };
   summary: string;
   experience: Array<{
     id: string;
@@ -56,7 +63,7 @@ export type ResumeData = {
   }>;
 };
 
-export type ResumeLayout = "modern" | "classic" | "compact" | "corporate";
+export type ResumeLayout = "modern" | "classic" | "compact" | "corporate" | "executive";
 
 export type TemplateSummary = {
   id: string;
@@ -72,6 +79,7 @@ export const emptyResumeData: ResumeData = {
     fullName: "",
     email: ""
   },
+  personalDetails: {},
   summary: "",
   experience: [],
   education: [],

@@ -68,6 +68,43 @@ function SkillsBlock({ data }: { data: ResumeData }) {
   );
 }
 
+function CertificationsBlock({ data }: { data: ResumeData }) {
+  if (!data.certifications.length) return null;
+
+  return (
+    <div>
+      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Certifications</h2>
+      <div className="mt-2 space-y-2 text-sm">
+        {data.certifications.map((item) => (
+          <div key={item.id}>
+            <p className="font-semibold">{item.name}</p>
+            <p className="text-slate-600">{[item.issuer, item.issuedAt].filter(Boolean).join(" | ")}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PersonalDetailsBlock({ data }: { data: ResumeData }) {
+  const details = [
+    data.personalDetails?.nationality && `Nationality: ${data.personalDetails.nationality}`,
+    data.personalDetails?.visaStatus && `Visa: ${data.personalDetails.visaStatus}`,
+    data.personalDetails?.drivingLicense && `License: ${data.personalDetails.drivingLicense}`,
+    data.personalDetails?.passportNo && `Passport: ${data.personalDetails.passportNo}`,
+    data.personalDetails?.dateOfBirth && `DOB: ${data.personalDetails.dateOfBirth}`
+  ].filter(Boolean);
+
+  if (!details.length) return null;
+
+  return (
+    <div>
+      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Details</h2>
+      <p className="mt-2 text-sm leading-6 text-slate-700">{details.join(" | ")}</p>
+    </div>
+  );
+}
+
 function ProfilePhoto({ src, className }: { src?: string; className?: string }) {
   if (!src) return null;
 
@@ -106,6 +143,66 @@ export function ResumePreview({
   data: ResumeData;
   layout?: ResumeLayout;
 }) {
+  if (layout === "executive") {
+    return (
+      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm">
+        <header className="flex items-center gap-5 bg-slate-950 px-8 py-7 text-white">
+          <ProfilePhoto src={data.personalInfo.photo} className="h-24 w-24 shrink-0 border border-white/20" />
+          <div>
+            <h1 className="text-4xl font-bold uppercase leading-tight">{data.personalInfo.fullName || "Candidate Name"}</h1>
+            <p className="mt-2 text-base text-cyan-200">{data.personalInfo.headline || "Target Role"}</p>
+            <p className="mt-3 text-xs text-white/75">
+              <ContactLine data={data} separator="  |  " />
+            </p>
+          </div>
+        </header>
+        <div className="grid gap-6 px-8 py-7 sm:grid-cols-[1fr_240px]">
+          <main>
+            <CorporateMainSection title="Career Objective">
+              <p>{data.summary || "A focused career objective will appear here."}</p>
+            </CorporateMainSection>
+            <CorporateMainSection title="Professional Experience">
+              <div className="space-y-4">
+                {data.experience.map((item) => (
+                  <div key={item.id}>
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-900">{item.role || "Role"}</h3>
+                        <p className="text-xs font-semibold text-slate-600">{[item.company, item.location].filter(Boolean).join(", ")}</p>
+                      </div>
+                      <p className="text-right text-xs text-slate-500">
+                        {[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" - ")}
+                      </p>
+                    </div>
+                    <ul className="mt-2 list-disc space-y-1 pl-5">
+                      {item.bullets.filter(Boolean).map((bullet) => (
+                        <li key={bullet}>{bullet}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </CorporateMainSection>
+          </main>
+          <aside className="space-y-5 border-slate-200 sm:border-l sm:pl-5">
+            <SkillsBlock data={data} />
+            <EducationBlock data={data} />
+            <CertificationsBlock data={data} />
+            <PersonalDetailsBlock data={data} />
+            {data.languages.length ? (
+              <div>
+                <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Languages</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-700">
+                  {data.languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}
+                </p>
+              </div>
+            ) : null}
+          </aside>
+        </div>
+      </article>
+    );
+  }
+
   if (layout === "corporate") {
     return (
       <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]">
@@ -156,6 +253,12 @@ export function ResumePreview({
                 : "English | Hindi"}
             </p>
           </CorporateSidebarSection>
+
+          <CorporateSidebarSection title="Details">
+            <p>{data.personalDetails?.nationality}</p>
+            <p>{data.personalDetails?.visaStatus}</p>
+            <p>{data.personalDetails?.drivingLicense}</p>
+          </CorporateSidebarSection>
         </aside>
 
         <main className="px-8 py-8">
@@ -203,6 +306,19 @@ export function ResumePreview({
             </CorporateMainSection>
           ) : null}
 
+          {data.certifications.length ? (
+            <CorporateMainSection title="Certifications">
+              <div className="space-y-2">
+                {data.certifications.map((item) => (
+                  <div key={item.id}>
+                    <p className="font-semibold text-slate-900">{item.name}</p>
+                    <p>{[item.issuer, item.issuedAt].filter(Boolean).join(" | ")}</p>
+                  </div>
+                ))}
+              </div>
+            </CorporateMainSection>
+          ) : null}
+
           <CorporateMainSection title="Declaration">
             <p>
               I hereby confirm that the above-mentioned information is correct to the best of my knowledge.
@@ -237,6 +353,8 @@ export function ResumePreview({
         <section className="mt-5 grid gap-5 sm:grid-cols-2">
           <EducationBlock data={data} />
           <SkillsBlock data={data} />
+          <CertificationsBlock data={data} />
+          <PersonalDetailsBlock data={data} />
         </section>
       </article>
     );
@@ -271,6 +389,8 @@ export function ResumePreview({
           <aside className="space-y-5 border-slate-200 sm:border-l sm:pl-4">
             <SkillsBlock data={data} />
             <EducationBlock data={data} />
+            <CertificationsBlock data={data} />
+            <PersonalDetailsBlock data={data} />
           </aside>
         </div>
       </article>
@@ -304,6 +424,8 @@ export function ResumePreview({
       <section className="mt-5 grid gap-5 sm:grid-cols-2">
         <EducationBlock data={data} />
         <SkillsBlock data={data} />
+        <CertificationsBlock data={data} />
+        <PersonalDetailsBlock data={data} />
       </section>
     </article>
   );

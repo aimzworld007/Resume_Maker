@@ -185,6 +185,32 @@ const styles = StyleSheet.create({
   corporateBody: {
     lineHeight: 1.5,
     color: "#334155"
+  },
+  executiveHeader: {
+    backgroundColor: "#0f172a",
+    color: "#ffffff",
+    padding: 30,
+    flexDirection: "row",
+    gap: 16
+  },
+  executivePage: {
+    padding: 0,
+    fontSize: 9.5,
+    fontFamily: "Helvetica",
+    color: "#111827"
+  },
+  executiveBody: {
+    flexDirection: "row",
+    padding: 28,
+    gap: 18
+  },
+  executiveMain: {
+    width: "64%"
+  },
+  executiveSide: {
+    width: "36%",
+    borderLeft: "1px solid #e2e8f0",
+    paddingLeft: 14
   }
 });
 
@@ -304,6 +330,51 @@ function Projects({ data }: { data: ResumeData }) {
   );
 }
 
+function Certifications({ data }: { data: ResumeData }) {
+  if (!data.certifications.length) return null;
+
+  return (
+    <Section title="Certifications">
+      {data.certifications.map((item) => (
+        <View key={item.id} style={{ marginBottom: 5 }}>
+          <Text style={styles.rowTitle}>{item.name}</Text>
+          <Text style={styles.muted}>{[item.issuer, item.issuedAt].filter(Boolean).join(" | ")}</Text>
+        </View>
+      ))}
+    </Section>
+  );
+}
+
+function Languages({ data }: { data: ResumeData }) {
+  if (!data.languages.length) return null;
+
+  return (
+    <Section title="Languages">
+      <Text style={styles.skills}>
+        {data.languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}
+      </Text>
+    </Section>
+  );
+}
+
+function PersonalDetails({ data }: { data: ResumeData }) {
+  const details = [
+    data.personalDetails?.nationality && `Nationality: ${data.personalDetails.nationality}`,
+    data.personalDetails?.visaStatus && `Visa: ${data.personalDetails.visaStatus}`,
+    data.personalDetails?.drivingLicense && `License: ${data.personalDetails.drivingLicense}`,
+    data.personalDetails?.passportNo && `Passport: ${data.personalDetails.passportNo}`,
+    data.personalDetails?.dateOfBirth && `DOB: ${data.personalDetails.dateOfBirth}`
+  ].filter(Boolean);
+
+  if (!details.length) return null;
+
+  return (
+    <Section title="Details">
+      <Text style={styles.skills}>{details.join(" | ")}</Text>
+    </Section>
+  );
+}
+
 function CorporateSideSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.corporateSideSection}>
@@ -370,6 +441,16 @@ function CorporateResume({ data }: { data: ResumeData }) {
                 : "English | Hindi"}
             </Text>
           </CorporateSideSection>
+
+          <CorporateSideSection title="Details">
+            {[data.personalDetails?.nationality, data.personalDetails?.visaStatus, data.personalDetails?.drivingLicense]
+              .filter(Boolean)
+              .map((item) => (
+                <Text key={item} style={styles.corporateSideText}>
+                  {item}
+                </Text>
+              ))}
+          </CorporateSideSection>
         </View>
 
         <View style={styles.corporateMain}>
@@ -405,11 +486,60 @@ function CorporateResume({ data }: { data: ResumeData }) {
             </CorporateMainSection>
           ) : null}
 
+          {data.certifications.length ? (
+            <CorporateMainSection title="Certifications">
+              {data.certifications.map((item) => (
+                <View key={item.id} style={{ marginBottom: 6 }}>
+                  <Text style={styles.rowTitle}>{item.name}</Text>
+                  <Text style={styles.corporateBody}>{[item.issuer, item.issuedAt].filter(Boolean).join(" | ")}</Text>
+                </View>
+              ))}
+            </CorporateMainSection>
+          ) : null}
+
           <CorporateMainSection title="Declaration">
             <Text style={styles.corporateBody}>
               I hereby confirm that the above-mentioned information is correct to the best of my knowledge.
             </Text>
           </CorporateMainSection>
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
+function ExecutiveResume({ data }: { data: ResumeData }) {
+  return (
+    <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
+      <Page size="A4" style={styles.executivePage}>
+        <View style={styles.executiveHeader}>
+          {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.corporatePhoto} /> : null}
+          <View>
+            <Text style={[styles.corporateName, { fontSize: 26 }]}>{data.personalInfo.fullName || "Candidate Name"}</Text>
+            <Text style={styles.corporateHeadline}>{data.personalInfo.headline || "Target Role"}</Text>
+            <Text style={{ color: "#cbd5e1" }}>
+              {[data.personalInfo.location, data.personalInfo.email, data.personalInfo.phone, data.personalInfo.website, data.personalInfo.linkedin]
+                .filter(Boolean)
+                .join(" | ")}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.executiveBody}>
+          <View style={styles.executiveMain}>
+            <Section title="Career Objective">
+              <Text>{data.summary}</Text>
+            </Section>
+            <Experience data={data} />
+            <Projects data={data} />
+          </View>
+          <View style={styles.executiveSide}>
+            <Skills data={data} />
+            <Education data={data} />
+            <Certifications data={data} />
+            <Languages data={data} />
+            <PersonalDetails data={data} />
+          </View>
         </View>
       </Page>
     </Document>
@@ -423,6 +553,10 @@ export function ResumePdfDocument({
   data: ResumeData;
   layout?: ResumeLayout;
 }) {
+  if (layout === "executive") {
+    return <ExecutiveResume data={data} />;
+  }
+
   if (layout === "corporate") {
     return <CorporateResume data={data} />;
   }
@@ -443,6 +577,9 @@ export function ResumePdfDocument({
             <View style={styles.sideColumn}>
               <Skills data={data} />
               <Education data={data} />
+              <Certifications data={data} />
+              <Languages data={data} />
+              <PersonalDetails data={data} />
             </View>
           </View>
         </Page>
@@ -462,6 +599,9 @@ export function ResumePdfDocument({
         <Experience data={data} />
         <Education data={data} />
         <Skills data={data} />
+        <Certifications data={data} />
+        <Languages data={data} />
+        <PersonalDetails data={data} />
         <Projects data={data} />
       </Page>
     </Document>

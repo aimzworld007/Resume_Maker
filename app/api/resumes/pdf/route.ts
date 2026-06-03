@@ -7,7 +7,7 @@ const pdfRequestSchema = z.union([
   resumeDataSchema.transform((data) => ({ data, layout: "modern" as const })),
   z.object({
     data: resumeDataSchema,
-    layout: z.enum(["modern", "classic", "compact", "corporate"]).default("modern")
+    layout: z.enum(["modern", "classic", "compact", "corporate", "executive"]).default("modern")
   })
 ]);
 

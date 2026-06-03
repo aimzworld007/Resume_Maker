@@ -5,8 +5,14 @@ import { getActiveTemplates } from "@/lib/template-service";
 
 export const dynamic = "force-dynamic";
 
-export default async function BuilderPage() {
+export default async function BuilderPage({
+  searchParams
+}: {
+  searchParams: Promise<{ template?: string }>;
+}) {
   const [session, templates] = await Promise.all([getOptionalSession(), getActiveTemplates()]);
+  const { template } = await searchParams;
+  const initialTemplateId = templates.some((item) => item.id === template) ? template : undefined;
 
   return (
     <div>
@@ -20,7 +26,7 @@ export default async function BuilderPage() {
             </p>
           </div>
         </div>
-        <ResumeBuilder templates={templates} canSave={Boolean(session?.user?.id)} />
+        <ResumeBuilder templates={templates} canSave={Boolean(session?.user?.id)} initialTemplateId={initialTemplateId} />
       </main>
     </div>
   );
