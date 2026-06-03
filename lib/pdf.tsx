@@ -40,53 +40,54 @@ function getPdfFont(data: ResumeData, layout?: ResumeLayout) {
 
 const styles = StyleSheet.create({
   page: {
-    padding: 36,
-    fontSize: 10,
+    padding: 28,
+    fontSize: 9.4,
     fontFamily: "Helvetica",
-    color: "#111827"
+    color: "#111827",
+    lineHeight: 1.32
   },
   name: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: 700,
-    marginBottom: 4
+    marginBottom: 3
   },
   headline: {
-    fontSize: 11,
+    fontSize: 10,
     color: "#0f766e",
-    marginBottom: 8
+    marginBottom: 5
   },
   contact: {
     color: "#4b5563",
-    marginBottom: 18
+    marginBottom: 10
   },
   photo: {
-    width: 58,
-    height: 58,
+    width: 48,
+    height: 48,
     objectFit: "cover",
     borderRadius: 8,
-    marginBottom: 8
+    marginBottom: 6
   },
   photoRound: {
-    width: 58,
-    height: 58,
+    width: 48,
+    height: 48,
     objectFit: "cover",
-    borderRadius: 29,
+    borderRadius: 24,
     marginHorizontal: "auto",
-    marginBottom: 8
+    marginBottom: 6
   },
   section: {
-    marginTop: 12
+    marginTop: 8
   },
   heading: {
-    fontSize: 12,
+    fontSize: 10.5,
     fontWeight: 700,
     borderBottom: "1px solid #d1d5db",
-    paddingBottom: 3,
-    marginBottom: 6,
+    paddingBottom: 2,
+    marginBottom: 4,
     textTransform: "uppercase"
   },
   rowTitle: {
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: 700
   },
   muted: {
@@ -94,96 +95,99 @@ const styles = StyleSheet.create({
   },
   bullet: {
     marginLeft: 8,
-    marginTop: 2
+    marginTop: 1
   },
   skills: {
-    lineHeight: 1.5
+    lineHeight: 1.35
   },
   classicPage: {
-    padding: 42,
-    fontSize: 10,
+    padding: 32,
+    fontSize: 9.4,
     fontFamily: "Times-Roman",
-    color: "#111827"
+    color: "#111827",
+    lineHeight: 1.32
   },
   classicHeader: {
     textAlign: "center",
     borderBottom: "2px solid #111827",
-    paddingBottom: 10,
-    marginBottom: 12
-  },
-  compactPage: {
-    padding: 28,
-    fontSize: 9,
-    fontFamily: "Helvetica",
-    color: "#111827"
-  },
-  compactHeader: {
-    borderBottom: "1px solid #d1d5db",
     paddingBottom: 8,
     marginBottom: 8
   },
+  compactPage: {
+    padding: 22,
+    fontSize: 8.8,
+    fontFamily: "Helvetica",
+    color: "#111827",
+    lineHeight: 1.28
+  },
+  compactHeader: {
+    borderBottom: "1px solid #d1d5db",
+    paddingBottom: 6,
+    marginBottom: 6
+  },
   sidebarRow: {
     flexDirection: "row",
-    gap: 14
+    gap: 10
   },
   mainColumn: {
-    width: "68%"
+    width: "67%"
   },
   sideColumn: {
-    width: "32%",
+    width: "33%",
     borderLeft: "1px solid #e5e7eb",
-    paddingLeft: 10
+    paddingLeft: 8
   },
   corporatePage: {
     flexDirection: "row",
     padding: 0,
-    fontSize: 9.5,
+    fontSize: 8.9,
     fontFamily: "Helvetica",
-    color: "#111827"
+    color: "#111827",
+    lineHeight: 1.3
   },
   corporateSidebar: {
-    width: 172,
+    width: 156,
     minHeight: "100%",
     backgroundColor: "#111827",
     color: "#ffffff",
-    paddingTop: 34,
-    paddingHorizontal: 20,
-    paddingBottom: 28
+    paddingTop: 24,
+    paddingHorizontal: 16,
+    paddingBottom: 22
   },
   corporateMain: {
     flex: 1,
-    paddingTop: 34,
-    paddingHorizontal: 30,
-    paddingBottom: 28
+    paddingTop: 24,
+    paddingHorizontal: 24,
+    paddingBottom: 22
   },
   corporateEyebrow: {
     fontSize: 8,
     color: "#cbd5e1",
     textTransform: "uppercase",
-    marginBottom: 8
+    marginBottom: 5
   },
   corporateName: {
-    fontSize: 22,
+    fontSize: 19,
     lineHeight: 1.05,
     fontWeight: 700,
     textTransform: "uppercase",
-    marginBottom: 6
+    marginBottom: 4
   },
   corporateHeadline: {
     color: "#fde68a",
-    fontSize: 10,
-    lineHeight: 1.3,
-    marginBottom: 18
+    fontSize: 9,
+    lineHeight: 1.2,
+    marginBottom: 10
   },
   corporatePhoto: {
-    width: 76,
-    height: 76,
+    width: 60,
+    height: 60,
     objectFit: "cover",
     borderRadius: 8,
-    marginBottom: 14
+    marginBottom: 10
   },
   corporateSideSection: {
-    marginTop: 14
+    marginTop: 10
   },
   corporateSideHeading: {
     color: "#ffffff",
@@ -191,26 +195,26 @@ const styles = StyleSheet.create({
     fontWeight: 700,
     textTransform: "uppercase",
     borderBottom: "1px solid #475569",
-    paddingBottom: 4,
-    marginBottom: 6
+    paddingBottom: 3,
+    marginBottom: 4
   },
   corporateSideText: {
     color: "#e5e7eb",
-    lineHeight: 1.55
+    lineHeight: 1.35
   },
   corporateMainSection: {
-    marginBottom: 13
+    marginBottom: 9
   },
   corporateMainHeading: {
     fontSize: 11,
     fontWeight: 700,
     textTransform: "uppercase",
     borderBottom: "1px solid #cbd5e1",
-    paddingBottom: 4,
-    marginBottom: 7
+    paddingBottom: 3,
+    marginBottom: 5
   },
   corporateRole: {
-    fontSize: 10.5,
+    fontSize: 9.8,
     fontWeight: 700,
     textTransform: "uppercase"
   },
@@ -220,34 +224,35 @@ const styles = StyleSheet.create({
     marginTop: 2
   },
   corporateBody: {
-    lineHeight: 1.5,
+    lineHeight: 1.35,
     color: "#334155"
   },
   executiveHeader: {
     backgroundColor: "#0f172a",
     color: "#ffffff",
-    padding: 30,
+    padding: 22,
     flexDirection: "row",
-    gap: 16
+    gap: 12
   },
   executivePage: {
     padding: 0,
-    fontSize: 9.5,
+    fontSize: 8.9,
     fontFamily: "Helvetica",
-    color: "#111827"
+    color: "#111827",
+    lineHeight: 1.3
   },
   executiveBody: {
     flexDirection: "row",
-    padding: 28,
-    gap: 18
+    padding: 22,
+    gap: 12
   },
   executiveMain: {
-    width: "64%"
+    width: "65%"
   },
   executiveSide: {
-    width: "36%",
+    width: "35%",
     borderLeft: "1px solid #e2e8f0",
-    paddingLeft: 14
+    paddingLeft: 10
   }
 });
 
@@ -317,7 +322,7 @@ function Experience({ data }: { data: ResumeData }) {
   return (
     <Section title="Experience" data={data}>
       {data.experience.map((item) => (
-        <View key={item.id} style={{ marginBottom: 8 }}>
+        <View key={item.id} style={{ marginBottom: 5 }}>
           <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>
             {item.role} | {item.company}
           </Text>
@@ -343,7 +348,7 @@ function Education({ data }: { data: ResumeData }) {
   return (
     <Section title="Education" data={data}>
       {data.education.map((item) => (
-        <View key={item.id} style={{ marginBottom: 5 }}>
+        <View key={item.id} style={{ marginBottom: 4 }}>
           <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.degree}</Text>
           <Text style={styles.muted}>
             {[item.school, item.location, item.endDate].filter(Boolean).join(" | ")}
@@ -370,7 +375,7 @@ function Projects({ data }: { data: ResumeData }) {
   return (
     <Section title="Projects" data={data}>
       {data.projects.map((project) => (
-        <View key={project.id} style={{ marginBottom: 6 }}>
+        <View key={project.id} style={{ marginBottom: 4 }}>
           <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{project.name}</Text>
           <Text style={{ color: getPdfTextColor(data) }}>{project.description}</Text>
           {project.highlights.map((highlight) => (
@@ -390,7 +395,7 @@ function Certifications({ data }: { data: ResumeData }) {
   return (
     <Section title="Certifications" data={data}>
       {data.certifications.map((item) => (
-        <View key={item.id} style={{ marginBottom: 5 }}>
+        <View key={item.id} style={{ marginBottom: 4 }}>
           <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.name}</Text>
           <Text style={styles.muted}>{[item.issuer, item.issuedAt].filter(Boolean).join(" | ")}</Text>
         </View>
@@ -478,7 +483,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
           <CorporateSideSection title="Education">
             {data.education.length ? (
               data.education.map((item) => (
-                <View key={item.id} style={{ marginBottom: 6 }}>
+                <View key={item.id} style={{ marginBottom: 4 }}>
                   <Text style={{ color: "#ffffff", fontWeight: 700 }}>{item.degree || "Degree"}</Text>
                   <Text style={styles.corporateSideText}>{item.school || "School"}</Text>
                 </View>
@@ -515,10 +520,10 @@ function CorporateResume({ data }: { data: ResumeData }) {
 
           <CorporateMainSection title="Work Experience" data={data}>
             {data.experience.map((item) => (
-              <View key={item.id} style={{ marginBottom: 9 }}>
+              <View key={item.id} style={{ marginBottom: 6 }}>
                 <Text style={[styles.corporateRole, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.role}</Text>
                 <Text style={[styles.corporateCompany, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.company}</Text>
-                <Text style={{ color: "#64748b", marginTop: 2 }}>
+                <Text style={{ color: "#64748b", marginTop: 1 }}>
                   {[item.location, item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" | ")}
                 </Text>
                 {item.bullets.filter(Boolean).map((bullet) => (
@@ -533,7 +538,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
           {data.projects.length ? (
             <CorporateMainSection title="Projects" data={data}>
               {data.projects.map((project) => (
-                <View key={project.id} style={{ marginBottom: 7 }}>
+                <View key={project.id} style={{ marginBottom: 5 }}>
                   <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{project.name}</Text>
                   <Text style={[styles.corporateBody, { color: getPdfTextColor(data) }]}>{project.description}</Text>
                 </View>
@@ -544,7 +549,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
           {data.certifications.length ? (
             <CorporateMainSection title="Certifications" data={data}>
               {data.certifications.map((item) => (
-                <View key={item.id} style={{ marginBottom: 6 }}>
+                <View key={item.id} style={{ marginBottom: 4 }}>
                   <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.name}</Text>
                   <Text style={[styles.corporateBody, { color: getPdfTextColor(data) }]}>{[item.issuer, item.issuedAt].filter(Boolean).join(" | ")}</Text>
                 </View>
