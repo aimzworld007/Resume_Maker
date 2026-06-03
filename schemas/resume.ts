@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { resumeLayoutValues } from "@/types/resume";
 
 const optionalUrl = z
   .string()
@@ -117,7 +118,7 @@ export const resumeDataSchema = z.object({
   )
 });
 
-export const resumeLayoutSchema = z.enum(["modern", "classic", "compact", "corporate", "executive"]);
+export const resumeLayoutSchema = z.enum(resumeLayoutValues);
 
 export const resumeCreateSchema = z.object({
   title: z.string().trim().min(1).max(120),

@@ -35,14 +35,16 @@ export async function POST(request: Request) {
   }
 
   const template = parsed.data.templateId
-    ? await prisma.template.findUnique({ where: { id: parsed.data.templateId } })
+    ? await prisma.template.findFirst({
+        where: { OR: [{ id: parsed.data.templateId }, { slug: parsed.data.templateId }] }
+      })
     : null;
 
   const resume = await prisma.resume.create({
     data: {
       userId: session.user.id,
       title: buildResumeTitle(parsed.data.data),
-      templateId: parsed.data.templateId,
+      templateId: template?.id ?? null,
       layout: parsed.data.layout,
       data: parsed.data.data,
       versions: {

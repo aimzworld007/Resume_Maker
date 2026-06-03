@@ -3,9 +3,9 @@ import { auth } from "@/lib/auth";
 import { renderResumePdf } from "@/lib/pdf";
 import { prisma } from "@/lib/prisma";
 import { buildResumePdfFilename } from "@/lib/resume-title";
-import { ResumeData, ResumeLayout } from "@/types/resume";
+import { ResumeData, ResumeLayout, resumeLayoutValues } from "@/types/resume";
 
-const layouts: ResumeLayout[] = ["modern", "classic", "compact", "corporate", "executive"];
+const layouts: readonly ResumeLayout[] = resumeLayoutValues;
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();

@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { renderResumePdf } from "@/lib/pdf";
 import { buildResumePdfFilename } from "@/lib/resume-title";
-import { resumeDataSchema } from "@/schemas/resume";
+import { resumeDataSchema, resumeLayoutSchema } from "@/schemas/resume";
 
 const pdfRequestSchema = z.union([
   resumeDataSchema.transform((data) => ({ data, layout: "modern" as const })),
   z.object({
     data: resumeDataSchema,
-    layout: z.enum(["modern", "classic", "compact", "corporate", "executive"]).default("modern")
+    layout: resumeLayoutSchema.default("modern")
   })
 ]);
 

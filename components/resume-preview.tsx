@@ -1,4 +1,19 @@
-import type { CSSProperties } from "react";
+import type { ComponentType, CSSProperties } from "react";
+import {
+  BadgeCheck,
+  Briefcase,
+  Github,
+  Globe,
+  GraduationCap,
+  Languages,
+  Link as LinkIcon,
+  Linkedin,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Sparkles,
+  UserRound
+} from "lucide-react";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 import { cn } from "@/lib/utils";
 
@@ -58,6 +73,102 @@ function getResumeStyle(data: ResumeData, layout?: ResumeLayout): CSSProperties 
   };
 }
 
+type ResumeIcon = ComponentType<{ className?: string }>;
+
+function SectionHeading({
+  data,
+  title,
+  icon: Icon,
+  inverse = false,
+  className
+}: {
+  data: ResumeData;
+  title: string;
+  icon: ResumeIcon;
+  inverse?: boolean;
+  className?: string;
+}) {
+  const color = inverse ? undefined : getHeadingColor(data);
+
+  return (
+    <h2
+      className={cn(
+        "flex items-center gap-2 text-xs font-bold uppercase tracking-normal",
+        inverse ? "text-white" : "text-slate-700",
+        className
+      )}
+      style={color ? { color } : undefined}
+    >
+      <span
+        className={cn(
+          "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm",
+          inverse ? "bg-white/15 text-white" : "bg-slate-100"
+        )}
+        style={inverse ? undefined : { color: getAccentColor(data), backgroundColor: `${getAccentColor(data)}14` }}
+      >
+        <Icon className="h-3.5 w-3.5" />
+      </span>
+      {title}
+    </h2>
+  );
+}
+
+function getContactItems(data: ResumeData) {
+  return [
+    data.personalInfo.email && { label: data.personalInfo.email, icon: Mail },
+    data.personalInfo.phone && { label: data.personalInfo.phone, icon: MessageCircle, title: "WhatsApp / Phone" },
+    data.personalInfo.location && { label: data.personalInfo.location, icon: MapPin },
+    data.personalInfo.website && { label: data.personalInfo.website, icon: Globe },
+    data.personalInfo.linkedin && { label: data.personalInfo.linkedin, icon: Linkedin },
+    data.personalInfo.github && { label: data.personalInfo.github, icon: Github }
+  ].filter(Boolean) as Array<{ label: string; icon: ResumeIcon; title?: string }>;
+}
+
+function ContactItems({
+  data,
+  inverse = false,
+  compact = false,
+  align = "left"
+}: {
+  data: ResumeData;
+  inverse?: boolean;
+  compact?: boolean;
+  align?: "left" | "center" | "right";
+}) {
+  const items = getContactItems(data);
+  const fallbackItems: Array<{ label: string; icon: ResumeIcon; title?: string }> = [
+    { label: "email@example.com", icon: Mail },
+    { label: "Phone / WhatsApp", icon: MessageCircle },
+    { label: "Location", icon: MapPin }
+  ];
+  const visibleItems = items.length ? items : fallbackItems;
+
+  return (
+    <div
+      className={cn(
+        "flex flex-wrap gap-1.5 text-xs",
+        align === "center" && "justify-center",
+        align === "right" && "justify-end"
+      )}
+    >
+      {visibleItems.map(({ label, icon: Icon, title }) => (
+        <span
+          key={label}
+          title={title || label}
+          className={cn(
+            "inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-sm border leading-none",
+            compact ? "px-1.5 py-1" : "px-2 py-1.5",
+            inverse ? "border-white/20 bg-white/10 text-white/85" : "border-slate-200 bg-white text-slate-600"
+          )}
+        >
+          <Icon className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{label}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function SignatureBlock({ data, inverse = false }: { data: ResumeData; inverse?: boolean }) {
   const signatureImage = data.customization?.signatureImage;
   const signatureText = data.customization?.signatureText;
@@ -66,12 +177,7 @@ function SignatureBlock({ data, inverse = false }: { data: ResumeData; inverse?:
 
   return (
     <section className="mt-5">
-      <h2
-        className={cn("text-xs font-bold uppercase tracking-normal", inverse ? "text-white" : "text-slate-700")}
-        style={inverse ? undefined : { color: getHeadingColor(data) }}
-      >
-        Signature
-      </h2>
+      <SectionHeading data={data} title="Signature" icon={BadgeCheck} inverse={inverse} />
       <div className="mt-2">
         {signatureImage ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -84,20 +190,10 @@ function SignatureBlock({ data, inverse = false }: { data: ResumeData; inverse?:
   );
 }
 
-function ContactLine({ data, separator = " | " }: { data: ResumeData; separator?: string }) {
-  return (
-    <>
-      {[data.personalInfo.email, data.personalInfo.phone, data.personalInfo.location]
-        .filter(Boolean)
-        .join(separator) || "email@example.com | Phone | Location"}
-    </>
-  );
-}
-
 function ExperienceSection({ data, compact = false }: { data: ResumeData; compact?: boolean }) {
   return (
     <section className={compact ? "mt-4" : "mt-5"}>
-      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Experience</h2>
+      <SectionHeading data={data} title="Experience" icon={Briefcase} />
       <div className={compact ? "mt-2 space-y-3" : "mt-2 space-y-4"}>
         {data.experience.length ? (
           data.experience.map((item) => (
@@ -132,7 +228,7 @@ function ExperienceSection({ data, compact = false }: { data: ResumeData; compac
 function EducationBlock({ data }: { data: ResumeData }) {
   return (
     <div>
-      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Education</h2>
+      <SectionHeading data={data} title="Education" icon={GraduationCap} />
       <div className="mt-2 space-y-2 text-sm">
         {data.education.map((item) => (
           <div key={item.id}>
@@ -148,7 +244,7 @@ function EducationBlock({ data }: { data: ResumeData }) {
 function SkillsBlock({ data }: { data: ResumeData }) {
   return (
     <div>
-      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Skills</h2>
+      <SectionHeading data={data} title="Skills" icon={Sparkles} />
       <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>{data.skills.join(" | ") || "Skills will appear here"}</p>
     </div>
   );
@@ -159,7 +255,7 @@ function CertificationsBlock({ data }: { data: ResumeData }) {
 
   return (
     <div>
-      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Certifications</h2>
+      <SectionHeading data={data} title="Certifications" icon={BadgeCheck} />
       <div className="mt-2 space-y-2 text-sm">
         {data.certifications.map((item) => (
           <div key={item.id}>
@@ -185,7 +281,7 @@ function PersonalDetailsBlock({ data }: { data: ResumeData }) {
 
   return (
     <div>
-      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Details</h2>
+      <SectionHeading data={data} title="Details" icon={UserRound} />
       <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>{details.join(" | ")}</p>
     </div>
   );
@@ -200,25 +296,273 @@ function ProfilePhoto({ src, className }: { src?: string; className?: string }) 
   );
 }
 
-function CorporateSidebarSection({ title, children }: { title: string; children: React.ReactNode }) {
+function CorporateSidebarSection({
+  data,
+  title,
+  children,
+  icon: Icon = LinkIcon
+}: {
+  data: ResumeData;
+  title: string;
+  children: React.ReactNode;
+  icon?: ResumeIcon;
+}) {
   return (
     <section className="mt-5">
-      <h2 className="border-b border-white/25 pb-1 text-[10px] font-bold uppercase tracking-normal text-white">
-        {title}
-      </h2>
+      <SectionHeading data={data} title={title} icon={Icon} inverse className="border-b border-white/25 pb-1 text-[10px]" />
       <div className="mt-2 text-xs leading-5 text-white/85">{children}</div>
     </section>
   );
 }
 
-function CorporateMainSection({ title, children }: { title: string; children: React.ReactNode }) {
+function CorporateMainSection({ title, children, data, icon = LinkIcon }: { title: string; children: React.ReactNode; data?: ResumeData; icon?: ResumeIcon }) {
   return (
     <section className="mt-5">
-      <h2 className="border-b border-slate-300 pb-1 text-xs font-bold uppercase tracking-normal text-slate-900">
-        {title}
-      </h2>
+      {data ? (
+        <SectionHeading data={data} title={title} icon={icon} className="border-b border-slate-300 pb-1 text-slate-900" />
+      ) : (
+        <h2 className="border-b border-slate-300 pb-1 text-xs font-bold uppercase tracking-normal text-slate-900">
+          {title}
+        </h2>
+      )}
       <div className="mt-2 text-sm leading-6 text-slate-700">{children}</div>
     </section>
+  );
+}
+
+type DocxOnePageLayout = Extract<
+  ResumeLayout,
+  | "docx-minimalist"
+  | "docx-executive"
+  | "docx-professional"
+  | "docx-elon"
+  | "docx-fresher"
+  | "docx-modern"
+  | "docx-pro"
+>;
+
+const docxOnePageLayouts: readonly DocxOnePageLayout[] = [
+  "docx-minimalist",
+  "docx-executive",
+  "docx-professional",
+  "docx-elon",
+  "docx-fresher",
+  "docx-modern",
+  "docx-pro"
+];
+
+function isDocxOnePageLayout(layout: ResumeLayout): layout is DocxOnePageLayout {
+  return docxOnePageLayouts.includes(layout as DocxOnePageLayout);
+}
+
+function DocxOnePageSection({
+  data,
+  title,
+  icon,
+  children,
+  inverse = false,
+  tight = false
+}: {
+  data: ResumeData;
+  title: string;
+  icon: ResumeIcon;
+  children: React.ReactNode;
+  inverse?: boolean;
+  tight?: boolean;
+}) {
+  return (
+    <section className={tight ? "mt-3" : "mt-4"}>
+      <SectionHeading data={data} title={title} icon={icon} inverse={inverse} />
+      <div className={cn("mt-1.5 text-[11px] leading-5", inverse ? "text-white/85" : "text-slate-700")}>{children}</div>
+    </section>
+  );
+}
+
+function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOnePageLayout }) {
+  const accentColor = getAccentColor(data);
+  const textColor = getTextColor(data);
+  const headingColor = getHeadingColor(data);
+  const isDarkSidebar = layout === "docx-executive" || layout === "docx-pro";
+  const isMinimal = layout === "docx-minimalist";
+  const isFresher = layout === "docx-fresher";
+  const isElon = layout === "docx-elon";
+  const experienceLimit = isFresher ? 1 : isElon ? 4 : 3;
+  const bulletLimit = isElon || layout === "docx-pro" ? 2 : 1;
+  const experience = data.experience.slice(0, experienceLimit);
+  const education = data.education.slice(0, isFresher ? 3 : 2);
+  const skills = data.skills.slice(0, isFresher ? 20 : 16);
+  const projects = data.projects.slice(0, isFresher ? 2 : 1);
+  const certifications = data.certifications.slice(0, 3);
+  const languages = data.languages.slice(0, 4);
+  const personalDetails = [
+    data.personalDetails?.nationality && `Nationality: ${data.personalDetails.nationality}`,
+    data.personalDetails?.visaStatus && `Visa: ${data.personalDetails.visaStatus}`,
+    data.personalDetails?.drivingLicense && `License: ${data.personalDetails.drivingLicense}`
+  ].filter(Boolean);
+
+  const Summary = (
+    <DocxOnePageSection data={data} title={isElon ? "Profile" : "Profile"} icon={UserRound} tight={isMinimal}>
+      <p style={{ color: textColor }}>
+        {data.summary || "A concise professional profile will appear here."}
+      </p>
+    </DocxOnePageSection>
+  );
+
+  const Experience = (
+    <DocxOnePageSection data={data} title={isFresher ? "Internship / Experience" : "Experience"} icon={Briefcase} tight>
+      <div className="space-y-2">
+        {experience.length ? (
+          experience.map((item) => (
+            <div key={item.id}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-bold" style={{ color: headingColor }}>{item.role || "Role"}</p>
+                  <p className="text-[10px] text-slate-500">{[item.company || "Company", item.location].filter(Boolean).join(", ")}</p>
+                </div>
+                <p className="shrink-0 text-right text-[10px] text-slate-500">
+                  {[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" - ")}
+                </p>
+              </div>
+              <ul className="mt-1 list-disc pl-4">
+                {(item.bullets.filter(Boolean).slice(0, bulletLimit).length ? item.bullets.filter(Boolean).slice(0, bulletLimit) : ["Add impact-focused achievement bullet."]).map((bullet) => (
+                  <li key={bullet}>{bullet}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        ) : (
+          <p>Add work experience, internships, or projects.</p>
+        )}
+      </div>
+    </DocxOnePageSection>
+  );
+
+  const Education = (
+    <DocxOnePageSection data={data} title="Education" icon={GraduationCap} inverse={isDarkSidebar} tight>
+      <div className="space-y-1.5">
+        {(education.length ? education : [{ id: "edu", degree: "Degree", school: "School" }]).map((item) => (
+          <div key={item.id}>
+            <p className="font-semibold">{item.degree || "Degree"}</p>
+            <p className={cn("text-[10px]", isDarkSidebar ? "text-white/70" : "text-slate-500")}>
+              {[item.school || "School", item.location, item.endDate].filter(Boolean).join(" | ")}
+            </p>
+          </div>
+        ))}
+      </div>
+    </DocxOnePageSection>
+  );
+
+  const Skills = (
+    <DocxOnePageSection data={data} title="Skills" icon={Sparkles} inverse={isDarkSidebar} tight>
+      <div className="flex flex-wrap gap-1">
+        {(skills.length ? skills : ["Communication", "MS Office", "Teamwork", "Problem Solving"]).map((skill) => (
+          <span
+            key={skill}
+            className={cn(
+              "rounded-sm px-1.5 py-0.5 text-[10px]",
+              isDarkSidebar ? "bg-white/15 text-white" : "bg-slate-100 text-slate-700"
+            )}
+          >
+            {skill}
+          </span>
+        ))}
+      </div>
+    </DocxOnePageSection>
+  );
+
+  const SideContent = (
+    <>
+      <DocxOnePageSection data={data} title="Contact" icon={MessageCircle} inverse={isDarkSidebar} tight>
+        <ContactItems data={data} inverse={isDarkSidebar} compact />
+      </DocxOnePageSection>
+      {isFresher ? Education : Skills}
+      {isFresher ? Skills : Education}
+      {languages.length ? (
+        <DocxOnePageSection data={data} title="Languages" icon={Languages} inverse={isDarkSidebar} tight>
+          <p>{languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}</p>
+        </DocxOnePageSection>
+      ) : null}
+      {personalDetails.length ? (
+        <DocxOnePageSection data={data} title="Details" icon={UserRound} inverse={isDarkSidebar} tight>
+          <p>{personalDetails.join(" | ")}</p>
+        </DocxOnePageSection>
+      ) : null}
+      <SignatureBlock data={data} inverse={isDarkSidebar} />
+    </>
+  );
+
+  const MainExtras = (
+    <>
+      {projects.length ? (
+        <DocxOnePageSection data={data} title={isFresher ? "Academic Projects" : "Projects"} icon={LinkIcon} tight>
+          <div className="space-y-1">
+            {projects.map((project) => (
+              <div key={project.id}>
+                <p className="font-semibold" style={{ color: headingColor }}>{project.name}</p>
+                <p>{project.description}</p>
+              </div>
+            ))}
+          </div>
+        </DocxOnePageSection>
+      ) : null}
+      {certifications.length ? (
+        <DocxOnePageSection data={data} title="Certifications" icon={BadgeCheck} tight>
+          <p>{certifications.map((item) => [item.name, item.issuer].filter(Boolean).join(" - ")).join(" | ")}</p>
+        </DocxOnePageSection>
+      ) : null}
+    </>
+  );
+
+  if (isMinimal) {
+    return (
+      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-8 text-slate-950 shadow-sm" style={getResumeStyle(data, layout)}>
+        <header className="border-b pb-4 text-center" style={{ borderColor: accentColor }}>
+          <h1 className="text-3xl font-bold uppercase tracking-normal" style={{ color: headingColor }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
+          <p className="mt-1 text-sm" style={{ color: accentColor }}>{data.personalInfo.headline || "Target Role"}</p>
+          <div className="mt-2"><ContactItems data={data} compact align="center" /></div>
+        </header>
+        <div className="grid gap-5 pt-3 sm:grid-cols-[1fr_210px]">
+          <main>{Summary}{Experience}{MainExtras}</main>
+          <aside>{Skills}{Education}{languages.length ? <DocxOnePageSection data={data} title="Languages" icon={Languages} tight><p>{languages.map((item) => item.name).join(" | ")}</p></DocxOnePageSection> : null}<SignatureBlock data={data} /></aside>
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]" style={getResumeStyle(data, layout)}>
+      <aside
+        className={cn("p-6", isDarkSidebar ? "text-white" : "border-r bg-slate-50 text-slate-900")}
+        style={isDarkSidebar ? { backgroundColor: isElon ? "#111827" : accentColor } : { borderColor: `${accentColor}33` }}
+      >
+        <ProfilePhoto src={data.personalInfo.photo} className={cn("mb-4 h-20 w-20", isElon && "hidden")} />
+        <p className={cn("text-[10px] font-bold uppercase tracking-normal", isDarkSidebar ? "text-white/60" : "text-slate-500")}>
+          {layout === "docx-professional" ? "Professional CV" : layout === "docx-modern" ? "Modern Resume" : layout === "docx-fresher" ? "Fresher Resume" : "One Page Resume"}
+        </p>
+        <h1 className="mt-2 text-2xl font-bold uppercase leading-tight" style={isDarkSidebar ? undefined : { color: headingColor }}>
+          {data.personalInfo.fullName || (isElon ? "ELON MUSK" : "Candidate Name")}
+        </h1>
+        <p className={cn("mt-2 text-xs font-semibold", isDarkSidebar ? "text-white/80" : "text-slate-600")} style={isDarkSidebar ? undefined : { color: accentColor }}>
+          {data.personalInfo.headline || "Target Role"}
+        </p>
+        {SideContent}
+      </aside>
+      <main className={cn("p-6", isElon && "border-t-8")} style={isElon ? { borderColor: accentColor } : undefined}>
+        {isFresher ? (
+          <>
+            {Summary}
+            {MainExtras}
+            {Experience}
+          </>
+        ) : (
+          <>
+            {Summary}
+            {Experience}
+            {MainExtras}
+          </>
+        )}
+      </main>
+    </article>
   );
 }
 
@@ -232,6 +576,10 @@ export function ResumePreview({
   const accentColor = getAccentColor(data);
   const resumeStyle = getResumeStyle(data, layout);
 
+  if (isDocxOnePageLayout(layout)) {
+    return <DocxOnePagePreview data={data} layout={layout} />;
+  }
+
   if (layout === "executive") {
     return (
       <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm" style={resumeStyle}>
@@ -240,17 +588,17 @@ export function ResumePreview({
           <div>
             <h1 className="text-4xl font-bold uppercase leading-tight">{data.personalInfo.fullName || "Candidate Name"}</h1>
             <p className="mt-2 text-base text-white/85">{data.personalInfo.headline || "Target Role"}</p>
-            <p className="mt-3 text-xs text-white/75">
-              <ContactLine data={data} separator="  |  " />
-            </p>
+            <div className="mt-3">
+              <ContactItems data={data} inverse compact />
+            </div>
           </div>
         </header>
         <div className="grid gap-6 px-8 py-7 sm:grid-cols-[1fr_240px]">
           <main>
-            <CorporateMainSection title="Career Objective">
+            <CorporateMainSection title="Career Objective" data={data} icon={UserRound}>
               <p>{data.summary || "A focused career objective will appear here."}</p>
             </CorporateMainSection>
-            <CorporateMainSection title="Professional Experience">
+            <CorporateMainSection title="Professional Experience" data={data} icon={Briefcase}>
               <div className="space-y-4">
                 {data.experience.map((item) => (
                   <div key={item.id}>
@@ -281,7 +629,7 @@ export function ResumePreview({
             <SignatureBlock data={data} />
             {data.languages.length ? (
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Languages</h2>
+                <SectionHeading data={data} title="Languages" icon={Languages} />
                 <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
                   {data.languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}
                 </p>
@@ -306,14 +654,11 @@ export function ResumePreview({
             <p className="mt-2 text-sm text-white/85">{data.personalInfo.headline || "Target Role"}</p>
           </div>
 
-          <CorporateSidebarSection title="Contact">
-            <p>{data.personalInfo.phone || "+971 000 000 000"}</p>
-            <p>{data.personalInfo.email || "email@example.com"}</p>
-            <p>{data.personalInfo.location || "Location"}</p>
-            {data.personalInfo.linkedin ? <p>{data.personalInfo.linkedin}</p> : null}
+          <CorporateSidebarSection data={data} title="Contact" icon={MessageCircle}>
+            <ContactItems data={data} inverse compact />
           </CorporateSidebarSection>
 
-          <CorporateSidebarSection title="Skills">
+          <CorporateSidebarSection data={data} title="Skills" icon={Sparkles}>
             <ul className="space-y-1">
               {(data.skills.length ? data.skills : ["Customer Service", "Communication", "Teamwork"]).map((skill) => (
                 <li key={skill}>{skill}</li>
@@ -321,7 +666,7 @@ export function ResumePreview({
             </ul>
           </CorporateSidebarSection>
 
-          <CorporateSidebarSection title="Education">
+          <CorporateSidebarSection data={data} title="Education" icon={GraduationCap}>
             <div className="space-y-2">
               {data.education.length ? (
                 data.education.map((item) => (
@@ -336,7 +681,7 @@ export function ResumePreview({
             </div>
           </CorporateSidebarSection>
 
-          <CorporateSidebarSection title="Languages">
+          <CorporateSidebarSection data={data} title="Languages" icon={Languages}>
             <p>
               {data.languages.length
                 ? data.languages.map((item) => item.name).join(" | ")
@@ -344,7 +689,7 @@ export function ResumePreview({
             </p>
           </CorporateSidebarSection>
 
-          <CorporateSidebarSection title="Details">
+          <CorporateSidebarSection data={data} title="Details" icon={UserRound}>
             <p>{data.personalDetails?.nationality}</p>
             <p>{data.personalDetails?.visaStatus}</p>
             <p>{data.personalDetails?.drivingLicense}</p>
@@ -353,11 +698,11 @@ export function ResumePreview({
         </aside>
 
         <main className="px-8 py-8">
-          <CorporateMainSection title="Summary">
+          <CorporateMainSection title="Summary" data={data} icon={UserRound}>
             <p>{data.summary || "A concise professional summary will appear here."}</p>
           </CorporateMainSection>
 
-          <CorporateMainSection title="Work Experience">
+          <CorporateMainSection title="Work Experience" data={data} icon={Briefcase}>
             <div className="space-y-4">
               {data.experience.length ? (
                 data.experience.map((item) => (
@@ -385,7 +730,7 @@ export function ResumePreview({
           </CorporateMainSection>
 
           {data.projects.length ? (
-            <CorporateMainSection title="Projects">
+            <CorporateMainSection title="Projects" data={data} icon={LinkIcon}>
               <div className="space-y-3">
                 {data.projects.map((project) => (
                   <div key={project.id}>
@@ -398,7 +743,7 @@ export function ResumePreview({
           ) : null}
 
           {data.certifications.length ? (
-            <CorporateMainSection title="Certifications">
+            <CorporateMainSection title="Certifications" data={data} icon={BadgeCheck}>
               <div className="space-y-2">
                 {data.certifications.map((item) => (
                   <div key={item.id}>
@@ -410,7 +755,7 @@ export function ResumePreview({
             </CorporateMainSection>
           ) : null}
 
-          <CorporateMainSection title="Declaration">
+          <CorporateMainSection title="Declaration" data={data} icon={BadgeCheck}>
             <p>
               I hereby confirm that the above-mentioned information is correct to the best of my knowledge.
             </p>
@@ -427,13 +772,13 @@ export function ResumePreview({
           <ProfilePhoto src={data.personalInfo.photo} className="mx-auto mb-3 rounded-full" />
           <h1 className="text-3xl font-bold uppercase" style={{ color: getHeadingColor(data) }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
           <p className="mt-2 text-sm" style={{ color: accentColor }}>{data.personalInfo.headline || "Target Role"}</p>
-          <p className="mt-2 text-xs text-slate-600">
-            <ContactLine data={data} />
-          </p>
+          <div className="mt-2">
+            <ContactItems data={data} compact align="center" />
+          </div>
         </header>
 
         <section className="mt-5">
-          <h2 className="text-xs font-bold uppercase tracking-normal text-slate-800" style={{ color: getHeadingColor(data) }}>Professional Profile</h2>
+          <SectionHeading data={data} title="Professional Profile" icon={UserRound} />
           <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
             {data.summary || "A concise professional summary will appear here."}
           </p>
@@ -463,15 +808,15 @@ export function ResumePreview({
               {data.personalInfo.headline || "Target Role"}
             </p>
           </div>
-          <p className="text-xs leading-5 text-slate-600 sm:text-right">
-            <ContactLine data={data} separator={" / "} />
-          </p>
+          <div className="text-xs leading-5 text-slate-600 sm:text-right">
+            <ContactItems data={data} compact align="right" />
+          </div>
         </header>
 
         <div className="mt-4 grid gap-5 sm:grid-cols-[1fr_170px]">
           <main>
             <section>
-              <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Summary</h2>
+              <SectionHeading data={data} title="Summary" icon={UserRound} />
               <p className="mt-2 text-sm leading-5 text-slate-700" style={{ color: getTextColor(data) }}>
                 {data.summary || "A concise professional summary will appear here."}
               </p>
@@ -499,14 +844,14 @@ export function ResumePreview({
           <p className="mt-1 text-sm font-medium" style={{ color: accentColor }}>
             {data.personalInfo.headline || "Target Role"}
           </p>
-          <p className="mt-2 text-xs text-slate-600">
-            <ContactLine data={data} />
-          </p>
+          <div className="mt-2">
+            <ContactItems data={data} compact />
+          </div>
         </div>
       </header>
 
       <section className="mt-5">
-        <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Summary</h2>
+        <SectionHeading data={data} title="Summary" icon={UserRound} />
         <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
           {data.summary || "A concise professional summary will appear here."}
         </p>

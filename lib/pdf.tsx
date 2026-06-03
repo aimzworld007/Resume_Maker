@@ -38,6 +38,17 @@ function getPdfFont(data: ResumeData, layout?: ResumeLayout) {
   }
 }
 
+function getPdfContactItems(data: ResumeData) {
+  return [
+    data.personalInfo.email && `Email: ${data.personalInfo.email}`,
+    data.personalInfo.phone && `WhatsApp: ${data.personalInfo.phone}`,
+    data.personalInfo.location && `Location: ${data.personalInfo.location}`,
+    data.personalInfo.website && `Web: ${data.personalInfo.website}`,
+    data.personalInfo.linkedin && `LinkedIn: ${data.personalInfo.linkedin}`,
+    data.personalInfo.github && `GitHub: ${data.personalInfo.github}`
+  ].filter(Boolean) as string[];
+}
+
 const styles = StyleSheet.create({
   page: {
     padding: 28,
@@ -253,6 +264,67 @@ const styles = StyleSheet.create({
     width: "35%",
     borderLeft: "1px solid #e2e8f0",
     paddingLeft: 10
+  },
+  onePage: {
+    padding: 24,
+    fontSize: 7.8,
+    fontFamily: "Helvetica",
+    color: "#111827",
+    lineHeight: 1.22
+  },
+  onePageName: {
+    fontSize: 20,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    lineHeight: 1.05
+  },
+  onePageHeadline: {
+    fontSize: 9,
+    marginTop: 3,
+    marginBottom: 4
+  },
+  onePageContact: {
+    color: "#4b5563",
+    fontSize: 7,
+    lineHeight: 1.25
+  },
+  onePageSection: {
+    marginTop: 7
+  },
+  onePageHeading: {
+    fontSize: 8.4,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    borderBottom: "1px solid #d1d5db",
+    paddingBottom: 2,
+    marginBottom: 3
+  },
+  onePageBody: {
+    lineHeight: 1.28
+  },
+  onePageRow: {
+    flexDirection: "row",
+    gap: 12
+  },
+  onePageMain: {
+    width: "65%"
+  },
+  onePageSide: {
+    width: "35%",
+    borderLeft: "1px solid #e5e7eb",
+    paddingLeft: 10
+  },
+  onePageSidebar: {
+    width: 150,
+    padding: 18,
+    minHeight: "100%"
+  },
+  onePageSidebarMain: {
+    flex: 1,
+    padding: 20
+  },
+  onePageSkill: {
+    marginBottom: 2
   }
 });
 
@@ -272,9 +344,7 @@ function Header({
   data: ResumeData;
   layout: ResumeLayout;
 }) {
-  const contact = [data.personalInfo.email, data.personalInfo.phone, data.personalInfo.location]
-    .filter(Boolean)
-    .join(layout === "compact" ? " / " : " | ");
+  const contact = getPdfContactItems(data).join(layout === "compact" ? " / " : " | ");
 
   if (layout === "classic") {
     return (
@@ -434,6 +504,233 @@ function PersonalDetails({ data }: { data: ResumeData }) {
   );
 }
 
+type DocxOnePageLayout = Extract<
+  ResumeLayout,
+  | "docx-minimalist"
+  | "docx-executive"
+  | "docx-professional"
+  | "docx-elon"
+  | "docx-fresher"
+  | "docx-modern"
+  | "docx-pro"
+>;
+
+const docxOnePageLayouts: readonly DocxOnePageLayout[] = [
+  "docx-minimalist",
+  "docx-executive",
+  "docx-professional",
+  "docx-elon",
+  "docx-fresher",
+  "docx-modern",
+  "docx-pro"
+];
+
+function isDocxOnePageLayout(layout: ResumeLayout): layout is DocxOnePageLayout {
+  return docxOnePageLayouts.includes(layout as DocxOnePageLayout);
+}
+
+function OnePageSection({
+  title,
+  children,
+  data,
+  inverse = false
+}: {
+  title: string;
+  children: React.ReactNode;
+  data: ResumeData;
+  inverse?: boolean;
+}) {
+  return (
+    <View style={styles.onePageSection}>
+      <Text style={[styles.onePageHeading, { color: inverse ? "#ffffff" : getPdfHeadingColor(data), borderBottomColor: inverse ? "#ffffff55" : "#d1d5db" }]}>
+        {title}
+      </Text>
+      <View>{children}</View>
+    </View>
+  );
+}
+
+function OnePageExperience({ data, limit = 3, bulletLimit = 1 }: { data: ResumeData; limit?: number; bulletLimit?: number }) {
+  const items = data.experience.slice(0, limit);
+  if (!items.length) return null;
+
+  return (
+    <OnePageSection title="Experience" data={data}>
+      {items.map((item) => (
+        <View key={item.id} style={{ marginBottom: 4 }}>
+          <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>
+            {[item.role, item.company].filter(Boolean).join(" | ")}
+          </Text>
+          <Text style={[styles.muted, { fontSize: 7 }]}>
+            {[item.location, item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" | ")}
+          </Text>
+          {item.bullets.filter(Boolean).slice(0, bulletLimit).map((bullet) => (
+            <Text key={bullet} style={[styles.bullet, styles.onePageBody, { color: getPdfTextColor(data) }]}>
+              - {bullet}
+            </Text>
+          ))}
+        </View>
+      ))}
+    </OnePageSection>
+  );
+}
+
+function OnePageEducation({ data, inverse = false, limit = 2 }: { data: ResumeData; inverse?: boolean; limit?: number }) {
+  const items = data.education.slice(0, limit);
+  if (!items.length) return null;
+
+  return (
+    <OnePageSection title="Education" data={data} inverse={inverse}>
+      {items.map((item) => (
+        <View key={item.id} style={{ marginBottom: 3 }}>
+          <Text style={{ color: inverse ? "#ffffff" : getPdfTextColor(data), fontWeight: 700 }}>{item.degree}</Text>
+          <Text style={{ color: inverse ? "#e5e7eb" : "#6b7280", fontSize: 7 }}>
+            {[item.school, item.location, item.endDate].filter(Boolean).join(" | ")}
+          </Text>
+        </View>
+      ))}
+    </OnePageSection>
+  );
+}
+
+function OnePageSkills({ data, inverse = false, limit = 16 }: { data: ResumeData; inverse?: boolean; limit?: number }) {
+  if (!data.skills.length) return null;
+
+  return (
+    <OnePageSection title="Skills" data={data} inverse={inverse}>
+      {data.skills.slice(0, limit).map((skill) => (
+        <Text key={skill} style={[styles.onePageSkill, { color: inverse ? "#e5e7eb" : getPdfTextColor(data) }]}>
+          - {skill}
+        </Text>
+      ))}
+    </OnePageSection>
+  );
+}
+
+function OnePageExtras({ data }: { data: ResumeData }) {
+  const projects = data.projects.slice(0, 1);
+  const certifications = data.certifications.slice(0, 3);
+
+  return (
+    <>
+      {projects.length ? (
+        <OnePageSection title="Projects" data={data}>
+          {projects.map((project) => (
+            <View key={project.id} style={{ marginBottom: 3 }}>
+              <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{project.name}</Text>
+              <Text style={[styles.onePageBody, { color: getPdfTextColor(data) }]}>{project.description}</Text>
+            </View>
+          ))}
+        </OnePageSection>
+      ) : null}
+      {certifications.length ? (
+        <OnePageSection title="Certifications" data={data}>
+          <Text style={[styles.onePageBody, { color: getPdfTextColor(data) }]}>
+            {certifications.map((item) => [item.name, item.issuer].filter(Boolean).join(" - ")).join(" | ")}
+          </Text>
+        </OnePageSection>
+      ) : null}
+    </>
+  );
+}
+
+function OnePageSidebar({
+  data,
+  inverse = false,
+  fresher = false
+}: {
+  data: ResumeData;
+  inverse?: boolean;
+  fresher?: boolean;
+}) {
+  const languages = data.languages.slice(0, 4);
+  const contact = getPdfContactItems(data).join(" | ");
+
+  return (
+    <>
+      <OnePageSection title="Contact" data={data} inverse={inverse}>
+        <Text style={[styles.onePageContact, { color: inverse ? "#e5e7eb" : "#4b5563" }]}>{contact}</Text>
+      </OnePageSection>
+      {fresher ? <OnePageEducation data={data} inverse={inverse} limit={3} /> : <OnePageSkills data={data} inverse={inverse} />}
+      {fresher ? <OnePageSkills data={data} inverse={inverse} limit={20} /> : <OnePageEducation data={data} inverse={inverse} />}
+      {languages.length ? (
+        <OnePageSection title="Languages" data={data} inverse={inverse}>
+          <Text style={{ color: inverse ? "#e5e7eb" : getPdfTextColor(data) }}>
+            {languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}
+          </Text>
+        </OnePageSection>
+      ) : null}
+    </>
+  );
+}
+
+function DocxOnePageResume({ data, layout }: { data: ResumeData; layout: DocxOnePageLayout }) {
+  const darkSidebar = layout === "docx-executive" || layout === "docx-pro";
+  const minimalist = layout === "docx-minimalist";
+  const fresher = layout === "docx-fresher";
+  const elon = layout === "docx-elon";
+  const accent = getPdfAccent(data);
+  const experienceLimit = fresher ? 1 : elon ? 4 : 3;
+  const bulletLimit = elon || layout === "docx-pro" ? 2 : 1;
+
+  const mainContent = (
+    <>
+      <OnePageSection title={layout === "docx-professional" ? "Professional Profile" : "Profile"} data={data}>
+        <Text style={[styles.onePageBody, { color: getPdfTextColor(data) }]}>
+          {data.summary}
+        </Text>
+      </OnePageSection>
+      {fresher ? <OnePageExtras data={data} /> : null}
+      <OnePageExperience data={data} limit={experienceLimit} bulletLimit={bulletLimit} />
+      {!fresher ? <OnePageExtras data={data} /> : null}
+    </>
+  );
+
+  if (minimalist) {
+    return (
+      <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
+        <Page size="A4" wrap={false} style={[styles.onePage, { fontFamily: getPdfFont(data, layout), fontWeight: getPdfWeight(data) }]}>
+          <View style={{ textAlign: "center", borderBottom: `1px solid ${accent}`, paddingBottom: 7, marginBottom: 7 }}>
+            <Text style={[styles.onePageName, { color: getPdfHeadingColor(data) }]}>{data.personalInfo.fullName || "Candidate Name"}</Text>
+            <Text style={[styles.onePageHeadline, { color: accent }]}>{data.personalInfo.headline || "Target Role"}</Text>
+            <Text style={styles.onePageContact}>{getPdfContactItems(data).join(" | ")}</Text>
+          </View>
+          <View style={styles.onePageRow}>
+            <View style={styles.onePageMain}>{mainContent}</View>
+            <View style={styles.onePageSide}>
+              <OnePageSkills data={data} />
+              <OnePageEducation data={data} />
+              <Languages data={data} />
+              <Signature data={data} />
+            </View>
+          </View>
+        </Page>
+      </Document>
+    );
+  }
+
+  return (
+    <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
+      <Page size="A4" wrap={false} style={[styles.corporatePage, { fontFamily: getPdfFont(data, layout), fontWeight: getPdfWeight(data), color: getPdfTextColor(data) }]}>
+        <View style={[styles.onePageSidebar, { backgroundColor: darkSidebar ? (elon ? "#111827" : accent) : "#f8fafc", color: darkSidebar ? "#ffffff" : getPdfTextColor(data), borderRight: darkSidebar ? undefined : `1px solid ${accent}` }]}>
+          {data.personalInfo.photo && !elon ? <Image src={data.personalInfo.photo} style={styles.corporatePhoto} /> : null}
+          <Text style={{ fontSize: 7, textTransform: "uppercase", color: darkSidebar ? "#cbd5e1" : "#64748b", marginBottom: 4 }}>
+            {fresher ? "Fresher Resume" : layout === "docx-modern" ? "Modern Resume" : "One Page Resume"}
+          </Text>
+          <Text style={[styles.onePageName, { color: darkSidebar ? "#ffffff" : getPdfHeadingColor(data), fontSize: 17 }]}>
+            {data.personalInfo.fullName || (elon ? "ELON MUSK" : "Candidate Name")}
+          </Text>
+          <Text style={[styles.onePageHeadline, { color: darkSidebar ? "#e5e7eb" : accent }]}>{data.personalInfo.headline || "Target Role"}</Text>
+          <OnePageSidebar data={data} inverse={darkSidebar} fresher={fresher} />
+        </View>
+        <View style={[styles.onePageSidebarMain, elon ? { borderTop: `5px solid ${accent}` } : {}]}>
+          {mainContent}
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
 function CorporateSideSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.corporateSideSection}>
@@ -463,8 +760,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
           <Text style={styles.corporateHeadline}>{data.personalInfo.headline || "Target Role"}</Text>
 
           <CorporateSideSection title="Contact">
-            {[data.personalInfo.phone, data.personalInfo.email, data.personalInfo.location, data.personalInfo.linkedin]
-              .filter(Boolean)
+            {getPdfContactItems(data)
               .map((item) => (
                 <Text key={item} style={styles.corporateSideText}>
                   {item}
@@ -578,9 +874,7 @@ function ExecutiveResume({ data }: { data: ResumeData }) {
             <Text style={[styles.corporateName, { fontSize: 26 }]}>{data.personalInfo.fullName || "Candidate Name"}</Text>
             <Text style={styles.corporateHeadline}>{data.personalInfo.headline || "Target Role"}</Text>
             <Text style={{ color: "#cbd5e1" }}>
-              {[data.personalInfo.location, data.personalInfo.email, data.personalInfo.phone, data.personalInfo.website, data.personalInfo.linkedin]
-                .filter(Boolean)
-                .join(" | ")}
+              {getPdfContactItems(data).join(" | ")}
             </Text>
           </View>
         </View>
@@ -614,6 +908,10 @@ export function ResumePdfDocument({
   data: ResumeData;
   layout?: ResumeLayout;
 }) {
+  if (isDocxOnePageLayout(layout)) {
+    return <DocxOnePageResume data={data} layout={layout} />;
+  }
+
   if (layout === "executive") {
     return <ExecutiveResume data={data} />;
   }

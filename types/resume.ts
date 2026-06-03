@@ -82,7 +82,22 @@ export type ResumeData = {
   }>;
 };
 
-export type ResumeLayout = "modern" | "classic" | "compact" | "corporate" | "executive";
+export const resumeLayoutValues = [
+  "modern",
+  "classic",
+  "compact",
+  "corporate",
+  "executive",
+  "docx-minimalist",
+  "docx-executive",
+  "docx-professional",
+  "docx-elon",
+  "docx-fresher",
+  "docx-modern",
+  "docx-pro"
+] as const;
+
+export type ResumeLayout = (typeof resumeLayoutValues)[number];
 
 export type TemplateSummary = {
   id: string;

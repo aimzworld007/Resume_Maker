@@ -36,11 +36,23 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const existing = await prisma.resume.findFirst({ where: { id, userId: session.user.id } });
   if (!existing) return NextResponse.json({ error: "Not found." }, { status: 404 });
 
+  const template = parsed.data.templateId
+    ? await prisma.template.findFirst({
+        where: { OR: [{ id: parsed.data.templateId }, { slug: parsed.data.templateId }] }
+      })
+    : null;
+  const templateId =
+    parsed.data.templateId === undefined
+      ? undefined
+      : parsed.data.templateId === null
+        ? null
+        : template?.id ?? null;
+
   const resume = await prisma.resume.update({
     where: { id },
     data: {
       title: parsed.data.data ? buildResumeTitle(parsed.data.data as ResumeData) : existing.title,
-      templateId: parsed.data.templateId,
+      templateId,
       layout: parsed.data.layout,
       data: parsed.data.data,
       versions: parsed.data.data

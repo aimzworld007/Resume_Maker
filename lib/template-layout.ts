@@ -17,6 +17,20 @@ export function getLayoutForTemplate(slug?: string | null): ResumeLayout {
     case "apex":
     case "premium-apex":
       return "executive";
+    case "minimalist-resume-template":
+      return "docx-minimalist";
+    case "executive-resume":
+      return "docx-executive";
+    case "professional-cv-template":
+      return "docx-professional";
+    case "elon-musk-resume":
+      return "docx-elon";
+    case "freshers-resume-template":
+      return "docx-fresher";
+    case "modern-resume-template":
+      return "docx-modern";
+    case "pro-resume-template":
+      return "docx-pro";
     default:
       return "modern";
   }

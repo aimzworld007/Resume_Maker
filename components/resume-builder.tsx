@@ -292,6 +292,41 @@ const resumeLayouts: Array<{
     id: "executive",
     title: "Executive",
     description: "Polished profile CV with dense professional sections."
+  },
+  {
+    id: "docx-minimalist",
+    title: "Minimalist A4",
+    description: "One-page DOCX-inspired minimalist resume."
+  },
+  {
+    id: "docx-executive",
+    title: "Executive A4",
+    description: "One-page leadership resume with strong hierarchy."
+  },
+  {
+    id: "docx-professional",
+    title: "Professional CV",
+    description: "One-page professional CV with clear sections."
+  },
+  {
+    id: "docx-elon",
+    title: "Elon Style",
+    description: "One-page bold achievement-focused layout."
+  },
+  {
+    id: "docx-fresher",
+    title: "Fresher A4",
+    description: "One-page layout for new graduates."
+  },
+  {
+    id: "docx-modern",
+    title: "Modern A4",
+    description: "One-page modern layout with color accents."
+  },
+  {
+    id: "docx-pro",
+    title: "Pro A4",
+    description: "One-page software/professional layout."
   }
 ];
 
