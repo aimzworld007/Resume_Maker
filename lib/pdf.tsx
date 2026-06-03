@@ -5,11 +5,33 @@ function getPdfAccent(data: ResumeData) {
   return data.customization?.accentColor || "#0f766e";
 }
 
+function getPdfTextColor(data: ResumeData) {
+  return data.customization?.textColor || "#111827";
+}
+
+function getPdfHeadingColor(data: ResumeData) {
+  return data.customization?.headingColor || "#334155";
+}
+
+function getPdfWeight(data: ResumeData) {
+  switch (data.customization?.fontWeight) {
+    case "medium":
+      return 500;
+    case "bold":
+      return 700;
+    default:
+      return 400;
+  }
+}
+
 function getPdfFont(data: ResumeData, layout?: ResumeLayout) {
   switch (data.customization?.fontFamily) {
     case "serif":
+    case "georgia":
+    case "garamond":
       return "Times-Roman";
     case "mono":
+    case "courier":
       return "Courier";
     default:
       return layout === "classic" ? "Times-Roman" : "Helvetica";
@@ -229,10 +251,10 @@ const styles = StyleSheet.create({
   }
 });
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children, data }: { title: string; children: React.ReactNode; data?: ResumeData }) {
   return (
     <View style={styles.section}>
-      <Text style={styles.heading}>{title}</Text>
+      <Text style={[styles.heading, data ? { color: getPdfHeadingColor(data), fontWeight: 700 } : {}]}>{title}</Text>
       {children}
     </View>
   );
@@ -253,7 +275,7 @@ function Header({
     return (
       <View style={styles.classicHeader}>
         {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.photoRound} /> : null}
-        <Text style={styles.name}>{data.personalInfo.fullName || "Candidate Name"}</Text>
+        <Text style={[styles.name, { color: getPdfHeadingColor(data), fontWeight: 700 }]}>{data.personalInfo.fullName || "Candidate Name"}</Text>
         {data.personalInfo.headline ? <Text style={{ color: getPdfAccent(data) }}>{data.personalInfo.headline}</Text> : null}
         <Text style={styles.contact}>{contact}</Text>
       </View>
@@ -263,7 +285,7 @@ function Header({
   return (
     <View style={layout === "compact" ? styles.compactHeader : undefined}>
       {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.photo} /> : null}
-      <Text style={styles.name}>{data.personalInfo.fullName || "Candidate Name"}</Text>
+      <Text style={[styles.name, { color: getPdfHeadingColor(data), fontWeight: 700 }]}>{data.personalInfo.fullName || "Candidate Name"}</Text>
       {data.personalInfo.headline ? (
         <Text style={[styles.headline, { color: getPdfAccent(data) }]}>{data.personalInfo.headline}</Text>
       ) : null}
@@ -279,7 +301,7 @@ function Signature({ data }: { data: ResumeData }) {
   if (!signatureImage && !signatureText) return null;
 
   return (
-    <Section title="Signature">
+    <Section title="Signature" data={data}>
       {signatureImage ? (
         <Image src={signatureImage} style={{ width: 110, height: 34, objectFit: "contain" }} />
       ) : (
@@ -293,10 +315,10 @@ function Experience({ data }: { data: ResumeData }) {
   if (!data.experience.length) return null;
 
   return (
-    <Section title="Experience">
+    <Section title="Experience" data={data}>
       {data.experience.map((item) => (
         <View key={item.id} style={{ marginBottom: 8 }}>
-          <Text style={styles.rowTitle}>
+          <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>
             {item.role} | {item.company}
           </Text>
           <Text style={styles.muted}>
@@ -305,7 +327,7 @@ function Experience({ data }: { data: ResumeData }) {
               .join(" | ")}
           </Text>
           {item.bullets.filter(Boolean).map((bullet) => (
-            <Text key={bullet} style={styles.bullet}>
+            <Text key={bullet} style={[styles.bullet, { color: getPdfTextColor(data) }]}>
               - {bullet}
             </Text>
           ))}
@@ -319,10 +341,10 @@ function Education({ data }: { data: ResumeData }) {
   if (!data.education.length) return null;
 
   return (
-    <Section title="Education">
+    <Section title="Education" data={data}>
       {data.education.map((item) => (
         <View key={item.id} style={{ marginBottom: 5 }}>
-          <Text style={styles.rowTitle}>{item.degree}</Text>
+          <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.degree}</Text>
           <Text style={styles.muted}>
             {[item.school, item.location, item.endDate].filter(Boolean).join(" | ")}
           </Text>
@@ -336,8 +358,8 @@ function Skills({ data }: { data: ResumeData }) {
   if (!data.skills.length) return null;
 
   return (
-    <Section title="Skills">
-      <Text style={styles.skills}>{data.skills.join(" | ")}</Text>
+    <Section title="Skills" data={data}>
+      <Text style={[styles.skills, { color: getPdfTextColor(data) }]}>{data.skills.join(" | ")}</Text>
     </Section>
   );
 }
@@ -346,13 +368,13 @@ function Projects({ data }: { data: ResumeData }) {
   if (!data.projects.length) return null;
 
   return (
-    <Section title="Projects">
+    <Section title="Projects" data={data}>
       {data.projects.map((project) => (
         <View key={project.id} style={{ marginBottom: 6 }}>
-          <Text style={styles.rowTitle}>{project.name}</Text>
-          <Text>{project.description}</Text>
+          <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{project.name}</Text>
+          <Text style={{ color: getPdfTextColor(data) }}>{project.description}</Text>
           {project.highlights.map((highlight) => (
-            <Text key={highlight} style={styles.bullet}>
+            <Text key={highlight} style={[styles.bullet, { color: getPdfTextColor(data) }]}>
               - {highlight}
             </Text>
           ))}
@@ -366,10 +388,10 @@ function Certifications({ data }: { data: ResumeData }) {
   if (!data.certifications.length) return null;
 
   return (
-    <Section title="Certifications">
+    <Section title="Certifications" data={data}>
       {data.certifications.map((item) => (
         <View key={item.id} style={{ marginBottom: 5 }}>
-          <Text style={styles.rowTitle}>{item.name}</Text>
+          <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.name}</Text>
           <Text style={styles.muted}>{[item.issuer, item.issuedAt].filter(Boolean).join(" | ")}</Text>
         </View>
       ))}
@@ -381,8 +403,8 @@ function Languages({ data }: { data: ResumeData }) {
   if (!data.languages.length) return null;
 
   return (
-    <Section title="Languages">
-      <Text style={styles.skills}>
+    <Section title="Languages" data={data}>
+      <Text style={[styles.skills, { color: getPdfTextColor(data) }]}>
         {data.languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}
       </Text>
     </Section>
@@ -401,8 +423,8 @@ function PersonalDetails({ data }: { data: ResumeData }) {
   if (!details.length) return null;
 
   return (
-    <Section title="Details">
-      <Text style={styles.skills}>{details.join(" | ")}</Text>
+    <Section title="Details" data={data}>
+      <Text style={[styles.skills, { color: getPdfTextColor(data) }]}>{details.join(" | ")}</Text>
     </Section>
   );
 }
@@ -416,10 +438,10 @@ function CorporateSideSection({ title, children }: { title: string; children: Re
   );
 }
 
-function CorporateMainSection({ title, children }: { title: string; children: React.ReactNode }) {
+function CorporateMainSection({ title, children, data }: { title: string; children: React.ReactNode; data: ResumeData }) {
   return (
     <View style={styles.corporateMainSection}>
-      <Text style={styles.corporateMainHeading}>{title}</Text>
+      <Text style={[styles.corporateMainHeading, { color: getPdfHeadingColor(data), fontWeight: 700 }]}>{title}</Text>
       <View>{children}</View>
     </View>
   );
@@ -428,7 +450,7 @@ function CorporateMainSection({ title, children }: { title: string; children: Re
 function CorporateResume({ data }: { data: ResumeData }) {
   return (
     <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
-      <Page size="A4" style={[styles.corporatePage, { fontFamily: getPdfFont(data, "corporate") }]}>
+      <Page size="A4" style={[styles.corporatePage, { color: getPdfTextColor(data), fontFamily: getPdfFont(data, "corporate"), fontWeight: getPdfWeight(data) }]}>
         <View style={[styles.corporateSidebar, { backgroundColor: getPdfAccent(data) }]}>
           {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.corporatePhoto} /> : null}
           <Text style={styles.corporateEyebrow}>Corporate Resume</Text>
@@ -487,20 +509,20 @@ function CorporateResume({ data }: { data: ResumeData }) {
         </View>
 
         <View style={styles.corporateMain}>
-          <CorporateMainSection title="Summary">
-            <Text style={styles.corporateBody}>{data.summary}</Text>
+          <CorporateMainSection title="Summary" data={data}>
+            <Text style={[styles.corporateBody, { color: getPdfTextColor(data) }]}>{data.summary}</Text>
           </CorporateMainSection>
 
-          <CorporateMainSection title="Work Experience">
+          <CorporateMainSection title="Work Experience" data={data}>
             {data.experience.map((item) => (
               <View key={item.id} style={{ marginBottom: 9 }}>
-                <Text style={styles.corporateRole}>{item.role}</Text>
-                <Text style={styles.corporateCompany}>{item.company}</Text>
+                <Text style={[styles.corporateRole, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.role}</Text>
+                <Text style={[styles.corporateCompany, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.company}</Text>
                 <Text style={{ color: "#64748b", marginTop: 2 }}>
                   {[item.location, item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" | ")}
                 </Text>
                 {item.bullets.filter(Boolean).map((bullet) => (
-                  <Text key={bullet} style={[styles.bullet, styles.corporateBody]}>
+                  <Text key={bullet} style={[styles.bullet, styles.corporateBody, { color: getPdfTextColor(data) }]}>
                     - {bullet}
                   </Text>
                 ))}
@@ -509,29 +531,29 @@ function CorporateResume({ data }: { data: ResumeData }) {
           </CorporateMainSection>
 
           {data.projects.length ? (
-            <CorporateMainSection title="Projects">
+            <CorporateMainSection title="Projects" data={data}>
               {data.projects.map((project) => (
                 <View key={project.id} style={{ marginBottom: 7 }}>
-                  <Text style={styles.rowTitle}>{project.name}</Text>
-                  <Text style={styles.corporateBody}>{project.description}</Text>
+                  <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{project.name}</Text>
+                  <Text style={[styles.corporateBody, { color: getPdfTextColor(data) }]}>{project.description}</Text>
                 </View>
               ))}
             </CorporateMainSection>
           ) : null}
 
           {data.certifications.length ? (
-            <CorporateMainSection title="Certifications">
+            <CorporateMainSection title="Certifications" data={data}>
               {data.certifications.map((item) => (
                 <View key={item.id} style={{ marginBottom: 6 }}>
-                  <Text style={styles.rowTitle}>{item.name}</Text>
-                  <Text style={styles.corporateBody}>{[item.issuer, item.issuedAt].filter(Boolean).join(" | ")}</Text>
+                  <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.name}</Text>
+                  <Text style={[styles.corporateBody, { color: getPdfTextColor(data) }]}>{[item.issuer, item.issuedAt].filter(Boolean).join(" | ")}</Text>
                 </View>
               ))}
             </CorporateMainSection>
           ) : null}
 
-          <CorporateMainSection title="Declaration">
-            <Text style={styles.corporateBody}>
+          <CorporateMainSection title="Declaration" data={data}>
+            <Text style={[styles.corporateBody, { color: getPdfTextColor(data) }]}>
               I hereby confirm that the above-mentioned information is correct to the best of my knowledge.
             </Text>
           </CorporateMainSection>
@@ -544,7 +566,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
 function ExecutiveResume({ data }: { data: ResumeData }) {
   return (
     <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
-      <Page size="A4" style={[styles.executivePage, { fontFamily: getPdfFont(data, "executive") }]}>
+      <Page size="A4" style={[styles.executivePage, { color: getPdfTextColor(data), fontFamily: getPdfFont(data, "executive"), fontWeight: getPdfWeight(data) }]}>
         <View style={[styles.executiveHeader, { backgroundColor: getPdfAccent(data) }]}>
           {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.corporatePhoto} /> : null}
           <View>
@@ -560,8 +582,8 @@ function ExecutiveResume({ data }: { data: ResumeData }) {
 
         <View style={styles.executiveBody}>
           <View style={styles.executiveMain}>
-            <Section title="Career Objective">
-              <Text>{data.summary}</Text>
+            <Section title="Career Objective" data={data}>
+              <Text style={{ color: getPdfTextColor(data) }}>{data.summary}</Text>
             </Section>
             <Experience data={data} />
             <Projects data={data} />
@@ -598,12 +620,12 @@ export function ResumePdfDocument({
   if (layout === "compact") {
     return (
       <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
-        <Page size="A4" style={[styles.compactPage, { fontFamily: getPdfFont(data, layout) }]}>
+        <Page size="A4" style={[styles.compactPage, { color: getPdfTextColor(data), fontFamily: getPdfFont(data, layout), fontWeight: getPdfWeight(data) }]}>
           <Header data={data} layout={layout} />
           <View style={styles.sidebarRow}>
             <View style={styles.mainColumn}>
-              <Section title="Summary">
-                <Text>{data.summary}</Text>
+              <Section title="Summary" data={data}>
+                <Text style={{ color: getPdfTextColor(data) }}>{data.summary}</Text>
               </Section>
               <Experience data={data} />
               <Projects data={data} />
@@ -624,11 +646,11 @@ export function ResumePdfDocument({
 
   return (
     <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
-      <Page size="A4" style={[layout === "classic" ? styles.classicPage : styles.page, { fontFamily: getPdfFont(data, layout) }]}>
+      <Page size="A4" style={[layout === "classic" ? styles.classicPage : styles.page, { color: getPdfTextColor(data), fontFamily: getPdfFont(data, layout), fontWeight: getPdfWeight(data) }]}>
         <Header data={data} layout={layout} />
 
-        <Section title={layout === "classic" ? "Professional Profile" : "Summary"}>
-          <Text>{data.summary}</Text>
+        <Section title={layout === "classic" ? "Professional Profile" : "Summary"} data={data}>
+          <Text style={{ color: getPdfTextColor(data) }}>{data.summary}</Text>
         </Section>
 
         <Experience data={data} />

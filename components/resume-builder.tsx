@@ -84,7 +84,10 @@ const starter: ResumeFormInput = {
     personalInfo: { fullName: "", email: "" },
     customization: {
       accentColor: "#0f766e",
-      fontFamily: "sans"
+      textColor: "#111827",
+      headingColor: "#334155",
+      fontFamily: "sans",
+      fontWeight: "regular"
     },
     summary: "",
     experience: [
@@ -125,7 +128,10 @@ const ainulSample: ResumeFormInput = {
     },
     customization: {
       accentColor: "#0f766e",
+      textColor: "#111827",
+      headingColor: "#334155",
       fontFamily: "sans",
+      fontWeight: "regular",
       signatureText: "Ainul Islam"
     },
     personalDetails: {
@@ -292,12 +298,29 @@ const builderSteps = [
 type BuilderStepId = (typeof builderSteps)[number]["id"];
 
 const fontOptions = [
-  { id: "sans", title: "Sans", description: "Clean professional type." },
-  { id: "serif", title: "Serif", description: "Formal editorial type." },
-  { id: "mono", title: "Mono", description: "Technical compact type." }
+  { id: "sans", title: "Sans", description: "Clean system UI type." },
+  { id: "inter", title: "Inter", description: "Modern resume type." },
+  { id: "serif", title: "Serif", description: "Formal system serif." },
+  { id: "georgia", title: "Georgia", description: "Classic readable serif." },
+  { id: "garamond", title: "Garamond", description: "Elegant traditional serif." },
+  { id: "verdana", title: "Verdana", description: "Wide readable sans." },
+  { id: "tahoma", title: "Tahoma", description: "Compact professional sans." },
+  { id: "trebuchet", title: "Trebuchet", description: "Friendly sans style." },
+  { id: "mono", title: "Mono", description: "Technical compact type." },
+  { id: "courier", title: "Courier", description: "Classic mono type." }
 ] as const;
 
 const colorOptions = ["#0f766e", "#1d4ed8", "#7c2d12", "#334155", "#be123c", "#854d0e"];
+
+const textColorOptions = ["#111827", "#1f2937", "#334155", "#3f3f46", "#292524", "#4c0519"];
+
+const headingColorOptions = ["#334155", "#0f766e", "#1d4ed8", "#7c2d12", "#be123c", "#111827"];
+
+const fontWeightOptions = [
+  { id: "regular", title: "Regular" },
+  { id: "medium", title: "Medium" },
+  { id: "bold", title: "Bold" }
+] as const;
 
 const requiredStepFields: Record<BuilderStepId, Array<FieldPath<ResumeFormInput>>> = {
   start: ["title"],
@@ -358,7 +381,10 @@ export function ResumeBuilder({
   const photo = useWatch({ control: form.control, name: "data.personalInfo.photo" });
   const signatureImage = useWatch({ control: form.control, name: "data.customization.signatureImage" });
   const accentColor = useWatch({ control: form.control, name: "data.customization.accentColor" });
+  const textColor = useWatch({ control: form.control, name: "data.customization.textColor" });
+  const headingColor = useWatch({ control: form.control, name: "data.customization.headingColor" });
   const fontFamily = useWatch({ control: form.control, name: "data.customization.fontFamily" });
+  const fontWeight = useWatch({ control: form.control, name: "data.customization.fontWeight" });
 
   useEffect(() => {
     if (resumeId || !runtimeConfig.features.guestDrafts) return;
@@ -525,7 +551,17 @@ export function ResumeBuilder({
       form.setValue("data.references", [], { shouldDirty: true, shouldValidate: true });
     }
     if (currentStep === "customize") {
-      form.setValue("data.customization", { accentColor: "#0f766e", fontFamily: "sans" }, { shouldDirty: true });
+      form.setValue(
+        "data.customization",
+        {
+          accentColor: "#0f766e",
+          textColor: "#111827",
+          headingColor: "#334155",
+          fontFamily: "sans",
+          fontWeight: "regular"
+        },
+        { shouldDirty: true }
+      );
     }
     goNext();
   }
@@ -1314,8 +1350,60 @@ export function ResumeBuilder({
               </div>
 
               <div className="grid gap-3">
+                <Label>Font Color</Label>
+                <div className="flex flex-wrap gap-2">
+                  {textColorOptions.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => form.setValue("data.customization.textColor", color, { shouldDirty: true, shouldValidate: true })}
+                      className={cn(
+                        "h-10 w-10 rounded-md border transition-transform hover:scale-105",
+                        textColor === color && "ring-2 ring-primary ring-offset-2"
+                      )}
+                      style={{ backgroundColor: color }}
+                      aria-label={`Use ${color} as font color`}
+                    />
+                  ))}
+                  <Input
+                    type="color"
+                    value={textColor || "#111827"}
+                    onChange={(event) => form.setValue("data.customization.textColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
+                    className="h-10 w-16 p-1"
+                    aria-label="Custom font color"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3">
+                <Label>Heading Color</Label>
+                <div className="flex flex-wrap gap-2">
+                  {headingColorOptions.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => form.setValue("data.customization.headingColor", color, { shouldDirty: true, shouldValidate: true })}
+                      className={cn(
+                        "h-10 w-10 rounded-md border transition-transform hover:scale-105",
+                        headingColor === color && "ring-2 ring-primary ring-offset-2"
+                      )}
+                      style={{ backgroundColor: color }}
+                      aria-label={`Use ${color} as heading color`}
+                    />
+                  ))}
+                  <Input
+                    type="color"
+                    value={headingColor || "#334155"}
+                    onChange={(event) => form.setValue("data.customization.headingColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
+                    className="h-10 w-16 p-1"
+                    aria-label="Custom heading color"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3">
                 <Label>Font</Label>
-                <div className="grid gap-2 sm:grid-cols-3">
+                <div className="grid gap-2 sm:grid-cols-2">
                   {fontOptions.map((option) => (
                     <button
                       key={option.id}
@@ -1331,6 +1419,27 @@ export function ResumeBuilder({
                         {option.title}
                       </span>
                       <span className="mt-1 block text-xs text-muted-foreground">{option.description}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-3">
+                <Label>Font Boldness</Label>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {fontWeightOptions.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => form.setValue("data.customization.fontWeight", option.id, { shouldDirty: true, shouldValidate: true })}
+                      className={cn(
+                        "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",
+                        fontWeight === option.id && "border-primary bg-secondary"
+                      )}
+                    >
+                      <span className={cn("block", option.id === "medium" && "font-medium", option.id === "bold" && "font-bold")}>
+                        {option.title}
+                      </span>
                     </button>
                   ))}
                 </div>

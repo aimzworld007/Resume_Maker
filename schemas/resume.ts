@@ -18,6 +18,19 @@ const optionalColor = z
   .optional()
   .or(z.literal(""));
 
+const resumeFontFamilySchema = z.enum([
+  "sans",
+  "serif",
+  "mono",
+  "inter",
+  "georgia",
+  "garamond",
+  "verdana",
+  "tahoma",
+  "trebuchet",
+  "courier"
+]);
+
 export const resumeDataSchema = z.object({
   personalInfo: z.object({
     fullName: z.string().trim().min(2).max(120),
@@ -32,7 +45,10 @@ export const resumeDataSchema = z.object({
   }),
   customization: z.object({
     accentColor: optionalColor,
-    fontFamily: z.enum(["sans", "serif", "mono"]).default("sans"),
+    textColor: optionalColor,
+    headingColor: optionalColor,
+    fontFamily: resumeFontFamilySchema.default("sans"),
+    fontWeight: z.enum(["regular", "medium", "bold"]).default("regular"),
     signatureText: z.string().trim().max(120).optional().or(z.literal("")),
     signatureImage: optionalImageData
   }).optional(),

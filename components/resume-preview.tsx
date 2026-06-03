@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 import { cn } from "@/lib/utils";
 
@@ -5,15 +6,56 @@ function getAccentColor(data: ResumeData) {
   return data.customization?.accentColor || "#0f766e";
 }
 
-function getFontClass(data: ResumeData, fallback = "font-sans") {
-  switch (data.customization?.fontFamily) {
-    case "serif":
-      return "font-serif";
-    case "mono":
-      return "font-mono";
+function getTextColor(data: ResumeData) {
+  return data.customization?.textColor || "#111827";
+}
+
+function getHeadingColor(data: ResumeData) {
+  return data.customization?.headingColor || "#334155";
+}
+
+function getFontWeight(data: ResumeData): CSSProperties["fontWeight"] {
+  switch (data.customization?.fontWeight) {
+    case "medium":
+      return 500;
+    case "bold":
+      return 700;
     default:
-      return fallback;
+      return 400;
   }
+}
+
+function getFontFamily(data: ResumeData, layout?: ResumeLayout) {
+  switch (data.customization?.fontFamily) {
+    case "inter":
+      return "Inter, Arial, Helvetica, sans-serif";
+    case "serif":
+      return 'Georgia, "Times New Roman", serif';
+    case "georgia":
+      return 'Georgia, "Times New Roman", serif';
+    case "garamond":
+      return 'Garamond, "Times New Roman", serif';
+    case "verdana":
+      return "Verdana, Geneva, sans-serif";
+    case "tahoma":
+      return "Tahoma, Geneva, sans-serif";
+    case "trebuchet":
+      return '"Trebuchet MS", Arial, sans-serif';
+    case "mono":
+      return '"Courier New", Courier, monospace';
+    case "courier":
+      return '"Courier New", Courier, monospace';
+    default:
+      return layout === "classic" ? 'Georgia, "Times New Roman", serif' : "Arial, Helvetica, sans-serif";
+  }
+}
+
+function getResumeStyle(data: ResumeData, layout?: ResumeLayout): CSSProperties {
+  return {
+    color: getTextColor(data),
+    fontFamily: getFontFamily(data, layout),
+    fontWeight: getFontWeight(data)
+  };
 }
 
 function SignatureBlock({ data, inverse = false }: { data: ResumeData; inverse?: boolean }) {
@@ -24,7 +66,10 @@ function SignatureBlock({ data, inverse = false }: { data: ResumeData; inverse?:
 
   return (
     <section className="mt-5">
-      <h2 className={cn("text-xs font-bold uppercase tracking-normal", inverse ? "text-white" : "text-slate-700")}>
+      <h2
+        className={cn("text-xs font-bold uppercase tracking-normal", inverse ? "text-white" : "text-slate-700")}
+        style={inverse ? undefined : { color: getHeadingColor(data) }}
+      >
         Signature
       </h2>
       <div className="mt-2">
@@ -52,21 +97,24 @@ function ContactLine({ data, separator = " | " }: { data: ResumeData; separator?
 function ExperienceSection({ data, compact = false }: { data: ResumeData; compact?: boolean }) {
   return (
     <section className={compact ? "mt-4" : "mt-5"}>
-      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Experience</h2>
+      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Experience</h2>
       <div className={compact ? "mt-2 space-y-3" : "mt-2 space-y-4"}>
         {data.experience.length ? (
           data.experience.map((item) => (
             <div key={item.id}>
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h3 className="text-sm font-semibold">{item.role || "Role"}</h3>
-                  <p className="text-xs text-slate-600">{item.company || "Company"}</p>
+                  <h3 className="text-sm font-semibold" style={{ color: getTextColor(data) }}>{item.role || "Role"}</h3>
+                  <p className="text-xs text-slate-600" style={{ color: getTextColor(data) }}>{item.company || "Company"}</p>
                 </div>
                 <p className="text-right text-xs text-slate-500">
                   {[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" - ")}
                 </p>
               </div>
-              <ul className={cn("mt-2 list-disc pl-5 text-sm text-slate-700", compact ? "space-y-0 leading-5" : "space-y-1 leading-5")}>
+              <ul
+                className={cn("mt-2 list-disc pl-5 text-sm text-slate-700", compact ? "space-y-0 leading-5" : "space-y-1 leading-5")}
+                style={{ color: getTextColor(data) }}
+              >
                 {item.bullets.filter(Boolean).map((bullet) => (
                   <li key={bullet}>{bullet}</li>
                 ))}
@@ -84,12 +132,12 @@ function ExperienceSection({ data, compact = false }: { data: ResumeData; compac
 function EducationBlock({ data }: { data: ResumeData }) {
   return (
     <div>
-      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Education</h2>
+      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Education</h2>
       <div className="mt-2 space-y-2 text-sm">
         {data.education.map((item) => (
           <div key={item.id}>
-            <p className="font-semibold">{item.degree || "Degree"}</p>
-            <p className="text-slate-600">{item.school || "School"}</p>
+            <p className="font-semibold" style={{ color: getTextColor(data) }}>{item.degree || "Degree"}</p>
+            <p className="text-slate-600" style={{ color: getTextColor(data) }}>{item.school || "School"}</p>
           </div>
         ))}
       </div>
@@ -100,8 +148,8 @@ function EducationBlock({ data }: { data: ResumeData }) {
 function SkillsBlock({ data }: { data: ResumeData }) {
   return (
     <div>
-      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Skills</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-700">{data.skills.join(" | ") || "Skills will appear here"}</p>
+      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Skills</h2>
+      <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>{data.skills.join(" | ") || "Skills will appear here"}</p>
     </div>
   );
 }
@@ -111,12 +159,12 @@ function CertificationsBlock({ data }: { data: ResumeData }) {
 
   return (
     <div>
-      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Certifications</h2>
+      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Certifications</h2>
       <div className="mt-2 space-y-2 text-sm">
         {data.certifications.map((item) => (
           <div key={item.id}>
-            <p className="font-semibold">{item.name}</p>
-            <p className="text-slate-600">{[item.issuer, item.issuedAt].filter(Boolean).join(" | ")}</p>
+            <p className="font-semibold" style={{ color: getTextColor(data) }}>{item.name}</p>
+            <p className="text-slate-600" style={{ color: getTextColor(data) }}>{[item.issuer, item.issuedAt].filter(Boolean).join(" | ")}</p>
           </div>
         ))}
       </div>
@@ -137,8 +185,8 @@ function PersonalDetailsBlock({ data }: { data: ResumeData }) {
 
   return (
     <div>
-      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Details</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-700">{details.join(" | ")}</p>
+      <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Details</h2>
+      <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>{details.join(" | ")}</p>
     </div>
   );
 }
@@ -182,11 +230,11 @@ export function ResumePreview({
   layout?: ResumeLayout;
 }) {
   const accentColor = getAccentColor(data);
-  const fontClass = getFontClass(data, layout === "classic" ? "font-serif" : "font-sans");
+  const resumeStyle = getResumeStyle(data, layout);
 
   if (layout === "executive") {
     return (
-      <article className={cn("mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm", fontClass)}>
+      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm" style={resumeStyle}>
         <header className="flex items-center gap-5 px-8 py-7 text-white" style={{ backgroundColor: accentColor }}>
           <ProfilePhoto src={data.personalInfo.photo} className="h-24 w-24 shrink-0 border border-white/20" />
           <div>
@@ -233,8 +281,8 @@ export function ResumePreview({
             <SignatureBlock data={data} />
             {data.languages.length ? (
               <div>
-                <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Languages</h2>
-                <p className="mt-2 text-sm leading-6 text-slate-700">
+                <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Languages</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
                   {data.languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}
                 </p>
               </div>
@@ -247,7 +295,7 @@ export function ResumePreview({
 
   if (layout === "corporate") {
     return (
-      <article className={cn("mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]", fontClass)}>
+      <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]" style={resumeStyle}>
         <aside className="px-6 py-8 text-white" style={{ backgroundColor: accentColor }}>
           <div className="mb-8">
             <ProfilePhoto src={data.personalInfo.photo} className="mb-4 h-24 w-24 border border-white/20" />
@@ -374,10 +422,10 @@ export function ResumePreview({
 
   if (layout === "classic") {
     return (
-      <article className={cn("mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-9 text-slate-950 shadow-sm", fontClass)}>
+      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-9 text-slate-950 shadow-sm" style={resumeStyle}>
         <header className="border-b-2 pb-4 text-center" style={{ borderColor: accentColor }}>
           <ProfilePhoto src={data.personalInfo.photo} className="mx-auto mb-3 rounded-full" />
-          <h1 className="text-3xl font-bold uppercase">{data.personalInfo.fullName || "Candidate Name"}</h1>
+          <h1 className="text-3xl font-bold uppercase" style={{ color: getHeadingColor(data) }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
           <p className="mt-2 text-sm" style={{ color: accentColor }}>{data.personalInfo.headline || "Target Role"}</p>
           <p className="mt-2 text-xs text-slate-600">
             <ContactLine data={data} />
@@ -385,8 +433,8 @@ export function ResumePreview({
         </header>
 
         <section className="mt-5">
-          <h2 className="text-xs font-bold uppercase tracking-normal text-slate-800">Professional Profile</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-700">
+          <h2 className="text-xs font-bold uppercase tracking-normal text-slate-800" style={{ color: getHeadingColor(data) }}>Professional Profile</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
             {data.summary || "A concise professional summary will appear here."}
           </p>
         </section>
@@ -406,11 +454,11 @@ export function ResumePreview({
 
   if (layout === "compact") {
     return (
-      <article className={cn("mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-6 text-slate-950 shadow-sm", fontClass)}>
+      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-6 text-slate-950 shadow-sm" style={resumeStyle}>
         <header className="grid gap-4 border-b pb-4 sm:grid-cols-[1fr_180px]">
           <div>
             <ProfilePhoto src={data.personalInfo.photo} className="mb-3 h-16 w-16" />
-            <h1 className="text-2xl font-bold">{data.personalInfo.fullName || "Candidate Name"}</h1>
+            <h1 className="text-2xl font-bold" style={{ color: getHeadingColor(data) }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
             <p className="mt-1 text-sm font-medium" style={{ color: accentColor }}>
               {data.personalInfo.headline || "Target Role"}
             </p>
@@ -423,8 +471,8 @@ export function ResumePreview({
         <div className="mt-4 grid gap-5 sm:grid-cols-[1fr_170px]">
           <main>
             <section>
-              <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Summary</h2>
-              <p className="mt-2 text-sm leading-5 text-slate-700">
+              <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Summary</h2>
+              <p className="mt-2 text-sm leading-5 text-slate-700" style={{ color: getTextColor(data) }}>
                 {data.summary || "A concise professional summary will appear here."}
               </p>
             </section>
@@ -443,11 +491,11 @@ export function ResumePreview({
   }
 
   return (
-    <article className={cn("mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-8 text-slate-950 shadow-sm", fontClass)}>
+    <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-8 text-slate-950 shadow-sm" style={resumeStyle}>
       <header className="flex items-start gap-4 border-b pb-4">
         <ProfilePhoto src={data.personalInfo.photo} className="shrink-0" />
         <div>
-          <h1 className="text-3xl font-bold">{data.personalInfo.fullName || "Candidate Name"}</h1>
+          <h1 className="text-3xl font-bold" style={{ color: getHeadingColor(data) }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
           <p className="mt-1 text-sm font-medium" style={{ color: accentColor }}>
             {data.personalInfo.headline || "Target Role"}
           </p>
@@ -458,8 +506,8 @@ export function ResumePreview({
       </header>
 
       <section className="mt-5">
-        <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700">Summary</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-700">
+        <h2 className="text-xs font-bold uppercase tracking-normal text-slate-700" style={{ color: getHeadingColor(data) }}>Summary</h2>
+        <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
           {data.summary || "A concise professional summary will appear here."}
         </p>
       </section>

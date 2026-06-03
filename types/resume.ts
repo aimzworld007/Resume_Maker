@@ -12,7 +12,20 @@ export type ResumeData = {
   };
   customization?: {
     accentColor?: string;
-    fontFamily: "sans" | "serif" | "mono";
+    textColor?: string;
+    headingColor?: string;
+    fontFamily:
+      | "sans"
+      | "serif"
+      | "mono"
+      | "inter"
+      | "georgia"
+      | "garamond"
+      | "verdana"
+      | "tahoma"
+      | "trebuchet"
+      | "courier";
+    fontWeight: "regular" | "medium" | "bold";
     signatureText?: string;
     signatureImage?: string;
   };
@@ -87,7 +100,10 @@ export const emptyResumeData: ResumeData = {
   },
   customization: {
     accentColor: "#0f766e",
-    fontFamily: "sans"
+    textColor: "#111827",
+    headingColor: "#334155",
+    fontFamily: "sans",
+    fontWeight: "regular"
   },
   personalDetails: {},
   summary: "",
