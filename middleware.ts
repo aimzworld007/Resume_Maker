@@ -3,9 +3,12 @@ import { NextResponse } from "next/server";
 export default function middleware(request: Request) {
   const url = new URL(request.url);
   const pathname = url.pathname;
+  const cookies = request.headers.get("cookie") ?? "";
   const hasSession =
-    request.headers.get("cookie")?.includes("authjs.session-token") ||
-    request.headers.get("cookie")?.includes("__Secure-authjs.session-token");
+    cookies.includes("authjs.session-token") ||
+    cookies.includes("__Secure-authjs.session-token") ||
+    cookies.includes("next-auth.session-token") ||
+    cookies.includes("__Secure-next-auth.session-token");
 
   if ((pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) && !hasSession) {
     const loginUrl = new URL("/login", request.url);

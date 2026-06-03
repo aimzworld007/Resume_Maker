@@ -1,4 +1,4 @@
-import { Document, Page, StyleSheet, Text, View, renderToStream } from "@react-pdf/renderer";
+import { Document, Image, Page, StyleSheet, Text, View, renderToStream } from "@react-pdf/renderer";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 
 const styles = StyleSheet.create({
@@ -21,6 +21,21 @@ const styles = StyleSheet.create({
   contact: {
     color: "#4b5563",
     marginBottom: 18
+  },
+  photo: {
+    width: 58,
+    height: 58,
+    objectFit: "cover",
+    borderRadius: 8,
+    marginBottom: 8
+  },
+  photoRound: {
+    width: 58,
+    height: 58,
+    objectFit: "cover",
+    borderRadius: 29,
+    marginHorizontal: "auto",
+    marginBottom: 8
   },
   section: {
     marginTop: 12
@@ -123,6 +138,13 @@ const styles = StyleSheet.create({
     lineHeight: 1.3,
     marginBottom: 18
   },
+  corporatePhoto: {
+    width: 76,
+    height: 76,
+    objectFit: "cover",
+    borderRadius: 8,
+    marginBottom: 14
+  },
   corporateSideSection: {
     marginTop: 14
   },
@@ -189,6 +211,7 @@ function Header({
   if (layout === "classic") {
     return (
       <View style={styles.classicHeader}>
+        {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.photoRound} /> : null}
         <Text style={styles.name}>{data.personalInfo.fullName || "Candidate Name"}</Text>
         {data.personalInfo.headline ? <Text>{data.personalInfo.headline}</Text> : null}
         <Text style={styles.contact}>{contact}</Text>
@@ -198,6 +221,7 @@ function Header({
 
   return (
     <View style={layout === "compact" ? styles.compactHeader : undefined}>
+      {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.photo} /> : null}
       <Text style={styles.name}>{data.personalInfo.fullName || "Candidate Name"}</Text>
       {data.personalInfo.headline ? (
         <Text style={styles.headline}>{data.personalInfo.headline}</Text>
@@ -303,6 +327,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
     <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
       <Page size="A4" style={styles.corporatePage}>
         <View style={styles.corporateSidebar}>
+          {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={styles.corporatePhoto} /> : null}
           <Text style={styles.corporateEyebrow}>Corporate Resume</Text>
           <Text style={styles.corporateName}>{data.personalInfo.fullName || "Candidate Name"}</Text>
           <Text style={styles.corporateHeadline}>{data.personalInfo.headline || "Target Role"}</Text>

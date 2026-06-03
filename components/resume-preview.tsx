@@ -68,6 +68,15 @@ function SkillsBlock({ data }: { data: ResumeData }) {
   );
 }
 
+function ProfilePhoto({ src, className }: { src?: string; className?: string }) {
+  if (!src) return null;
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="CV profile" className={cn("h-20 w-20 rounded-md object-cover", className)} />
+  );
+}
+
 function CorporateSidebarSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-5">
@@ -102,6 +111,7 @@ export function ResumePreview({
       <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]">
         <aside className="bg-slate-900 px-6 py-8 text-white">
           <div className="mb-8">
+            <ProfilePhoto src={data.personalInfo.photo} className="mb-4 h-24 w-24 border border-white/20" />
             <p className="text-xs uppercase tracking-normal text-white/60">Corporate Resume</p>
             <h1 className="mt-2 text-2xl font-bold uppercase leading-tight">
               {data.personalInfo.fullName || "Candidate Name"}
@@ -207,6 +217,7 @@ export function ResumePreview({
     return (
       <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-9 font-serif text-slate-950 shadow-sm">
         <header className="border-b-2 border-slate-800 pb-4 text-center">
+          <ProfilePhoto src={data.personalInfo.photo} className="mx-auto mb-3 rounded-full" />
           <h1 className="text-3xl font-bold uppercase">{data.personalInfo.fullName || "Candidate Name"}</h1>
           <p className="mt-2 text-sm">{data.personalInfo.headline || "Target Role"}</p>
           <p className="mt-2 text-xs text-slate-600">
@@ -236,6 +247,7 @@ export function ResumePreview({
       <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-6 text-slate-950 shadow-sm">
         <header className="grid gap-4 border-b pb-4 sm:grid-cols-[1fr_180px]">
           <div>
+            <ProfilePhoto src={data.personalInfo.photo} className="mb-3 h-16 w-16" />
             <h1 className="text-2xl font-bold">{data.personalInfo.fullName || "Candidate Name"}</h1>
             <p className="mt-1 text-sm font-medium text-indigo-700">
               {data.personalInfo.headline || "Target Role"}
@@ -267,14 +279,17 @@ export function ResumePreview({
 
   return (
     <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-8 text-slate-950 shadow-sm">
-      <header className="border-b pb-4">
-        <h1 className="text-3xl font-bold">{data.personalInfo.fullName || "Candidate Name"}</h1>
-        <p className="mt-1 text-sm font-medium text-teal-700">
-          {data.personalInfo.headline || "Target Role"}
-        </p>
-        <p className="mt-2 text-xs text-slate-600">
-          <ContactLine data={data} />
-        </p>
+      <header className="flex items-start gap-4 border-b pb-4">
+        <ProfilePhoto src={data.personalInfo.photo} className="shrink-0" />
+        <div>
+          <h1 className="text-3xl font-bold">{data.personalInfo.fullName || "Candidate Name"}</h1>
+          <p className="mt-1 text-sm font-medium text-teal-700">
+            {data.personalInfo.headline || "Target Role"}
+          </p>
+          <p className="mt-2 text-xs text-slate-600">
+            <ContactLine data={data} />
+          </p>
+        </div>
       </header>
 
       <section className="mt-5">

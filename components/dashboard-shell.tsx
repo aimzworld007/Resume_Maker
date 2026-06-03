@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BarChart3, FileText, LayoutTemplate, Settings, Sparkles, Users } from "lucide-react";
 import { auth } from "@/lib/auth";
+import { LogoutButton } from "@/components/auth/logout-button";
 
 const nav = [
   { href: "/dashboard", label: "Resumes", icon: FileText },
@@ -21,7 +22,10 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
     <div className="min-h-screen bg-secondary/35">
       <div className="grid lg:grid-cols-[240px_1fr]">
         <aside className="border-r bg-background lg:min-h-screen">
-          <div className="border-b p-5 font-semibold">AI Resume Builder</div>
+          <div className="border-b p-5">
+            <p className="font-semibold">AI Resume Builder</p>
+            <p className="mt-1 truncate text-xs text-muted-foreground">{session?.user?.email ?? "Dashboard"}</p>
+          </div>
           <nav className="grid gap-1 p-3">
             {nav
               .filter((item) => session?.user?.role === "ADMIN" || !item.href.startsWith("/admin"))
@@ -36,6 +40,9 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
                 </Link>
               ))}
           </nav>
+          <div className="border-t p-3">
+            <LogoutButton />
+          </div>
         </aside>
         <main className="p-4 sm:p-6 lg:p-8">{children}</main>
       </div>

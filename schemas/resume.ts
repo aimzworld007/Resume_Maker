@@ -18,7 +18,8 @@ export const resumeDataSchema = z.object({
     location: z.string().trim().max(120).optional().or(z.literal("")),
     website: optionalUrl,
     linkedin: optionalUrl,
-    github: optionalUrl
+    github: optionalUrl,
+    photo: z.string().max(1_500_000).optional().or(z.literal(""))
   }),
   summary: z.string().trim().min(20).max(1200),
   experience: z.array(

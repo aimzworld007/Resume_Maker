@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Download, LayoutTemplate, PencilLine, Save, Sparkles } from "lucide-react";
+import { Download, ImagePlus, LayoutTemplate, PencilLine, Save, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -112,11 +112,34 @@ export function ResumeBuilder({
 
   const data = form.watch("data");
   const previewData = useMemo(() => data as ResumeData, [data]);
+  const photo = form.watch("data.personalInfo.photo");
 
   function applyAiData(aiData: ResumeData) {
     form.setValue("data", aiData, { shouldValidate: true, shouldDirty: true });
     form.setValue("title", `${aiData.personalInfo.fullName || "AI"} Resume`);
     setMessage("AI draft generated. Review it, pick a layout, then download or save.");
+  }
+
+  function uploadPhoto(file?: File) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setMessage("Please upload an image file.");
+      return;
+    }
+    if (file.size > 1_200_000) {
+      setMessage("Photo must be under 1.2 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      form.setValue("data.personalInfo.photo", String(reader.result), {
+        shouldDirty: true,
+        shouldValidate: true
+      });
+      setMessage("Photo added to your CV.");
+    };
+    reader.readAsDataURL(file);
   }
 
   function save(values: ResumeFormInput) {
@@ -275,13 +298,49 @@ export function ResumeBuilder({
           <CardHeader>
             <CardTitle>Personal Information</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            <Input placeholder="Full name" {...form.register("data.personalInfo.fullName")} />
-            <Input placeholder="Headline" {...form.register("data.personalInfo.headline")} />
-            <Input placeholder="Email" {...form.register("data.personalInfo.email")} />
-            <Input placeholder="Phone" {...form.register("data.personalInfo.phone")} />
-            <Input placeholder="Location" {...form.register("data.personalInfo.location")} />
-            <Input placeholder="LinkedIn URL" {...form.register("data.personalInfo.linkedin")} />
+          <CardContent className="grid gap-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-secondary">
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photo} alt="CV profile" className="h-full w-full object-cover" />
+                ) : (
+                  <ImagePlus className="h-5 w-5 text-muted-foreground" />
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button asChild type="button" variant="outline">
+                  <label>
+                    <ImagePlus className="h-4 w-4" />
+                    Upload Photo
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="sr-only"
+                      onChange={(event) => uploadPhoto(event.target.files?.[0])}
+                    />
+                  </label>
+                </Button>
+                {photo ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => form.setValue("data.personalInfo.photo", "", { shouldDirty: true })}
+                  >
+                    <X className="h-4 w-4" />
+                    Remove
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input placeholder="Full name" {...form.register("data.personalInfo.fullName")} />
+              <Input placeholder="Headline" {...form.register("data.personalInfo.headline")} />
+              <Input placeholder="Email" {...form.register("data.personalInfo.email")} />
+              <Input placeholder="Phone" {...form.register("data.personalInfo.phone")} />
+              <Input placeholder="Location" {...form.register("data.personalInfo.location")} />
+              <Input placeholder="LinkedIn URL" {...form.register("data.personalInfo.linkedin")} />
+            </div>
           </CardContent>
         </Card>
 
@@ -291,7 +350,11 @@ export function ResumeBuilder({
           </CardHeader>
           <CardContent className="space-y-4">
             <Textarea placeholder="Professional summary" {...form.register("data.summary")} />
-            <Input placeholder="Skills, comma separated" onChange={(event) => form.setValue("data.skills", event.target.value.split(",").map((skill) => skill.trim()).filter(Boolean))} />
+            <Input
+              placeholder="Skills, comma separated"
+              value={form.watch("data.skills").join(", ")}
+              onChange={(event) => form.setValue("data.skills", event.target.value.split(",").map((skill) => skill.trim()).filter(Boolean))}
+            />
           </CardContent>
         </Card>
 

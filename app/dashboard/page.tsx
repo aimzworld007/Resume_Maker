@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Download, FileText, FolderOpen, Pencil, Plus, Sparkles } from "lucide-react";
+import { FileText, FolderOpen, Plus, Sparkles } from "lucide-react";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DashboardResumeActions } from "@/components/dashboard-resume-actions";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -101,14 +102,7 @@ export default async function DashboardPage() {
               <p className="text-sm text-muted-foreground">
                 Template: {resume.template?.name ?? "Default"} · Updated {resume.updatedAt.toLocaleDateString()}
               </p>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <Button asChild variant="outline">
-                  <Link href={`/builder/${resume.id}`}><Pencil className="h-4 w-4" /> Edit</Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <a href={`/api/resumes/${resume.id}/pdf`}><Download className="h-4 w-4" /> PDF</a>
-                </Button>
-              </div>
+              <DashboardResumeActions resumeId={resume.id} />
             </CardContent>
           </Card>
         ))}
