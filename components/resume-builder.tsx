@@ -21,7 +21,7 @@ import {
   X
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -299,6 +299,16 @@ const fontOptions = [
 
 const colorOptions = ["#0f766e", "#1d4ed8", "#7c2d12", "#334155", "#be123c", "#854d0e"];
 
+const requiredStepFields: Record<BuilderStepId, Array<FieldPath<ResumeFormInput>>> = {
+  start: ["title"],
+  profile: ["data.personalInfo.fullName", "data.personalInfo.email", "data.summary"],
+  experience: ["data.experience"],
+  education: ["data.education"],
+  template: [],
+  customize: [],
+  review: []
+};
+
 export function ResumeBuilder({
   templates,
   canSave,
@@ -416,6 +426,76 @@ export function ResumeBuilder({
 
   function stepIndex(stepId = currentStep) {
     return builderSteps.findIndex((step) => step.id === stepId);
+  }
+
+  function getFieldMessage(path: FieldPath<ResumeFormInput>) {
+    const state = form.getFieldState(path, form.formState);
+    const message = state.error?.message;
+
+    return state.invalid ? (typeof message === "string" ? message : "This field is required.") : "";
+  }
+
+  function invalidFieldClass(path: FieldPath<ResumeFormInput>) {
+    return getFieldMessage(path) ? "border-destructive focus-visible:ring-destructive" : "";
+  }
+
+  function FieldError({ path }: { path: FieldPath<ResumeFormInput> }) {
+    const message = getFieldMessage(path);
+    if (!message) return null;
+
+    return <p className="text-xs font-medium text-destructive">{message}</p>;
+  }
+
+  function firstInvalidStep() {
+    const dynamicChecks: Array<{ step: BuilderStepId; paths: Array<FieldPath<ResumeFormInput>> }> = [
+      {
+        step: "experience",
+        paths: experienceFields.fields.flatMap((_, index) => [
+          `data.experience.${index}.role` as FieldPath<ResumeFormInput>,
+          `data.experience.${index}.company` as FieldPath<ResumeFormInput>,
+          `data.experience.${index}.startDate` as FieldPath<ResumeFormInput>,
+          `data.experience.${index}.bullets` as FieldPath<ResumeFormInput>,
+          `data.experience.${index}.bullets.0` as FieldPath<ResumeFormInput>
+        ])
+      },
+      {
+        step: "education",
+        paths: [
+          ...educationFields.fields.flatMap((_, index) => [
+            `data.education.${index}.degree` as FieldPath<ResumeFormInput>,
+            `data.education.${index}.school` as FieldPath<ResumeFormInput>
+          ]),
+          ...certificationFields.fields.flatMap((_, index) => [
+            `data.certifications.${index}.name` as FieldPath<ResumeFormInput>,
+            `data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>
+          ]),
+          ...projectFields.fields.flatMap((_, index) => [
+            `data.projects.${index}.name` as FieldPath<ResumeFormInput>,
+            `data.projects.${index}.description` as FieldPath<ResumeFormInput>
+          ]),
+          ...languageFields.fields.flatMap((_, index) => [
+            `data.languages.${index}.name` as FieldPath<ResumeFormInput>,
+            `data.languages.${index}.proficiency` as FieldPath<ResumeFormInput>
+          ]),
+          ...referenceFields.fields.flatMap((_, index) => [
+            `data.references.${index}.name` as FieldPath<ResumeFormInput>,
+            `data.references.${index}.relation` as FieldPath<ResumeFormInput>,
+            `data.references.${index}.contact` as FieldPath<ResumeFormInput>
+          ])
+        ]
+      }
+    ];
+
+    for (const step of builderSteps) {
+      const staticInvalid = requiredStepFields[step.id].some((path) => form.getFieldState(path, form.formState).invalid);
+      const dynamicInvalid = dynamicChecks
+        .filter((check) => check.step === step.id)
+        .some((check) => check.paths.some((path) => form.getFieldState(path, form.formState).invalid));
+
+      if (staticInvalid || dynamicInvalid) return step.id;
+    }
+
+    return "profile";
   }
 
   function goToStep(nextStep: BuilderStepId) {
@@ -539,6 +619,7 @@ export function ResumeBuilder({
     const valid = await form.trigger("data");
     if (!valid) {
       setMessage("Complete the required resume fields before PDF export.");
+      goToStep(firstInvalidStep());
       return;
     }
 
@@ -645,7 +726,13 @@ export function ResumeBuilder({
             </Button>
             <div className="grid gap-2">
               <Label htmlFor="title">Title</Label>
-              <Input id="title" {...form.register("title")} />
+              <Input
+                id="title"
+                aria-invalid={Boolean(getFieldMessage("title"))}
+                className={invalidFieldClass("title")}
+                {...form.register("title")}
+              />
+              <FieldError path="title" />
             </div>
           </CardContent>
         </Card>
@@ -694,9 +781,25 @@ export function ResumeBuilder({
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input placeholder="Full name" {...form.register("data.personalInfo.fullName")} />
+              <div className="grid gap-2">
+                <Input
+                  placeholder="Full name"
+                  aria-invalid={Boolean(getFieldMessage("data.personalInfo.fullName"))}
+                  className={invalidFieldClass("data.personalInfo.fullName")}
+                  {...form.register("data.personalInfo.fullName")}
+                />
+                <FieldError path="data.personalInfo.fullName" />
+              </div>
               <Input placeholder="Headline" {...form.register("data.personalInfo.headline")} />
-              <Input placeholder="Email" {...form.register("data.personalInfo.email")} />
+              <div className="grid gap-2">
+                <Input
+                  placeholder="Email"
+                  aria-invalid={Boolean(getFieldMessage("data.personalInfo.email"))}
+                  className={invalidFieldClass("data.personalInfo.email")}
+                  {...form.register("data.personalInfo.email")}
+                />
+                <FieldError path="data.personalInfo.email" />
+              </div>
               <Input placeholder="Phone" {...form.register("data.personalInfo.phone")} />
               <Input placeholder="Location" {...form.register("data.personalInfo.location")} />
               <Input placeholder="Website URL" {...form.register("data.personalInfo.website")} />
@@ -724,7 +827,15 @@ export function ResumeBuilder({
             <CardTitle>Profile</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Textarea placeholder="Professional summary" {...form.register("data.summary")} />
+            <div className="grid gap-2">
+              <Textarea
+                placeholder="Professional summary"
+                aria-invalid={Boolean(getFieldMessage("data.summary"))}
+                className={invalidFieldClass("data.summary")}
+                {...form.register("data.summary")}
+              />
+              <FieldError path="data.summary" />
+            </div>
             <Input
               placeholder="Skills, comma separated"
               value={form.watch("data.skills").join(", ")}
@@ -771,23 +882,60 @@ export function ResumeBuilder({
                     </Button>
                   ) : null}
                 </div>
-                <Input placeholder="Role" {...form.register(`data.experience.${index}.role`)} />
-                <Input placeholder="Company" {...form.register(`data.experience.${index}.company`)} />
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="Role"
+                    aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.role` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.experience.${index}.role` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.experience.${index}.role`)}
+                  />
+                  <FieldError path={`data.experience.${index}.role` as FieldPath<ResumeFormInput>} />
+                </div>
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="Company"
+                    aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.company` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.experience.${index}.company` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.experience.${index}.company`)}
+                  />
+                  <FieldError path={`data.experience.${index}.company` as FieldPath<ResumeFormInput>} />
+                </div>
                 <Input placeholder="Location" {...form.register(`data.experience.${index}.location`)} />
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Input placeholder="Start date" {...form.register(`data.experience.${index}.startDate`)} />
+                  <div className="grid gap-2">
+                    <Input
+                      placeholder="Start date"
+                      aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.startDate` as FieldPath<ResumeFormInput>))}
+                      className={invalidFieldClass(`data.experience.${index}.startDate` as FieldPath<ResumeFormInput>)}
+                      {...form.register(`data.experience.${index}.startDate`)}
+                    />
+                    <FieldError path={`data.experience.${index}.startDate` as FieldPath<ResumeFormInput>} />
+                  </div>
                   <Input placeholder="End date" {...form.register(`data.experience.${index}.endDate`)} />
                 </div>
-                <Textarea
-                  placeholder="Bullets, one per line"
-                  value={form.watch(`data.experience.${index}.bullets`).join("\n")}
-                  onChange={(event) =>
-                    form.setValue(
-                      `data.experience.${index}.bullets`,
-                      event.target.value.split("\n").map((bullet) => bullet.trim()).filter(Boolean)
-                    )
-                  }
-                />
+                <div className="grid gap-2">
+                  <Textarea
+                    placeholder="Bullets, one per line"
+                    aria-invalid={Boolean(
+                      getFieldMessage(`data.experience.${index}.bullets` as FieldPath<ResumeFormInput>) ||
+                        getFieldMessage(`data.experience.${index}.bullets.0` as FieldPath<ResumeFormInput>)
+                    )}
+                    className={cn(
+                      invalidFieldClass(`data.experience.${index}.bullets` as FieldPath<ResumeFormInput>),
+                      invalidFieldClass(`data.experience.${index}.bullets.0` as FieldPath<ResumeFormInput>)
+                    )}
+                    value={form.watch(`data.experience.${index}.bullets`).join("\n")}
+                    onChange={(event) =>
+                      form.setValue(
+                        `data.experience.${index}.bullets`,
+                        event.target.value.split("\n").map((bullet) => bullet.trim()).filter(Boolean),
+                        { shouldDirty: true, shouldValidate: true }
+                      )
+                    }
+                  />
+                  <FieldError path={`data.experience.${index}.bullets` as FieldPath<ResumeFormInput>} />
+                  <FieldError path={`data.experience.${index}.bullets.0` as FieldPath<ResumeFormInput>} />
+                </div>
               </div>
             ))}
           </CardContent>
@@ -827,8 +975,24 @@ export function ResumeBuilder({
                     </Button>
                   ) : null}
                 </div>
-                <Input placeholder="Degree" {...form.register(`data.education.${index}.degree`)} />
-                <Input placeholder="School" {...form.register(`data.education.${index}.school`)} />
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="Degree"
+                    aria-invalid={Boolean(getFieldMessage(`data.education.${index}.degree` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.education.${index}.degree` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.education.${index}.degree`)}
+                  />
+                  <FieldError path={`data.education.${index}.degree` as FieldPath<ResumeFormInput>} />
+                </div>
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="School"
+                    aria-invalid={Boolean(getFieldMessage(`data.education.${index}.school` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.education.${index}.school` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.education.${index}.school`)}
+                  />
+                  <FieldError path={`data.education.${index}.school` as FieldPath<ResumeFormInput>} />
+                </div>
                 <Input placeholder="Location" {...form.register(`data.education.${index}.location`)} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Input placeholder="Start date" {...form.register(`data.education.${index}.startDate`)} />
@@ -861,8 +1025,24 @@ export function ResumeBuilder({
                     Remove
                   </Button>
                 </div>
-                <Input placeholder="Certificate name" {...form.register(`data.certifications.${index}.name`)} />
-                <Input placeholder="Issuer" {...form.register(`data.certifications.${index}.issuer`)} />
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="Certificate name"
+                    aria-invalid={Boolean(getFieldMessage(`data.certifications.${index}.name` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.certifications.${index}.name` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.certifications.${index}.name`)}
+                  />
+                  <FieldError path={`data.certifications.${index}.name` as FieldPath<ResumeFormInput>} />
+                </div>
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="Issuer"
+                    aria-invalid={Boolean(getFieldMessage(`data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.certifications.${index}.issuer`)}
+                  />
+                  <FieldError path={`data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>} />
+                </div>
                 <Input placeholder="Issued date / credential ID" {...form.register(`data.certifications.${index}.issuedAt`)} />
               </div>
             ))}
@@ -892,9 +1072,25 @@ export function ResumeBuilder({
                     Remove
                   </Button>
                 </div>
-                <Input placeholder="Project name" {...form.register(`data.projects.${index}.name`)} />
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="Project name"
+                    aria-invalid={Boolean(getFieldMessage(`data.projects.${index}.name` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.projects.${index}.name` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.projects.${index}.name`)}
+                  />
+                  <FieldError path={`data.projects.${index}.name` as FieldPath<ResumeFormInput>} />
+                </div>
                 <Input placeholder="Project URL" {...form.register(`data.projects.${index}.url`)} />
-                <Textarea placeholder="Project description" {...form.register(`data.projects.${index}.description`)} />
+                <div className="grid gap-2">
+                  <Textarea
+                    placeholder="Project description"
+                    aria-invalid={Boolean(getFieldMessage(`data.projects.${index}.description` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.projects.${index}.description` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.projects.${index}.description`)}
+                  />
+                  <FieldError path={`data.projects.${index}.description` as FieldPath<ResumeFormInput>} />
+                </div>
                 <Textarea
                   placeholder="Highlights, one per line"
                   value={form.watch(`data.projects.${index}.highlights`).join("\n")}
@@ -928,8 +1124,24 @@ export function ResumeBuilder({
           <CardContent className="space-y-4">
             {languageFields.fields.map((field, index) => (
               <div key={field.id} className="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_1fr_auto]">
-                <Input placeholder="Language" {...form.register(`data.languages.${index}.name`)} />
-                <Input placeholder="Proficiency" {...form.register(`data.languages.${index}.proficiency`)} />
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="Language"
+                    aria-invalid={Boolean(getFieldMessage(`data.languages.${index}.name` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.languages.${index}.name` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.languages.${index}.name`)}
+                  />
+                  <FieldError path={`data.languages.${index}.name` as FieldPath<ResumeFormInput>} />
+                </div>
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="Proficiency"
+                    aria-invalid={Boolean(getFieldMessage(`data.languages.${index}.proficiency` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.languages.${index}.proficiency` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.languages.${index}.proficiency`)}
+                  />
+                  <FieldError path={`data.languages.${index}.proficiency` as FieldPath<ResumeFormInput>} />
+                </div>
                 <Button type="button" variant="ghost" size="sm" onClick={() => languageFields.remove(index)}>
                   Remove
                 </Button>
@@ -961,9 +1173,33 @@ export function ResumeBuilder({
                     Remove
                   </Button>
                 </div>
-                <Input placeholder="Reference name" {...form.register(`data.references.${index}.name`)} />
-                <Input placeholder="Relation / company" {...form.register(`data.references.${index}.relation`)} />
-                <Input placeholder="Contact" {...form.register(`data.references.${index}.contact`)} />
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="Reference name"
+                    aria-invalid={Boolean(getFieldMessage(`data.references.${index}.name` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.references.${index}.name` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.references.${index}.name`)}
+                  />
+                  <FieldError path={`data.references.${index}.name` as FieldPath<ResumeFormInput>} />
+                </div>
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="Relation / company"
+                    aria-invalid={Boolean(getFieldMessage(`data.references.${index}.relation` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.references.${index}.relation` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.references.${index}.relation`)}
+                  />
+                  <FieldError path={`data.references.${index}.relation` as FieldPath<ResumeFormInput>} />
+                </div>
+                <div className="grid gap-2">
+                  <Input
+                    placeholder="Contact"
+                    aria-invalid={Boolean(getFieldMessage(`data.references.${index}.contact` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.references.${index}.contact` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.references.${index}.contact`)}
+                  />
+                  <FieldError path={`data.references.${index}.contact` as FieldPath<ResumeFormInput>} />
+                </div>
               </div>
             ))}
             {!referenceFields.fields.length ? <p className="text-sm text-muted-foreground">No references added.</p> : null}
