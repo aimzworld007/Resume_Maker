@@ -1,0 +1,769 @@
+{
+  "professions": [
+    {
+      "id": "cleaner",
+      "title": "Cleaner",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Cleaner with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "office_boy",
+      "title": "Office Boy",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Office Boy with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "tea_boy",
+      "title": "Tea Boy",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Tea Boy with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "security_guard",
+      "title": "Security Guard",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Security Guard with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "sales_cashier",
+      "title": "Sales Cashier",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Sales Cashier with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "sales_executive",
+      "title": "Sales Executive",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Sales Executive with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "customer_service_representative",
+      "title": "Customer Service Representative",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Customer Service Representative with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "light_vehicle_driver",
+      "title": "Light Vehicle Driver",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Light Vehicle Driver with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "truck_driver",
+      "title": "Truck Driver",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Truck Driver with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "delivery_driver",
+      "title": "Delivery Driver",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Delivery Driver with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "car_mechanic",
+      "title": "Car Mechanic",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Car Mechanic with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "electrician",
+      "title": "Electrician",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Electrician with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "plumber",
+      "title": "Plumber",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Plumber with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "ac_technician",
+      "title": "AC Technician",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced AC Technician with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "carpenter",
+      "title": "Carpenter",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Carpenter with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "welder",
+      "title": "Welder",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Welder with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "construction_worker",
+      "title": "Construction Worker",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Construction Worker with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "general_helper",
+      "title": "General Helper",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced General Helper with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "loading_and_unloading_worker",
+      "title": "Loading and Unloading Worker",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Loading and Unloading Worker with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "warehouse_assistant",
+      "title": "Warehouse Assistant",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Warehouse Assistant with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "store_keeper",
+      "title": "Store Keeper",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Store Keeper with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "restaurant_waiter",
+      "title": "Restaurant Waiter",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Restaurant Waiter with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "chef",
+      "title": "Chef",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Chef with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "kitchen_helper",
+      "title": "Kitchen Helper",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Kitchen Helper with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "firefighter",
+      "title": "Firefighter",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Firefighter with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "computer_operator",
+      "title": "Computer Operator",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Computer Operator with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "typist",
+      "title": "Typist",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Typist with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "data_entry_operator",
+      "title": "Data Entry Operator",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Data Entry Operator with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "receptionist",
+      "title": "Receptionist",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Receptionist with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "administrative_assistant",
+      "title": "Administrative Assistant",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Administrative Assistant with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "document_controller",
+      "title": "Document Controller",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Document Controller with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "accountant",
+      "title": "Accountant",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Accountant with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "travel_consultant",
+      "title": "Travel Consultant",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Travel Consultant with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "ticketing_officer",
+      "title": "Ticketing Officer",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Ticketing Officer with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "pro_assistant",
+      "title": "PRO Assistant",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced PRO Assistant with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "graphic_designer",
+      "title": "Graphic Designer",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Graphic Designer with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "social_media_executive",
+      "title": "Social Media Executive",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Social Media Executive with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "marketing_executive",
+      "title": "Marketing Executive",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Marketing Executive with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "office_assistant",
+      "title": "Office Assistant",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Office Assistant with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "forklift_operator",
+      "title": "Forklift Operator",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Forklift Operator with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "machine_operator",
+      "title": "Machine Operator",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Machine Operator with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "factory_worker",
+      "title": "Factory Worker",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Factory Worker with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "housekeeping_attendant",
+      "title": "Housekeeping Attendant",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Housekeeping Attendant with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "hotel_receptionist",
+      "title": "Hotel Receptionist",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Hotel Receptionist with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "cashier",
+      "title": "Cashier",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Cashier with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "retail_sales_associate",
+      "title": "Retail Sales Associate",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Retail Sales Associate with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "customer_support_agent",
+      "title": "Customer Support Agent",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Customer Support Agent with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "call_center_agent",
+      "title": "Call Center Agent",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Call Center Agent with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "inventory_controller",
+      "title": "Inventory Controller",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Inventory Controller with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "logistics_coordinator",
+      "title": "Logistics Coordinator",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Logistics Coordinator with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    },
+    {
+      "id": "site_supervisor",
+      "title": "Site Supervisor",
+      "skills": [
+        "Communication Skills",
+        "Teamwork",
+        "Time Management",
+        "Problem Solving",
+        "Attention to Detail",
+        "Customer Service",
+        "Safety Awareness",
+        "Work Ethics"
+      ],
+      "summary": "Experienced Site Supervisor with strong professional skills, commitment to quality work, teamwork, safety compliance, and excellent performance in fast-paced environments."
+    }
+  ]
+}

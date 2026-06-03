@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BarChart3,
+  Briefcase,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -34,6 +35,7 @@ import { emptyResumeData, ResumeData, ResumeLayout, TemplateSummary } from "@/ty
 import { cn } from "@/lib/utils";
 import { getLayoutForTemplate } from "@/lib/template-layout";
 import { getActiveDraft, upsertLocalDraft } from "@/lib/resume-drafts";
+import professionPresets from "@/lib/profession-presets.json";
 
 const AtsPanel = dynamic(() => import("@/components/ats-panel").then((mod) => mod.AtsPanel), {
   ssr: false,
@@ -58,6 +60,13 @@ type BuilderRuntimeConfig = {
     freeCoverLetters: number;
     autosaveDebounceMs: number;
   };
+};
+
+type ProfessionPreset = {
+  id: string;
+  title: string;
+  skills: string[];
+  summary: string;
 };
 
 const defaultBuilderConfig: BuilderRuntimeConfig = {
@@ -297,6 +306,8 @@ const builderSteps = [
 
 type BuilderStepId = (typeof builderSteps)[number]["id"];
 
+const professionOptions = professionPresets.professions as ProfessionPreset[];
+
 const fontOptions = [
   { id: "sans", title: "Sans", description: "Clean system UI type." },
   { id: "inter", title: "Inter", description: "Modern resume type." },
@@ -351,6 +362,7 @@ export function ResumeBuilder({
   const [message, setMessage] = useState("");
   const [mode, setMode] = useState<"ai" | "manual">(resumeId ? "manual" : "ai");
   const [currentStep, setCurrentStep] = useState<BuilderStepId>("start");
+  const [selectedProfessionId, setSelectedProfessionId] = useState("");
   const [layout, setLayout] = useState<ResumeLayout>(() => {
     const template = templates.find((item) => item.id === (initialTemplateId ?? initialValues.templateId));
     return initialValues.layout ?? getLayoutForTemplate(template?.slug);
@@ -448,6 +460,26 @@ export function ResumeBuilder({
 
   function uid(prefix: string) {
     return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function applyProfessionPreset(professionId: string) {
+    setSelectedProfessionId(professionId);
+    const preset = professionOptions.find((item) => item.id === professionId);
+    if (!preset) return;
+
+    form.setValue("data.personalInfo.headline", preset.title, {
+      shouldDirty: true,
+      shouldValidate: true
+    });
+    form.setValue("data.summary", preset.summary, {
+      shouldDirty: true,
+      shouldValidate: true
+    });
+    form.setValue("data.skills", preset.skills, {
+      shouldDirty: true,
+      shouldValidate: true
+    });
+    setMessage(`${preset.title} profile applied. You can edit the summary and skills.`);
   }
 
   function stepIndex(stepId = currentStep) {
@@ -863,6 +895,25 @@ export function ResumeBuilder({
             <CardTitle>Profile</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="grid gap-2">
+              <Label htmlFor="profession">Profession</Label>
+              <div className="relative">
+                <Briefcase className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <select
+                  id="profession"
+                  className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm"
+                  value={selectedProfessionId}
+                  onChange={(event) => applyProfessionPreset(event.target.value)}
+                >
+                  <option value="">Select profession</option>
+                  {professionOptions.map((profession) => (
+                    <option key={profession.id} value={profession.id}>
+                      {profession.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
             <div className="grid gap-2">
               <Textarea
                 placeholder="Professional summary"
