@@ -38,10 +38,10 @@ export function LoginForm({ callbackUrl = "/dashboard" }: { callbackUrl?: string
         password,
         redirect: false,
         callbackUrl
-      });
+      }).catch(() => null);
 
-      if (result?.error) {
-        setError("Invalid email or password.");
+      if (!result || result.error) {
+        setError("Login failed. Check your email, password, and server auth settings.");
         return;
       }
 
@@ -56,7 +56,7 @@ export function LoginForm({ callbackUrl = "/dashboard" }: { callbackUrl?: string
         <CardTitle>Login</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Button variant="outline" className="w-full" onClick={() => signIn("google", { callbackUrl })}>
+        <Button variant="outline" className="w-full" onClick={() => signIn("google", { callbackUrl }).catch(() => setError("Google login is not configured yet."))}>
           Continue with Google
         </Button>
         <div className="grid gap-2">

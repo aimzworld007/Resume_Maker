@@ -50,9 +50,9 @@ export function RegisterForm() {
         password,
         redirect: false,
         callbackUrl: "/dashboard"
-      });
+      }).catch(() => null);
 
-      if (result?.error) {
+      if (!result || result.error) {
         setError("Account created, but automatic login failed. Please login with your new account.");
         return;
       }
