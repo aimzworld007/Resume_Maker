@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { z } from "zod";
+import { getAiSettings } from "@/lib/edge-config";
 import { ResumeData, emptyResumeData } from "@/types/resume";
 
 const resumeAiSchema = z.object({
@@ -69,8 +70,6 @@ const client = process.env.OPENAI_API_KEY
   ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
   : null;
 
-const model = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
-
 const atsFindingsSchema = z.object({
   strengths: z.array(z.string()),
   gaps: z.array(z.string()),
@@ -124,8 +123,9 @@ export async function generateResumeFromPrompt(prompt: string, targetRole?: stri
     };
   }
 
+  const { resumeModel } = await getAiSettings();
   const response = await client.chat.completions.create({
-    model,
+    model: resumeModel,
     response_format: { type: "json_object" },
     messages: [
       {
@@ -156,8 +156,9 @@ export async function analyzeAts(data: ResumeData, jobDescription: string) {
     };
   }
 
+  const { premiumModel } = await getAiSettings();
   const response = await client.chat.completions.create({
-    model,
+    model: premiumModel,
     response_format: { type: "json_object" },
     messages: [
       {
@@ -190,8 +191,9 @@ export async function generateCoverLetter(input: {
     return `Dear Hiring Team,\n\nI am excited to apply for the ${input.jobTitle} role at ${input.company}. My background aligns well with the needs of the position, and I would welcome the opportunity to contribute measurable results.\n\nSincerely,\n${input.data.personalInfo.fullName || "Candidate"}`;
   }
 
+  const { premiumModel } = await getAiSettings();
   const response = await client.chat.completions.create({
-    model,
+    model: premiumModel,
     messages: [
       {
         role: "system",
@@ -217,8 +219,9 @@ export async function rewriteResumeSection(input: {
     return `${input.text.trim()} Improved with clearer impact, stronger action verbs, and role-aligned keywords.`;
   }
 
+  const { premiumModel } = await getAiSettings();
   const response = await client.chat.completions.create({
-    model,
+    model: premiumModel,
     messages: [
       {
         role: "system",

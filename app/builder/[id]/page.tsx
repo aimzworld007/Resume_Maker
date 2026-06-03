@@ -2,9 +2,10 @@ import { notFound, redirect } from "next/navigation";
 import { ResumeBuilder } from "@/components/resume-builder";
 import { SiteHeader } from "@/components/site-header";
 import { auth } from "@/lib/auth";
+import { getRuntimeConfig } from "@/lib/edge-config";
 import { prisma } from "@/lib/prisma";
 import { getActiveTemplates } from "@/lib/template-service";
-import { ResumeData } from "@/types/resume";
+import { ResumeData, ResumeLayout } from "@/types/resume";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,9 @@ export default async function EditResumePage({ params }: { params: Promise<{ id:
   }
 
   const { id } = await params;
-  const [templates, resume] = await Promise.all([
+  const [templates, runtimeConfig, resume] = await Promise.all([
     getActiveTemplates(),
+    getRuntimeConfig(),
     prisma.resume.findFirst({
       where: { id, userId: session.user.id, isArchived: false }
     })
@@ -41,8 +43,10 @@ export default async function EditResumePage({ params }: { params: Promise<{ id:
           initialValues={{
             title: resume.title,
             templateId: resume.templateId,
+            layout: resume.layout as ResumeLayout,
             data: resume.data as unknown as ResumeData
           }}
+          runtimeConfig={runtimeConfig}
         />
       </main>
     </div>

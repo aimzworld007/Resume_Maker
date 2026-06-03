@@ -16,11 +16,22 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const resumes = await prisma.resume.findMany({
-    where: { userId: session.user.id, isArchived: false },
-    include: { template: true },
-    orderBy: { updatedAt: "desc" }
-  });
+  const [resumes, coverLetters] = await Promise.all([
+    prisma.resume.findMany({
+      where: { userId: session.user.id, isArchived: false },
+      include: {
+        template: true,
+        atsReports: { orderBy: { createdAt: "desc" }, take: 1 }
+      },
+      orderBy: { updatedAt: "desc" }
+    }),
+    prisma.coverLetter.findMany({
+      where: { userId: session.user.id },
+      include: { resume: { select: { title: true } } },
+      orderBy: { updatedAt: "desc" },
+      take: 6
+    })
+  ]);
   const latest = resumes[0]?.updatedAt;
 
   return (
@@ -100,13 +111,40 @@ export default async function DashboardPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                Template: {resume.template?.name ?? "Default"} · Updated {resume.updatedAt.toLocaleDateString()}
+                Template: {resume.template?.name ?? "Default"} · {resume.layout} · Updated {resume.updatedAt.toLocaleDateString()}
               </p>
+              {resume.atsReports[0] ? (
+                <p className="rounded-md bg-secondary p-2 text-sm">
+                  Latest ATS score: <span className="font-semibold">{resume.atsReports[0].score}</span>
+                </p>
+              ) : null}
               <DashboardResumeActions resumeId={resume.id} />
             </CardContent>
           </Card>
         ))}
       </div>
+
+      {coverLetters.length ? (
+        <section className="mt-8">
+          <h2 className="mb-4 text-xl font-semibold">Recent Cover Letters</h2>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {coverLetters.map((letter) => (
+              <Card key={letter.id}>
+                <CardHeader>
+                  <CardTitle className="text-lg">{letter.jobTitle}</CardTitle>
+                  <p className="text-sm text-muted-foreground">{letter.company}</p>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="line-clamp-4 text-sm text-muted-foreground">{letter.content}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {letter.resume?.title ?? "Standalone"} · Updated {letter.updatedAt.toLocaleDateString()}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </DashboardShell>
   );
 }

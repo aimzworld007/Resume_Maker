@@ -1,5 +1,6 @@
 import { ResumeBuilder } from "@/components/resume-builder";
 import { SiteHeader } from "@/components/site-header";
+import { getRuntimeConfig } from "@/lib/edge-config";
 import { getOptionalSession } from "@/lib/session";
 import { getActiveTemplates } from "@/lib/template-service";
 
@@ -10,7 +11,7 @@ export default async function BuilderPage({
 }: {
   searchParams: Promise<{ template?: string }>;
 }) {
-  const [session, templates] = await Promise.all([getOptionalSession(), getActiveTemplates()]);
+  const [session, templates, runtimeConfig] = await Promise.all([getOptionalSession(), getActiveTemplates(), getRuntimeConfig()]);
   const { template } = await searchParams;
   const initialTemplateId = templates.some((item) => item.id === template) ? template : undefined;
 
@@ -26,7 +27,12 @@ export default async function BuilderPage({
             </p>
           </div>
         </div>
-        <ResumeBuilder templates={templates} canSave={Boolean(session?.user?.id)} initialTemplateId={initialTemplateId} />
+        <ResumeBuilder
+          templates={templates}
+          canSave={Boolean(session?.user?.id)}
+          initialTemplateId={initialTemplateId}
+          runtimeConfig={runtimeConfig}
+        />
       </main>
     </div>
   );

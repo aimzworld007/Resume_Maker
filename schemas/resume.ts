@@ -86,12 +86,15 @@ export const resumeDataSchema = z.object({
   )
 });
 
+export const resumeLayoutSchema = z.enum(["modern", "classic", "compact", "corporate", "executive"]);
+
 export const resumeCreateSchema = z.object({
   title: z.string().trim().min(1).max(120),
   templateId: z.preprocess(
     (value) => (value === "" ? null : value),
     z.string().optional().nullable()
   ),
+  layout: resumeLayoutSchema.default("modern"),
   data: resumeDataSchema
 });
 
@@ -116,6 +119,20 @@ export const coverLetterSchema = z.object({
   jobTitle: z.string().trim().min(2).max(160),
   company: z.string().trim().min(1).max(160),
   jobDescription: z.string().trim().max(10000).optional()
+});
+
+export const localDraftSchema = z.object({
+  localId: z.string().trim().min(1).max(120),
+  serverId: z.string().trim().optional().nullable(),
+  title: z.string().trim().min(1).max(120),
+  templateId: z.string().trim().optional().nullable(),
+  layout: resumeLayoutSchema.default("modern"),
+  data: resumeDataSchema,
+  updatedAt: z.string().datetime().optional()
+});
+
+export const localDraftImportSchema = z.object({
+  drafts: z.array(z.unknown()).min(1).max(20)
 });
 
 export type ResumeFormInput = z.infer<typeof resumeCreateSchema>;

@@ -50,10 +50,12 @@ export async function POST(request: Request) {
       userId: session.user.id,
       title: parsed.data.title,
       templateId: parsed.data.templateId,
+      layout: parsed.data.layout,
       data: parsed.data.data,
       versions: {
         create: {
           data: parsed.data.data,
+          layout: parsed.data.layout,
           note: "API create"
         }
       }

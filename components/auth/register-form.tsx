@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { importLocalDrafts } from "@/lib/resume-drafts";
 
 function getErrorMessage(error: unknown) {
   if (typeof error === "string") return error;
@@ -57,6 +58,7 @@ export function RegisterForm() {
         return;
       }
 
+      await importLocalDrafts().catch(() => null);
       window.location.href = "/dashboard";
     });
   }

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { importLocalDrafts } from "@/lib/resume-drafts";
 
 function getInternalRedirect(url: string | null | undefined, fallback: string) {
   if (!url) return fallback;
@@ -49,6 +50,7 @@ export function LoginForm({ callbackUrl = "/dashboard" }: { callbackUrl?: string
         return;
       }
 
+      await importLocalDrafts().catch(() => null);
       router.replace(getInternalRedirect(result?.url, callbackUrl));
       router.refresh();
     });

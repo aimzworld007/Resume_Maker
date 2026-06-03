@@ -39,9 +39,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     data: {
       title: parsed.data.title,
       templateId: parsed.data.templateId,
+      layout: parsed.data.layout,
       data: parsed.data.data,
       versions: parsed.data.data
-        ? { create: { data: parsed.data.data, note: "API update" } }
+        ? { create: { data: parsed.data.data, layout: parsed.data.layout ?? existing.layout, note: "API update" } }
         : undefined
     }
   });

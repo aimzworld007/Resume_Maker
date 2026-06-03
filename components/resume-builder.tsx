@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Download, ImagePlus, LayoutTemplate, PencilLine, Save, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,10 +17,52 @@ import { resumeCreateSchema, ResumeFormInput } from "@/schemas/resume";
 import { emptyResumeData, ResumeData, ResumeLayout, TemplateSummary } from "@/types/resume";
 import { cn } from "@/lib/utils";
 import { getLayoutForTemplate } from "@/lib/template-layout";
+import { getActiveDraft, upsertLocalDraft } from "@/lib/resume-drafts";
+
+const AtsPanel = dynamic(() => import("@/components/ats-panel").then((mod) => mod.AtsPanel), {
+  ssr: false,
+  loading: () => <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">Loading ATS tools...</p>
+});
+
+const CoverLetterPanel = dynamic(() => import("@/components/cover-letter-panel").then((mod) => mod.CoverLetterPanel), {
+  ssr: false,
+  loading: () => <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">Loading cover letter tools...</p>
+});
+
+type BuilderRuntimeConfig = {
+  features: {
+    ats: boolean;
+    coverLetters: boolean;
+    guestDrafts: boolean;
+    autoImportDrafts: boolean;
+  };
+  limits: {
+    guestDrafts: number;
+    freeAtsReports: number;
+    freeCoverLetters: number;
+    autosaveDebounceMs: number;
+  };
+};
+
+const defaultBuilderConfig: BuilderRuntimeConfig = {
+  features: {
+    ats: true,
+    coverLetters: true,
+    guestDrafts: true,
+    autoImportDrafts: true
+  },
+  limits: {
+    guestDrafts: 5,
+    freeAtsReports: 1,
+    freeCoverLetters: 1,
+    autosaveDebounceMs: 800
+  }
+};
 
 const starter: ResumeFormInput = {
   title: "Untitled Resume",
   templateId: undefined,
+  layout: "modern",
   data: {
     ...emptyResumeData,
     personalInfo: { fullName: "", email: "" },
@@ -48,6 +91,7 @@ const starter: ResumeFormInput = {
 const ainulSample: ResumeFormInput = {
   title: "Ainul Islam CV",
   templateId: undefined,
+  layout: "executive",
   data: {
     ...emptyResumeData,
     personalInfo: {
@@ -215,25 +259,30 @@ export function ResumeBuilder({
   canSave,
   initialValues = starter,
   initialTemplateId,
-  resumeId
+  resumeId,
+  runtimeConfig = defaultBuilderConfig
 }: {
   templates: TemplateSummary[];
   canSave: boolean;
   initialValues?: ResumeFormInput;
   initialTemplateId?: string;
   resumeId?: string;
+  runtimeConfig?: BuilderRuntimeConfig;
 }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [mode, setMode] = useState<"ai" | "manual">(resumeId ? "manual" : "ai");
   const [layout, setLayout] = useState<ResumeLayout>(() => {
     const template = templates.find((item) => item.id === (initialTemplateId ?? initialValues.templateId));
-    return getLayoutForTemplate(template?.slug);
+    return initialValues.layout ?? getLayoutForTemplate(template?.slug);
   });
+  const localDraftIdRef = useRef<string | null>(null);
+  const localDraftServerIdRef = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const defaultValues = {
     ...initialValues,
-    templateId: initialTemplateId ?? initialValues.templateId
+    templateId: initialTemplateId ?? initialValues.templateId,
+    layout: initialValues.layout ?? layout
   };
   const form = useForm<ResumeFormInput>({
     resolver: zodResolver(resumeCreateSchema),
@@ -246,9 +295,65 @@ export function ResumeBuilder({
   const languageFields = useFieldArray({ control: form.control, name: "data.languages" });
   const referenceFields = useFieldArray({ control: form.control, name: "data.references" });
 
-  const data = form.watch("data");
-  const previewData = useMemo(() => data as ResumeData, [data]);
-  const photo = form.watch("data.personalInfo.photo");
+  const data = useWatch({ control: form.control, name: "data" });
+  const title = useWatch({ control: form.control, name: "title" });
+  const templateId = useWatch({ control: form.control, name: "templateId" });
+  const [previewData, setPreviewData] = useState<ResumeData>(defaultValues.data as ResumeData);
+  const photo = useWatch({ control: form.control, name: "data.personalInfo.photo" });
+
+  useEffect(() => {
+    if (resumeId || !runtimeConfig.features.guestDrafts) return;
+
+    const draft = getActiveDraft();
+    if (!draft) return;
+
+    localDraftIdRef.current = draft.localId;
+    localDraftServerIdRef.current = draft.serverId ?? null;
+    form.reset({
+      title: draft.title,
+      templateId: draft.templateId,
+      layout: draft.layout,
+      data: draft.data
+    });
+    setLayout(draft.layout);
+    setPreviewData(draft.data);
+    setMode("manual");
+    setMessage(draft.serverId ? "Synced draft restored." : "Local draft restored.");
+  }, [form, resumeId, runtimeConfig.features.guestDrafts]);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setPreviewData(data as ResumeData);
+    }, runtimeConfig.limits.autosaveDebounceMs);
+
+    return () => window.clearTimeout(timeout);
+  }, [data, runtimeConfig.limits.autosaveDebounceMs]);
+
+  useEffect(() => {
+    if (resumeId || !runtimeConfig.features.guestDrafts) return;
+
+    const timeout = window.setTimeout(() => {
+      const values = form.getValues();
+      const saved = upsertLocalDraft(
+        {
+          localId: localDraftIdRef.current ?? undefined,
+          title: values.title || "Untitled Resume",
+          templateId: values.templateId,
+          layout,
+          data: values.data as ResumeData,
+          serverId: localDraftServerIdRef.current,
+          lastSyncedAt: null
+        },
+        runtimeConfig.limits.guestDrafts
+      );
+
+      if (saved) {
+        localDraftIdRef.current = saved.localId;
+      }
+    }, runtimeConfig.limits.autosaveDebounceMs);
+
+    return () => window.clearTimeout(timeout);
+  }, [data, form, layout, resumeId, runtimeConfig.features.guestDrafts, runtimeConfig.limits.autosaveDebounceMs, runtimeConfig.limits.guestDrafts, templateId, title]);
 
   function applyAiData(aiData: ResumeData) {
     form.setValue("data", aiData, { shouldValidate: true, shouldDirty: true });
@@ -265,6 +370,11 @@ export function ResumeBuilder({
     setLayout("executive");
     setMode("manual");
     setMessage("Sample CV loaded. Edit any field, then download or save.");
+  }
+
+  function changeLayout(nextLayout: ResumeLayout) {
+    setLayout(nextLayout);
+    form.setValue("layout", nextLayout, { shouldDirty: true, shouldValidate: true });
   }
 
   function uploadPhoto(file?: File) {
@@ -295,7 +405,7 @@ export function ResumeBuilder({
       const response = await fetch(resumeId ? `/api/resumes/${resumeId}` : "/api/resumes", {
         method: resumeId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values)
+        body: JSON.stringify({ ...values, layout })
       });
       const body = await response.json();
       if (!response.ok) {
@@ -315,7 +425,7 @@ export function ResumeBuilder({
   function selectTemplate(templateId: string) {
     form.setValue("templateId", templateId || null, { shouldDirty: true });
     const template = templates.find((item) => item.id === templateId);
-    setLayout(getLayoutForTemplate(template?.slug));
+    changeLayout(getLayoutForTemplate(template?.slug));
   }
 
   async function downloadPdf() {
@@ -408,7 +518,7 @@ export function ResumeBuilder({
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setLayout(item.id)}
+                    onClick={() => changeLayout(item.id)}
                     className={cn(
                       "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",
                       layout === item.id && "border-primary bg-secondary"
@@ -750,6 +860,14 @@ export function ResumeBuilder({
             {!referenceFields.fields.length ? <p className="text-sm text-muted-foreground">No references added.</p> : null}
           </CardContent>
         </Card>
+
+        {runtimeConfig.features.ats ? (
+          <AtsPanel data={previewData} resumeId={resumeId} canUse={canSave} />
+        ) : null}
+
+        {runtimeConfig.features.coverLetters ? (
+          <CoverLetterPanel data={previewData} resumeId={resumeId} canUse={canSave} />
+        ) : null}
 
         {message ? <p className="rounded-md bg-secondary p-3 text-sm">{message}</p> : null}
 

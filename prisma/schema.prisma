@@ -148,7 +148,9 @@ model Resume {
   id          String          @id @default(cuid())
   userId      String?
   templateId  String?
+  clientDraftId String?
   title       String
+  layout      String          @default("modern")
   data        Json
   isArchived  Boolean         @default(false)
   createdAt   DateTime        @default(now())
@@ -160,6 +162,7 @@ model Resume {
   coverLetters CoverLetter[]
 
   @@index([userId, updatedAt])
+  @@unique([userId, clientDraftId])
   @@map("resumes")
 }
 
@@ -167,6 +170,7 @@ model ResumeVersion {
   id        String   @id @default(cuid())
   resumeId  String
   data      Json
+  layout    String   @default("modern")
   note      String?
   createdAt DateTime @default(now())
   resume    Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
