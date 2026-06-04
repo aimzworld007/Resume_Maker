@@ -5,6 +5,8 @@ import { donateUrl } from "@/lib/donate";
 const footerLinks = [
   { href: "/builder", label: "Resume Builder" },
   { href: "/templates", label: "Templates" },
+  { href: "/resume-tools#ats-score", label: "Check ATS Score" },
+  { href: "/resume-tools#cover-letter", label: "Make Cover Letter" },
   { href: "/login", label: "Login" },
   { href: donateUrl, label: "Support the Project", external: true }
 ];

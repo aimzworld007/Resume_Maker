@@ -14,6 +14,7 @@ import {
   FileText,
   ImagePlus,
   LayoutTemplate,
+  ListPlus,
   Palette,
   PencilLine,
   Save,
@@ -29,6 +30,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AiAssistantModal } from "@/components/ai-assistant-modal";
+import { ProfilePhotoCropDialog } from "@/components/profile-photo-crop-dialog";
+import { PdfThankYouDialog } from "@/components/pdf-thank-you-dialog";
 import { ResumePreview } from "@/components/resume-preview";
 import { TemplateCarousel } from "@/components/template-carousel";
 import { resumeCreateSchema, ResumeFormInput } from "@/schemas/resume";
@@ -99,7 +102,9 @@ const starter: ResumeFormInput = {
       textColor: "#111827",
       headingColor: "#334155",
       fontFamily: "sans",
-      fontWeight: "regular"
+      fontWeight: "regular",
+      signatureFont: "script",
+      signatureSize: "small"
     },
     summary: "",
     experience: [
@@ -161,6 +166,25 @@ function isBuilderStepId(value?: string | null): value is BuilderStepId {
   return builderSteps.some((step) => step.id === value);
 }
 
+function normalizeResumeData(data: ResumeData): ResumeData {
+  return {
+    ...emptyResumeData,
+    ...data,
+    customization: {
+      accentColor: data.customization?.accentColor ?? "#0f766e",
+      textColor: data.customization?.textColor ?? "#111827",
+      headingColor: data.customization?.headingColor ?? "#334155",
+      fontFamily: data.customization?.fontFamily ?? "sans",
+      fontWeight: data.customization?.fontWeight ?? "regular",
+      signatureText: data.customization?.signatureText,
+      signatureImage: data.customization?.signatureImage,
+      signatureFont: data.customization?.signatureFont ?? "script",
+      signatureSize: data.customization?.signatureSize ?? "small"
+    },
+    customSections: data.customSections ?? []
+  };
+}
+
 const professionOptions = professionPresets.professions as ProfessionPreset[];
 
 const fontOptions = [
@@ -186,6 +210,19 @@ const fontWeightOptions = [
   { id: "regular", title: "Regular" },
   { id: "medium", title: "Medium" },
   { id: "bold", title: "Bold" }
+] as const;
+
+const signatureFontOptions = [
+  { id: "script", title: "Elegant Script", fontFamily: '"Segoe Script", "Brush Script MT", cursive' },
+  { id: "handwriting", title: "Handwritten", fontFamily: '"Lucida Handwriting", "Apple Chancery", cursive' },
+  { id: "classic", title: "Classic Serif", fontFamily: 'Georgia, "Times New Roman", serif' },
+  { id: "clean", title: "Clean Italic", fontFamily: 'Arial, Helvetica, sans-serif' }
+] as const;
+
+const signatureSizeOptions = [
+  { id: "small", title: "Small" },
+  { id: "medium", title: "Medium" },
+  { id: "large", title: "Large" }
 ] as const;
 
 const requiredStepFields: Record<BuilderStepId, Array<FieldPath<ResumeFormInput>>> = {
@@ -220,6 +257,9 @@ export function ResumeBuilder({
   const [mode, setMode] = useState<"ai" | "manual">(resumeId ? "manual" : "ai");
   const [currentStep, setCurrentStep] = useState<BuilderStepId>(() => (isBuilderStepId(initialStep) ? initialStep : "start"));
   const [selectedProfessionId, setSelectedProfessionId] = useState("");
+  const [photoCropSource, setPhotoCropSource] = useState("");
+  const [isPhotoCropOpen, setIsPhotoCropOpen] = useState(false);
+  const [isPdfThankYouOpen, setIsPdfThankYouOpen] = useState(false);
   const [layout, setLayout] = useState<ResumeLayout>(() => {
     const template = templates.find((item) => item.id === (initialTemplateId ?? initialValues.templateId));
     return initialValues.layout ?? getLayoutForTemplate(template?.slug);
@@ -227,10 +267,12 @@ export function ResumeBuilder({
   const localDraftIdRef = useRef<string | null>(null);
   const localDraftServerIdRef = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const normalizedInitialData = normalizeResumeData(initialValues.data as ResumeData);
   const defaultValues = {
     ...initialValues,
     templateId: initialTemplateId ?? initialValues.templateId,
-    layout: initialValues.layout ?? layout
+    layout: initialValues.layout ?? layout,
+    data: normalizedInitialData
   };
   const form = useForm<ResumeFormInput>({
     resolver: zodResolver(resumeCreateSchema),
@@ -242,6 +284,7 @@ export function ResumeBuilder({
   const projectFields = useFieldArray({ control: form.control, name: "data.projects" });
   const languageFields = useFieldArray({ control: form.control, name: "data.languages" });
   const referenceFields = useFieldArray({ control: form.control, name: "data.references" });
+  const customSectionFields = useFieldArray({ control: form.control, name: "data.customSections" });
 
   const data = useWatch({ control: form.control, name: "data" });
   const title = useWatch({ control: form.control, name: "title" });
@@ -254,6 +297,9 @@ export function ResumeBuilder({
   const headingColor = useWatch({ control: form.control, name: "data.customization.headingColor" });
   const fontFamily = useWatch({ control: form.control, name: "data.customization.fontFamily" });
   const fontWeight = useWatch({ control: form.control, name: "data.customization.fontWeight" });
+  const signatureFont = useWatch({ control: form.control, name: "data.customization.signatureFont" });
+  const signatureSize = useWatch({ control: form.control, name: "data.customization.signatureSize" });
+  const customSections = useWatch({ control: form.control, name: "data.customSections" }) ?? [];
   const generatedTitle = buildResumeTitle(data as ResumeData);
   const selectedTemplateId =
     templateId ??
@@ -291,10 +337,10 @@ export function ResumeBuilder({
       title: draft.title,
       templateId: draft.templateId,
       layout: draft.layout,
-      data: draft.data
+      data: normalizeResumeData(draft.data)
     });
     setLayout(draft.layout);
-    setPreviewData(draft.data);
+    setPreviewData(normalizeResumeData(draft.data));
     setMode("manual");
     setMessage(draft.serverId ? "Synced draft restored." : "Local draft restored.");
   }, [form, resumeId, runtimeConfig.features.guestDrafts]);
@@ -335,8 +381,9 @@ export function ResumeBuilder({
   }, [data, form, layout, resumeId, runtimeConfig.features.guestDrafts, runtimeConfig.limits.autosaveDebounceMs, runtimeConfig.limits.guestDrafts, templateId, title]);
 
   function applyAiData(aiData: ResumeData) {
-    form.setValue("data", aiData, { shouldValidate: true, shouldDirty: true });
-    form.setValue("title", buildResumeTitle(aiData));
+    const normalizedData = normalizeResumeData(aiData);
+    form.setValue("data", normalizedData, { shouldValidate: true, shouldDirty: true });
+    form.setValue("title", buildResumeTitle(normalizedData));
     setMessage("AI draft generated. Review it, pick a layout, then download or save.");
   }
 
@@ -422,6 +469,13 @@ export function ResumeBuilder({
             `data.references.${index}.name` as FieldPath<ResumeFormInput>,
             `data.references.${index}.relation` as FieldPath<ResumeFormInput>,
             `data.references.${index}.contact` as FieldPath<ResumeFormInput>
+          ]),
+          ...customSections.flatMap((section, sectionIndex) => [
+            `data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>,
+            ...section.fields.flatMap((_, fieldIndex) => [
+              `data.customSections.${sectionIndex}.fields.${fieldIndex}.label` as FieldPath<ResumeFormInput>,
+              `data.customSections.${sectionIndex}.fields.${fieldIndex}.value` as FieldPath<ResumeFormInput>
+            ])
           ])
         ]
       }
@@ -469,6 +523,7 @@ export function ResumeBuilder({
       form.setValue("data.projects", [], { shouldDirty: true, shouldValidate: true });
       form.setValue("data.languages", [], { shouldDirty: true, shouldValidate: true });
       form.setValue("data.references", [], { shouldDirty: true, shouldValidate: true });
+      form.setValue("data.customSections", [], { shouldDirty: true, shouldValidate: true });
     }
     if (currentStep === "customize") {
       form.setValue(
@@ -478,7 +533,9 @@ export function ResumeBuilder({
           textColor: "#111827",
           headingColor: "#334155",
           fontFamily: "sans",
-          fontWeight: "regular"
+          fontWeight: "regular",
+          signatureFont: "script",
+          signatureSize: "small"
         },
         { shouldDirty: true }
       );
@@ -498,26 +555,65 @@ export function ResumeBuilder({
     form.setValue("layout", nextLayout, { shouldDirty: true, shouldValidate: true });
   }
 
+  function addCustomField(sectionIndex: number) {
+    const sections = form.getValues("data.customSections") ?? [];
+    const section = sections[sectionIndex];
+    if (!section) return;
+
+    form.setValue(
+      "data.customSections",
+      sections.map((item, index) =>
+        index === sectionIndex
+          ? { ...item, fields: [...item.fields, { id: uid("field"), label: "", value: "" }] }
+          : item
+      ),
+      { shouldDirty: true, shouldValidate: true }
+    );
+  }
+
+  function removeCustomField(sectionIndex: number, fieldIndex: number) {
+    const sections = form.getValues("data.customSections") ?? [];
+    form.setValue(
+      "data.customSections",
+      sections.map((item, index) =>
+        index === sectionIndex
+          ? { ...item, fields: item.fields.filter((_, indexToKeep) => indexToKeep !== fieldIndex) }
+          : item
+      ),
+      { shouldDirty: true, shouldValidate: true }
+    );
+  }
+
   function uploadPhoto(file?: File) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setMessage("Please upload an image file.");
+    const extension = file.name.split(".").pop()?.toLowerCase();
+    const allowedType = file.type === "image/jpeg" || file.type === "image/png";
+    const allowedExtension = extension === "jpg" || extension === "jpeg" || extension === "png";
+    if (!allowedType || !allowedExtension) {
+      setMessage("Profile photo must be a JPG, JPEG, or PNG file.");
       return;
     }
-    if (file.size > 1_200_000) {
-      setMessage("Photo must be under 1.2 MB.");
+    if (file.size > 8_000_000) {
+      setMessage("Profile photo must be under 8 MB.");
       return;
     }
 
     const reader = new FileReader();
     reader.onload = () => {
-      form.setValue("data.personalInfo.photo", String(reader.result), {
-        shouldDirty: true,
-        shouldValidate: true
-      });
-      setMessage("Photo added to your CV.");
+      setPhotoCropSource(String(reader.result));
+      setIsPhotoCropOpen(true);
+      setMessage("Adjust the crop, then save the profile photo.");
     };
     reader.readAsDataURL(file);
+  }
+
+  function saveCroppedPhoto(photoDataUrl: string) {
+    form.setValue("data.personalInfo.photo", photoDataUrl, {
+      shouldDirty: true,
+      shouldValidate: true
+    });
+    setPhotoCropSource(photoDataUrl);
+    setMessage("Cropped profile photo added to your CV.");
   }
 
   function uploadSignature(file?: File) {
@@ -599,10 +695,18 @@ export function ResumeBuilder({
     anchor.download = buildResumePdfFilename(form.getValues("data") as ResumeData);
     anchor.click();
     URL.revokeObjectURL(url);
+    setIsPdfThankYouOpen(true);
   }
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(360px,520px)_1fr]">
+      <ProfilePhotoCropDialog
+        open={isPhotoCropOpen}
+        source={photoCropSource}
+        onOpenChange={setIsPhotoCropOpen}
+        onCrop={saveCroppedPhoto}
+      />
+      <PdfThankYouDialog open={isPdfThankYouOpen} onOpenChange={setIsPdfThankYouOpen} />
       <form onSubmit={form.handleSubmit(save)} className="space-y-4">
         <div className="rounded-lg border bg-card p-3">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
@@ -730,7 +834,7 @@ export function ResumeBuilder({
               <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-secondary">
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo} alt="CV profile" className="h-full w-full object-cover" />
+                  <img src={photo} alt="CV profile" className="h-full w-full object-cover object-center" />
                 ) : (
                   <ImagePlus className="h-5 w-5 text-muted-foreground" />
                 )}
@@ -742,17 +846,35 @@ export function ResumeBuilder({
                     Upload Photo
                     <input
                       type="file"
-                      accept="image/png,image/jpeg,image/webp"
+                      accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                       className="sr-only"
-                      onChange={(event) => uploadPhoto(event.target.files?.[0])}
+                      onChange={(event) => {
+                        uploadPhoto(event.target.files?.[0]);
+                        event.target.value = "";
+                      }}
                     />
                   </label>
                 </Button>
                 {photo ? (
                   <Button
                     type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setPhotoCropSource(photo);
+                      setIsPhotoCropOpen(true);
+                    }}
+                  >
+                    Crop Photo
+                  </Button>
+                ) : null}
+                {photo ? (
+                  <Button
+                    type="button"
                     variant="ghost"
-                    onClick={() => form.setValue("data.personalInfo.photo", "", { shouldDirty: true })}
+                    onClick={() => {
+                      form.setValue("data.personalInfo.photo", "", { shouldDirty: true });
+                      setPhotoCropSource("");
+                    }}
                   >
                     <X className="h-4 w-4" />
                     Remove
@@ -1185,6 +1307,92 @@ export function ResumeBuilder({
             {!referenceFields.fields.length ? <p className="text-sm text-muted-foreground">No references added.</p> : null}
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <ListPlus className="h-5 w-5" />
+                Additional Sections
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  customSectionFields.append({
+                    id: uid("section"),
+                    title: "",
+                    fields: [{ id: uid("field"), label: "", value: "" }]
+                  })
+                }
+              >
+                Add Section
+              </Button>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {customSectionFields.fields.map((section, sectionIndex) => {
+              const sectionFields = customSections[sectionIndex]?.fields ?? [];
+
+              return (
+                <div key={section.id} className="space-y-3 rounded-md border p-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-[220px] flex-1 grid gap-2">
+                      <Input
+                        placeholder="Section title, e.g. Awards or Volunteer Work"
+                        aria-invalid={Boolean(getFieldMessage(`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>))}
+                        className={invalidFieldClass(`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>)}
+                        {...form.register(`data.customSections.${sectionIndex}.title`)}
+                      />
+                      <FieldError path={`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>} />
+                    </div>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => customSectionFields.remove(sectionIndex)}>
+                      Remove Section
+                    </Button>
+                  </div>
+
+                  <div className="space-y-3">
+                    {sectionFields.map((field, fieldIndex) => (
+                      <div key={field.id} className="grid gap-3 rounded-md bg-secondary/40 p-3 sm:grid-cols-[0.8fr_1.2fr_auto]">
+                        <div className="grid gap-2">
+                          <Input
+                            placeholder="Field label"
+                            aria-invalid={Boolean(getFieldMessage(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label` as FieldPath<ResumeFormInput>))}
+                            className={invalidFieldClass(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label` as FieldPath<ResumeFormInput>)}
+                            {...form.register(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label`)}
+                          />
+                          <FieldError path={`data.customSections.${sectionIndex}.fields.${fieldIndex}.label` as FieldPath<ResumeFormInput>} />
+                        </div>
+                        <div className="grid gap-2">
+                          <Textarea
+                            placeholder="Field value or description"
+                            aria-invalid={Boolean(getFieldMessage(`data.customSections.${sectionIndex}.fields.${fieldIndex}.value` as FieldPath<ResumeFormInput>))}
+                            className={invalidFieldClass(`data.customSections.${sectionIndex}.fields.${fieldIndex}.value` as FieldPath<ResumeFormInput>)}
+                            {...form.register(`data.customSections.${sectionIndex}.fields.${fieldIndex}.value`)}
+                          />
+                          <FieldError path={`data.customSections.${sectionIndex}.fields.${fieldIndex}.value` as FieldPath<ResumeFormInput>} />
+                        </div>
+                        <Button type="button" variant="ghost" size="sm" onClick={() => removeCustomField(sectionIndex, fieldIndex)}>
+                          Remove
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <Button type="button" variant="outline" size="sm" onClick={() => addCustomField(sectionIndex)}>
+                    Add Field
+                  </Button>
+                </div>
+              );
+            })}
+            {!customSectionFields.fields.length ? (
+              <p className="text-sm text-muted-foreground">
+                Add custom sections for awards, publications, volunteer work, availability, or any other CV details.
+              </p>
+            ) : null}
+          </CardContent>
+        </Card>
           </>
         ) : null}
 
@@ -1344,6 +1552,64 @@ export function ResumeBuilder({
               <div className="grid gap-3">
                 <Label>Signature</Label>
                 <Input placeholder="Typed signature" {...form.register("data.customization.signatureText")} />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-2">
+                    <Label htmlFor="signature-font">Signature Font</Label>
+                    <select
+                      id="signature-font"
+                      className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+                      value={signatureFont ?? "script"}
+                      onChange={(event) =>
+                        form.setValue(
+                          "data.customization.signatureFont",
+                          event.target.value as "script" | "handwriting" | "classic" | "clean",
+                          { shouldDirty: true, shouldValidate: true }
+                        )
+                      }
+                    >
+                      {signatureFontOptions.map((option) => (
+                        <option key={option.id} value={option.id}>
+                          {option.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Signature Size</Label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {signatureSizeOptions.map((option) => (
+                        <Button
+                          key={option.id}
+                          type="button"
+                          variant={signatureSize === option.id ? "secondary" : "outline"}
+                          size="sm"
+                          onClick={() =>
+                            form.setValue("data.customization.signatureSize", option.id, {
+                              shouldDirty: true,
+                              shouldValidate: true
+                            })
+                          }
+                        >
+                          {option.title}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                {form.watch("data.customization.signatureText") ? (
+                  <div className="rounded-md border bg-secondary/30 p-3">
+                    <p
+                      className="leading-none"
+                      style={{
+                        fontFamily: signatureFontOptions.find((option) => option.id === (signatureFont ?? "script"))?.fontFamily,
+                        fontSize: signatureSize === "large" ? "28px" : signatureSize === "medium" ? "23px" : "19px",
+                        fontStyle: signatureFont === "clean" ? "italic" : undefined
+                      }}
+                    >
+                      {form.watch("data.customization.signatureText")}
+                    </p>
+                  </div>
+                ) : null}
                 <div className="flex flex-wrap items-center gap-2">
                   <Button asChild type="button" variant="outline">
                     <label>
@@ -1380,11 +1646,11 @@ export function ResumeBuilder({
         {currentStep === "review" ? (
           <>
         {runtimeConfig.features.ats ? (
-          <AtsPanel data={previewData} resumeId={resumeId} canUse={canSave} />
+          <AtsPanel data={previewData} resumeId={resumeId} canUse />
         ) : null}
 
         {runtimeConfig.features.coverLetters ? (
-          <CoverLetterPanel data={previewData} resumeId={resumeId} canUse={canSave} />
+          <CoverLetterPanel data={previewData} resumeId={resumeId} canUse />
         ) : null}
           </>
         ) : null}

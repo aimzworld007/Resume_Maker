@@ -38,6 +38,28 @@ function getPdfFont(data: ResumeData, layout?: ResumeLayout) {
   }
 }
 
+function getPdfSignatureFont(data: ResumeData) {
+  switch (data.customization?.signatureFont) {
+    case "classic":
+      return "Times-Roman";
+    case "clean":
+      return "Helvetica-Oblique";
+    default:
+      return "Times-Italic";
+  }
+}
+
+function getPdfSignatureSize(data: ResumeData) {
+  switch (data.customization?.signatureSize) {
+    case "large":
+      return 18;
+    case "medium":
+      return 14;
+    default:
+      return 11;
+  }
+}
+
 function getPdfContactItems(data: ResumeData) {
   return [
     data.personalInfo.email && `Email: ${data.personalInfo.email}`,
@@ -380,9 +402,29 @@ function Signature({ data }: { data: ResumeData }) {
       {signatureImage ? (
         <Image src={signatureImage} style={{ width: 110, height: 34, objectFit: "contain" }} />
       ) : (
-        <Text style={{ fontFamily: "Times-Roman", fontSize: 18 }}>{signatureText}</Text>
+        <Text style={{ fontFamily: getPdfSignatureFont(data), fontSize: getPdfSignatureSize(data) }}>{signatureText}</Text>
       )}
     </Section>
+  );
+}
+
+function CustomSections({ data }: { data: ResumeData }) {
+  const sections = data.customSections ?? [];
+  if (!sections.length) return null;
+
+  return (
+    <>
+      {sections.map((section) => (
+        <Section key={section.id} title={section.title} data={data}>
+          {section.fields.map((field) => (
+            <Text key={field.id} style={{ color: getPdfTextColor(data), marginBottom: 2 }}>
+              <Text style={{ fontWeight: 700 }}>{field.label}: </Text>
+              {field.value}
+            </Text>
+          ))}
+        </Section>
+      ))}
+    </>
   );
 }
 
@@ -610,6 +652,7 @@ function OnePageSkills({ data, inverse = false, limit = 16 }: { data: ResumeData
 function OnePageExtras({ data }: { data: ResumeData }) {
   const projects = data.projects.slice(0, 1);
   const certifications = data.certifications.slice(0, 3);
+  const customSections = (data.customSections ?? []).slice(0, 2);
 
   return (
     <>
@@ -630,6 +673,16 @@ function OnePageExtras({ data }: { data: ResumeData }) {
           </Text>
         </OnePageSection>
       ) : null}
+      {customSections.map((section) => (
+        <OnePageSection key={section.id} title={section.title} data={data}>
+          {section.fields.slice(0, 4).map((field) => (
+            <Text key={field.id} style={[styles.onePageBody, { color: getPdfTextColor(data), marginBottom: 1 }]}>
+              <Text style={{ fontWeight: 700 }}>{field.label}: </Text>
+              {field.value}
+            </Text>
+          ))}
+        </OnePageSection>
+      ))}
     </>
   );
 }
@@ -853,6 +906,17 @@ function CorporateResume({ data }: { data: ResumeData }) {
             </CorporateMainSection>
           ) : null}
 
+          {(data.customSections ?? []).map((section) => (
+            <CorporateMainSection key={section.id} title={section.title} data={data}>
+              {section.fields.map((field) => (
+                <Text key={field.id} style={[styles.corporateBody, { color: getPdfTextColor(data), marginBottom: 2 }]}>
+                  <Text style={{ fontWeight: 700 }}>{field.label}: </Text>
+                  {field.value}
+                </Text>
+              ))}
+            </CorporateMainSection>
+          ))}
+
           <CorporateMainSection title="Declaration" data={data}>
             <Text style={[styles.corporateBody, { color: getPdfTextColor(data) }]}>
               I hereby confirm that the above-mentioned information is correct to the best of my knowledge.
@@ -886,6 +950,7 @@ function ExecutiveResume({ data }: { data: ResumeData }) {
             </Section>
             <Experience data={data} />
             <Projects data={data} />
+            <CustomSections data={data} />
           </View>
           <View style={styles.executiveSide}>
             <Skills data={data} />
@@ -932,6 +997,7 @@ export function ResumePdfDocument({
               </Section>
               <Experience data={data} />
               <Projects data={data} />
+              <CustomSections data={data} />
             </View>
             <View style={styles.sideColumn}>
               <Skills data={data} />
@@ -963,6 +1029,7 @@ export function ResumePdfDocument({
         <Languages data={data} />
         <PersonalDetails data={data} />
         <Projects data={data} />
+        <CustomSections data={data} />
         <Signature data={data} />
       </Page>
     </Document>

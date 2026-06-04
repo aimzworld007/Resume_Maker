@@ -1,17 +1,14 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { generateCoverLetter } from "@/lib/openai";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 import { getFeatureFlags } from "@/lib/edge-config";
+import { getOptionalSession } from "@/lib/session";
 import { coverLetterSchema } from "@/schemas/resume";
 import { ResumeData } from "@/types/resume";
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return NextResponse.json({ error: "Login required for cover letters." }, { status: 401 });
-  }
+  const session = await getOptionalSession();
 
   const features = await getFeatureFlags();
 
@@ -19,7 +16,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Cover letters are currently unavailable." }, { status: 403 });
   }
 
-  const limit = rateLimit(`cover:${session.user.id}`, 20, 60 * 60 * 1000);
+  const key = session?.user?.id ?? request.headers.get("x-forwarded-for") ?? "guest";
+  const limit = rateLimit(`cover:${key}`, session ? 20 : 5, 60 * 60 * 1000);
   if (!limit.ok) return NextResponse.json({ error: "Cover letter limit reached." }, { status: 429 });
 
   const parsed = coverLetterSchema.safeParse(await request.json());
@@ -27,7 +25,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const resume = parsed.data.resumeId
+  const resume = session?.user?.id && parsed.data.resumeId
     ? await prisma.resume.findFirst({ where: { id: parsed.data.resumeId, userId: session.user.id } })
     : null;
   const data = (parsed.data.data ?? resume?.data) as ResumeData | undefined;
@@ -40,16 +38,18 @@ export async function POST(request: Request) {
     jobDescription: parsed.data.jobDescription
   });
 
-  const coverLetter = await prisma.coverLetter.create({
-    data: {
-      userId: session.user.id,
-      resumeId: resume?.id,
-      jobTitle: parsed.data.jobTitle,
-      company: parsed.data.company,
-      jobDescription: parsed.data.jobDescription,
-      content
-    }
-  });
+  const coverLetter = session?.user?.id
+    ? await prisma.coverLetter.create({
+        data: {
+          userId: session.user.id,
+          resumeId: resume?.id,
+          jobTitle: parsed.data.jobTitle,
+          company: parsed.data.company,
+          jobDescription: parsed.data.jobDescription,
+          content
+        }
+      })
+    : { content };
 
   return NextResponse.json({ coverLetter });
 }

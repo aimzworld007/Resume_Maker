@@ -65,6 +65,30 @@ function getFontFamily(data: ResumeData, layout?: ResumeLayout) {
   }
 }
 
+function getSignatureFontFamily(data: ResumeData) {
+  switch (data.customization?.signatureFont) {
+    case "handwriting":
+      return '"Lucida Handwriting", "Apple Chancery", cursive';
+    case "classic":
+      return 'Georgia, "Times New Roman", serif';
+    case "clean":
+      return "Arial, Helvetica, sans-serif";
+    default:
+      return '"Segoe Script", "Brush Script MT", cursive';
+  }
+}
+
+function getSignatureFontSize(data: ResumeData) {
+  switch (data.customization?.signatureSize) {
+    case "large":
+      return "28px";
+    case "medium":
+      return "23px";
+    default:
+      return "19px";
+  }
+}
+
 function getResumeStyle(data: ResumeData, layout?: ResumeLayout): CSSProperties {
   return {
     color: getTextColor(data),
@@ -183,10 +207,45 @@ function SignatureBlock({ data, inverse = false }: { data: ResumeData; inverse?:
           // eslint-disable-next-line @next/next/no-img-element
           <img src={signatureImage} alt="Signature" className="h-12 max-w-[180px] object-contain" />
         ) : (
-          <p className={cn("font-serif text-2xl", inverse ? "text-white" : "text-slate-900")}>{signatureText}</p>
+          <p
+            className={cn(inverse ? "text-white" : "text-slate-900", data.customization?.signatureFont === "clean" && "italic")}
+            style={{ fontFamily: getSignatureFontFamily(data), fontSize: getSignatureFontSize(data) }}
+          >
+            {signatureText}
+          </p>
         )}
       </div>
     </section>
+  );
+}
+
+function CustomSectionsBlock({
+  data,
+  inverse = false,
+  limit
+}: {
+  data: ResumeData;
+  inverse?: boolean;
+  limit?: number;
+}) {
+  const sections = (data.customSections ?? []).slice(0, limit);
+  if (!sections.length) return null;
+
+  return (
+    <>
+      {sections.map((section) => (
+        <div key={section.id}>
+          <SectionHeading data={data} title={section.title} icon={LinkIcon} inverse={inverse} />
+          <div className={cn("mt-2 space-y-1.5 text-sm", inverse ? "text-white/85" : "text-slate-700")}>
+            {section.fields.map((field) => (
+              <p key={field.id}>
+                <span className="font-semibold">{field.label}:</span> {field.value}
+              </p>
+            ))}
+          </div>
+        </div>
+      ))}
+    </>
   );
 }
 
@@ -292,7 +351,7 @@ function ProfilePhoto({ src, className }: { src?: string; className?: string }) 
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="CV profile" className={cn("h-20 w-20 rounded-md object-cover", className)} />
+    <img src={src} alt="CV profile" className={cn("h-20 w-20 rounded-md object-cover object-center", className)} />
   );
 }
 
@@ -510,6 +569,17 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
           <p>{certifications.map((item) => [item.name, item.issuer].filter(Boolean).join(" - ")).join(" | ")}</p>
         </DocxOnePageSection>
       ) : null}
+      {(data.customSections ?? []).slice(0, 2).map((section) => (
+        <DocxOnePageSection key={section.id} data={data} title={section.title} icon={LinkIcon} tight>
+          <div className="space-y-1">
+            {section.fields.slice(0, 4).map((field) => (
+              <p key={field.id}>
+                <span className="font-semibold">{field.label}:</span> {field.value}
+              </p>
+            ))}
+          </div>
+        </DocxOnePageSection>
+      ))}
     </>
   );
 
@@ -626,6 +696,7 @@ export function ResumePreview({
             <EducationBlock data={data} />
             <CertificationsBlock data={data} />
             <PersonalDetailsBlock data={data} />
+            <CustomSectionsBlock data={data} />
             <SignatureBlock data={data} />
             {data.languages.length ? (
               <div>
@@ -755,6 +826,18 @@ export function ResumePreview({
             </CorporateMainSection>
           ) : null}
 
+          {(data.customSections ?? []).map((section) => (
+            <CorporateMainSection key={section.id} title={section.title} data={data} icon={LinkIcon}>
+              <div className="space-y-2">
+                {section.fields.map((field) => (
+                  <p key={field.id}>
+                    <span className="font-semibold text-slate-900">{field.label}:</span> {field.value}
+                  </p>
+                ))}
+              </div>
+            </CorporateMainSection>
+          ))}
+
           <CorporateMainSection title="Declaration" data={data} icon={BadgeCheck}>
             <p>
               I hereby confirm that the above-mentioned information is correct to the best of my knowledge.
@@ -791,6 +874,7 @@ export function ResumePreview({
           <SkillsBlock data={data} />
           <CertificationsBlock data={data} />
           <PersonalDetailsBlock data={data} />
+          <CustomSectionsBlock data={data} />
           <SignatureBlock data={data} />
         </section>
       </article>
@@ -828,6 +912,7 @@ export function ResumePreview({
             <EducationBlock data={data} />
             <CertificationsBlock data={data} />
             <PersonalDetailsBlock data={data} />
+            <CustomSectionsBlock data={data} />
             <SignatureBlock data={data} />
           </aside>
         </div>
@@ -864,6 +949,7 @@ export function ResumePreview({
         <SkillsBlock data={data} />
         <CertificationsBlock data={data} />
         <PersonalDetailsBlock data={data} />
+        <CustomSectionsBlock data={data} />
         <SignatureBlock data={data} />
       </section>
     </article>

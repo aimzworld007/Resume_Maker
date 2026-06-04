@@ -51,7 +51,9 @@ export const resumeDataSchema = z.object({
     fontFamily: resumeFontFamilySchema.default("sans"),
     fontWeight: z.enum(["regular", "medium", "bold"]).default("regular"),
     signatureText: z.string().trim().max(120).optional().or(z.literal("")),
-    signatureImage: optionalImageData
+    signatureImage: optionalImageData,
+    signatureFont: z.enum(["script", "handwriting", "classic", "clean"]).default("script"),
+    signatureSize: z.enum(["small", "medium", "large"]).default("small")
   }).optional(),
   personalDetails: z.object({
     nationality: z.string().trim().max(80).optional().or(z.literal("")),
@@ -115,7 +117,20 @@ export const resumeDataSchema = z.object({
       relation: z.string().trim().min(1).max(120),
       contact: z.string().trim().min(1).max(160)
     })
-  )
+  ),
+  customSections: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string().trim().min(1).max(120),
+      fields: z.array(
+        z.object({
+          id: z.string(),
+          label: z.string().trim().min(1).max(120),
+          value: z.string().trim().min(1).max(500)
+        })
+      ).min(1).max(20)
+    })
+  ).max(12).default([])
 });
 
 export const resumeLayoutSchema = z.enum(resumeLayoutValues);

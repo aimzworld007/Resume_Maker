@@ -104,7 +104,8 @@ function withIds(data: z.infer<typeof resumeAiSchema>): ResumeData {
     references: data.references.map((item, index) => ({
       id: `ref-${index + 1}`,
       ...item
-    }))
+    })),
+    customSections: []
   };
 }
 
@@ -144,6 +145,36 @@ export async function generateResumeFromPrompt(prompt: string, targetRole?: stri
   return withIds(resumeAiSchema.parse(JSON.parse(raw)));
 }
 
+export async function importResumeFromCvText(text: string) {
+  if (client) {
+    return generateResumeFromPrompt(
+      `Import this existing CV faithfully. Do not invent employers, dates, qualifications, or achievements. Preserve the candidate's facts and organize them into the resume structure.\n\n${text}`
+    );
+  }
+
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const email = text.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i)?.[0] ?? "candidate@example.com";
+  const phone = text.match(/(?:\+?\d[\d\s().-]{7,}\d)/)?.[0]?.trim();
+  const fullName = lines.find((line) => !line.includes("@") && !/\d{3}/.test(line) && line.length >= 2 && line.length <= 80) ?? "Candidate";
+  const headline = lines.find((line) => line !== fullName && !line.includes("@") && line.length >= 3 && line.length <= 120);
+  const summaryText = lines.filter((line) => line !== fullName && line !== headline && !line.includes(email)).slice(0, 5).join(" ");
+
+  return {
+    ...emptyResumeData,
+    personalInfo: {
+      fullName,
+      headline: headline ?? "Professional Candidate",
+      email,
+      phone
+    },
+    summary:
+      summaryText.length >= 20
+        ? summaryText.slice(0, 1200)
+        : "Professional candidate with experience and qualifications imported from an existing CV.",
+    skills: []
+  };
+}
+
 export async function analyzeAts(data: ResumeData, jobDescription: string) {
   if (!client) {
     return {
@@ -169,6 +200,52 @@ export async function analyzeAts(data: ResumeData, jobDescription: string) {
       {
         role: "user",
         content: JSON.stringify({ resume: data, jobDescription })
+      }
+    ]
+  });
+
+  return z
+    .object({
+      score: z.number().int().min(0).max(100),
+      findings: atsFindingsSchema
+    })
+    .parse(JSON.parse(response.choices[0]?.message.content ?? "{}"));
+}
+
+export async function analyzeResumeQuality(data: ResumeData) {
+  if (!client) {
+    const suggestions = [
+      data.summary.length < 80 ? "Expand the professional summary with role focus and measurable value." : "",
+      data.experience.some((item) => item.bullets.every((bullet) => !/\d/.test(bullet)))
+        ? "Add measurable results to experience bullets where possible."
+        : "",
+      data.skills.length < 6 ? "Add more role-specific skills and tools." : "",
+      !data.personalInfo.linkedin ? "Add a LinkedIn profile when it supports your application." : ""
+    ].filter(Boolean);
+
+    return {
+      score: Math.max(55, 88 - suggestions.length * 8),
+      findings: {
+        strengths: ["Readable resume structure", "Core professional sections are present"],
+        gaps: suggestions,
+        suggestions: suggestions.length ? suggestions : ["Tailor keywords and achievements for each target role."]
+      }
+    };
+  }
+
+  const { premiumModel } = await getAiSettings();
+  const response = await client.chat.completions.create({
+    model: premiumModel,
+    response_format: { type: "json_object" },
+    messages: [
+      {
+        role: "system",
+        content:
+          "Analyze this resume for overall quality without a job description. Return JSON with integer score 0-100 and findings containing strengths, gaps, and suggestions arrays. Focus on clarity, measurable impact, completeness, ATS readability, and actionable improvements."
+      },
+      {
+        role: "user",
+        content: JSON.stringify({ resume: data })
       }
     ]
   });

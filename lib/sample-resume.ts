@@ -17,7 +17,9 @@ export const johnDoeResumeData: ResumeData = {
     headingColor: "#334155",
     fontFamily: "sans",
     fontWeight: "regular",
-    signatureText: "John Doe"
+    signatureText: "John Doe",
+    signatureFont: "script",
+    signatureSize: "small"
   },
   personalDetails: {
     nationality: "American",
@@ -82,5 +84,6 @@ export const johnDoeResumeData: ResumeData = {
     { id: "lang-1", name: "English", proficiency: "Native" },
     { id: "lang-2", name: "Spanish", proficiency: "Conversational" }
   ],
-  references: []
+  references: [],
+  customSections: []
 };

@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { FileText, Moon, Sun } from "lucide-react";
+import { FileText } from "lucide-react";
 import { getOptionalSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { donateUrl } from "@/lib/donate";
 
 export async function SiteHeader() {
@@ -17,15 +18,12 @@ export async function SiteHeader() {
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
           <Link href="/templates">Templates</Link>
           <Link href="/builder">Builder</Link>
+          <Link href="/resume-tools#ats-score">ATS Score</Link>
+          <Link href="/resume-tools#cover-letter">Cover Letter</Link>
           <a href={donateUrl} target="_blank" rel="noreferrer">Donate</a>
         </nav>
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="icon" title="Theme">
-            <Link href="?theme=toggle">
-              <Sun className="h-4 w-4 dark:hidden" />
-              <Moon className="hidden h-4 w-4 dark:block" />
-            </Link>
-          </Button>
+          <ThemeToggle />
           <Button asChild variant="outline" size="sm">
             <Link href={session ? "/dashboard" : "/login"}>{session ? "Dashboard" : "Login"}</Link>
           </Button>

@@ -28,6 +28,8 @@ export type ResumeData = {
     fontWeight: "regular" | "medium" | "bold";
     signatureText?: string;
     signatureImage?: string;
+    signatureFont: "script" | "handwriting" | "classic" | "clean";
+    signatureSize: "small" | "medium" | "large";
   };
   personalDetails?: {
     nationality?: string;
@@ -80,6 +82,15 @@ export type ResumeData = {
     relation: string;
     contact: string;
   }>;
+  customSections: Array<{
+    id: string;
+    title: string;
+    fields: Array<{
+      id: string;
+      label: string;
+      value: string;
+    }>;
+  }>;
 };
 
 export const resumeLayoutValues = [
@@ -118,7 +129,9 @@ export const emptyResumeData: ResumeData = {
     textColor: "#111827",
     headingColor: "#334155",
     fontFamily: "sans",
-    fontWeight: "regular"
+    fontWeight: "regular",
+    signatureFont: "script",
+    signatureSize: "small"
   },
   personalDetails: {},
   summary: "",
@@ -128,5 +141,6 @@ export const emptyResumeData: ResumeData = {
   projects: [],
   certifications: [],
   languages: [],
-  references: []
+  references: [],
+  customSections: []
 };
