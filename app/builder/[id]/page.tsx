@@ -9,13 +9,20 @@ import { ResumeData, ResumeLayout } from "@/types/resume";
 
 export const dynamic = "force-dynamic";
 
-export default async function EditResumePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditResumePage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ step?: string }>;
+}) {
   const session = await auth();
   if (!session?.user?.id) {
     redirect("/login");
   }
 
   const { id } = await params;
+  const { step } = await searchParams;
   const [templates, runtimeConfig, resume] = await Promise.all([
     getActiveTemplates(),
     getRuntimeConfig(),
@@ -40,6 +47,7 @@ export default async function EditResumePage({ params }: { params: Promise<{ id:
           templates={templates}
           canSave
           resumeId={resume.id}
+          initialStep={step}
           initialValues={{
             title: resume.title,
             templateId: resume.templateId,

@@ -9,10 +9,10 @@ export const dynamic = "force-dynamic";
 export default async function BuilderPage({
   searchParams
 }: {
-  searchParams: Promise<{ template?: string }>;
+  searchParams: Promise<{ template?: string; step?: string }>;
 }) {
   const [session, templates, runtimeConfig] = await Promise.all([getOptionalSession(), getActiveTemplates(), getRuntimeConfig()]);
-  const { template } = await searchParams;
+  const { template, step } = await searchParams;
   const initialTemplateId = templates.some((item) => item.id === template) ? template : undefined;
 
   return (
@@ -31,6 +31,7 @@ export default async function BuilderPage({
           templates={templates}
           canSave={Boolean(session?.user?.id)}
           initialTemplateId={initialTemplateId}
+          initialStep={step}
           runtimeConfig={runtimeConfig}
         />
       </main>
