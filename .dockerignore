@@ -1,0 +1,14 @@
+.git
+.github
+.codex
+.next
+node_modules
+.env
+.env.*
+!.env.example
+npm-debug.log*
+coverage
+dist
+*.tsbuildinfo
+README.md
+vercel.json
