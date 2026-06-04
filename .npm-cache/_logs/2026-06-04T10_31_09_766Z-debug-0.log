@@ -1,0 +1,36 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.6.2
+2 info using node@v24.13.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:E:\Ainul islam\my github\Resume_Maker\.npmrc
+5 silly config load:file:C:\Users\habat\.npmrc
+6 silly config load:file:C:\Users\habat\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm ci
+8 verbose argv "ci" "--dry-run" "--loglevel" "verbose"
+9 verbose logfile logs-max:10 dir:E:\Ainul islam\my github\Resume_Maker\.npm-cache\_logs\2026-06-04T10_31_09_766Z-
+10 verbose logfile E:\Ainul islam\my github\Resume_Maker\.npm-cache\_logs\2026-06-04T10_31_09_766Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+13 silly idealTree buildDeps
+14 silly fetch manifest @emnapi/runtime@^1.7.0
+15 silly packumentCache full:https://registry.npmjs.org/@emnapi%2fruntime cache-miss
+16 http fetch GET 200 https://registry.npmjs.org/npm 712ms
+17 http fetch GET 200 https://registry.npmjs.org/@emnapi%2fruntime 647ms (cache miss)
+18 silly packumentCache full:https://registry.npmjs.org/@emnapi%2fruntime set size:undefined disposed:false
+19 silly placeDep ROOT @emnapi/runtime@1.10.0 OK for: @img/sharp-wasm32@0.34.5 want: ^1.7.0
+20 silly fetch manifest @emnapi/core@^1.7.1
+21 silly packumentCache full:https://registry.npmjs.org/@emnapi%2fcore cache-miss
+22 http fetch GET 200 https://registry.npmjs.org/@emnapi%2fcore 106ms (cache miss)
+23 silly packumentCache full:https://registry.npmjs.org/@emnapi%2fcore set size:undefined disposed:false
+24 silly placeDep ROOT @emnapi/core@1.10.0 OK for: @napi-rs/wasm-runtime@1.1.4 want: ^1.7.1
+25 verbose cwd E:\Ainul islam\my github\Resume_Maker
+26 verbose os Windows_NT 10.0.26200
+27 verbose node v24.13.0
+28 verbose npm  v11.6.2
+29 notice
+29 notice New minor version of npm available! 11.6.2 -> 11.16.0
+29 notice Changelog: https://github.com/npm/cli/releases/tag/v11.16.0
+29 notice To update run: npm install -g npm@11.16.0
+29 notice  { force: true, Symbol(proc-log.meta): true }
+30 verbose exit 0
+31 info ok
