@@ -796,8 +796,13 @@ export function ResumeBuilder({
     }
   }
 
+  const currentStepIndex = stepIndex();
+  const activeStep = builderSteps[currentStepIndex];
+  const nextStep = builderSteps[currentStepIndex + 1];
+  const progressPercentage = Math.round((currentStepIndex / (builderSteps.length - 1)) * 100);
+
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(360px,520px)_1fr]">
+    <div className="grid gap-8 xl:grid-cols-[minmax(480px,640px)_minmax(680px,1fr)] 2xl:grid-cols-[minmax(560px,720px)_minmax(760px,1fr)]">
       <ProfilePhotoCropDialog
         open={isPhotoCropOpen}
         source={photoCropSource}
@@ -806,12 +811,36 @@ export function ResumeBuilder({
       />
       <PdfThankYouDialog open={isPdfThankYouOpen} onOpenChange={setIsPdfThankYouOpen} />
       <form onSubmit={form.handleSubmit(save)} className="space-y-4">
-        <div className="rounded-lg border bg-card p-3">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="rounded-xl border bg-card p-4 shadow-sm">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-sm font-semibold">
+                Step {currentStepIndex + 1} of {builderSteps.length}: {activeStep.title}
+              </p>
+              <p className="text-xs text-muted-foreground">Complete each section to build your resume.</p>
+            </div>
+            <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+              {progressPercentage}% complete
+            </span>
+          </div>
+          <div
+            className="mb-4 h-2 overflow-hidden rounded-full bg-secondary"
+            role="progressbar"
+            aria-label="Resume builder progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progressPercentage}
+          >
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
+              style={{ width: `${progressPercentage}%` }}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {builderSteps.map((step, index) => {
               const Icon = step.icon;
               const active = step.id === currentStep;
-              const complete = index < stepIndex();
+              const complete = index < currentStepIndex;
 
               return (
                 <button
@@ -819,20 +848,35 @@ export function ResumeBuilder({
                   type="button"
                   onClick={() => goToStep(step.id)}
                   className={cn(
-                    "flex min-h-12 items-center justify-center gap-2 rounded-md border px-2 text-xs font-medium transition-colors",
-                    active && "border-primary bg-primary text-primary-foreground",
-                    complete && !active && "border-primary/30 bg-secondary"
+                    "flex min-h-12 w-full items-center gap-2 rounded-lg border px-3 text-left text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-sm",
+                    active && "border-primary bg-primary text-primary-foreground shadow-sm",
+                    complete && !active && "border-primary/30 bg-primary/5 text-primary",
+                    !complete && !active && "bg-background text-muted-foreground"
                   )}
                   aria-current={active ? "step" : undefined}
                 >
-                  {complete ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
-                  <span>{step.title}</span>
+                  <span
+                    className={cn(
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-background text-foreground",
+                      active && "border-primary-foreground/40 bg-primary-foreground/15 text-primary-foreground",
+                      complete && !active && "border-primary/30 bg-primary text-primary-foreground"
+                    )}
+                  >
+                    {complete ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
+                  </span>
+                  <span>
+                    <span className="block">{step.title}</span>
+                    <span className={cn("block text-[10px] font-normal opacity-70", active && "text-primary-foreground")}>
+                      {step.optional ? "Optional" : `Step ${index + 1}`}
+                    </span>
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
+        <div key={currentStep} className="space-y-4 animate-in fade-in slide-in-from-right-2 duration-300">
         {currentStep === "start" ? (
           <>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -1749,21 +1793,32 @@ export function ResumeBuilder({
         ) : null}
           </>
         ) : null}
+        </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card p-3">
-          <Button type="button" variant="outline" onClick={goPrevious} disabled={stepIndex() === 0}>
-            <ChevronLeft className="h-4 w-4" />
-            Back
-          </Button>
-          <div className="flex flex-wrap gap-2">
-            {builderSteps[stepIndex()]?.optional ? (
-              <Button type="button" variant="ghost" onClick={skipCurrentStep}>
+        <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card/95 p-3 shadow-lg backdrop-blur">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">{activeStep.title}</p>
+            <p className="text-xs text-muted-foreground">{progressPercentage}% of your resume setup complete</p>
+          </div>
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={goPrevious}
+              disabled={currentStepIndex === 0}
+              className="min-w-[104px] flex-1 sm:flex-none"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Back
+            </Button>
+            {activeStep.optional ? (
+              <Button type="button" variant="outline" onClick={skipCurrentStep} className="min-w-[104px] flex-1 sm:flex-none">
                 Skip
               </Button>
             ) : null}
             {currentStep !== "review" ? (
-              <Button type="button" onClick={goNext}>
-                Next
+              <Button type="button" onClick={goNext} className="min-w-[132px] flex-1 sm:flex-none">
+                Next{nextStep ? `: ${nextStep.title}` : ""}
                 <ChevronRight className="h-4 w-4" />
               </Button>
             ) : null}
