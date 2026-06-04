@@ -89,6 +89,7 @@ function withIds(data: z.infer<typeof resumeAiSchema>): ResumeData {
       ...item
     })),
     skills: data.skills,
+    hobbies: [],
     projects: data.projects.map((item, index) => ({
       id: `project-${index + 1}`,
       ...item

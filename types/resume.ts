@@ -58,6 +58,7 @@ export type ResumeData = {
     endDate?: string;
   }>;
   skills: string[];
+  hobbies: string[];
   projects: Array<{
     id: string;
     name: string;
@@ -138,6 +139,7 @@ export const emptyResumeData: ResumeData = {
   experience: [],
   education: [],
   skills: [],
+  hobbies: [],
   projects: [],
   certifications: [],
   languages: [],

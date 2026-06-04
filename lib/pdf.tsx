@@ -482,6 +482,16 @@ function Skills({ data }: { data: ResumeData }) {
   );
 }
 
+function Hobbies({ data }: { data: ResumeData }) {
+  if (!data.hobbies?.length) return null;
+
+  return (
+    <Section title="Hobbies" data={data}>
+      <Text style={[styles.skills, { color: getPdfTextColor(data) }]}>{data.hobbies.join(" | ")}</Text>
+    </Section>
+  );
+}
+
 function Projects({ data }: { data: ResumeData }) {
   if (!data.projects.length) return null;
 
@@ -714,6 +724,11 @@ function OnePageSidebar({
           </Text>
         </OnePageSection>
       ) : null}
+      {data.hobbies?.length ? (
+        <OnePageSection title="Hobbies" data={data} inverse={inverse}>
+          <Text style={{ color: inverse ? "#e5e7eb" : getPdfTextColor(data) }}>{data.hobbies.join(" | ")}</Text>
+        </OnePageSection>
+      ) : null}
     </>
   );
 }
@@ -822,34 +837,38 @@ function CorporateResume({ data }: { data: ResumeData }) {
               ))}
           </CorporateSideSection>
 
-          <CorporateSideSection title="Skills">
-            {(data.skills.length ? data.skills : ["Customer Service", "Communication", "Teamwork"]).map((skill) => (
-              <Text key={skill} style={styles.corporateSideText}>
-                {skill}
-              </Text>
-            ))}
-          </CorporateSideSection>
+          {data.skills.length ? (
+            <CorporateSideSection title="Skills">
+              {data.skills.map((skill) => (
+                <Text key={skill} style={styles.corporateSideText}>
+                  {skill}
+                </Text>
+              ))}
+            </CorporateSideSection>
+          ) : null}
 
-          <CorporateSideSection title="Education">
-            {data.education.length ? (
-              data.education.map((item) => (
+          {data.education.length ? (
+            <CorporateSideSection title="Education">
+              {data.education.map((item) => (
                 <View key={item.id} style={{ marginBottom: 4 }}>
                   <Text style={{ color: "#ffffff", fontWeight: 700 }}>{item.degree || "Degree"}</Text>
                   <Text style={styles.corporateSideText}>{item.school || "School"}</Text>
                 </View>
-              ))
-            ) : (
-              <Text style={styles.corporateSideText}>Education details</Text>
-            )}
-          </CorporateSideSection>
+              ))}
+            </CorporateSideSection>
+          ) : null}
 
-          <CorporateSideSection title="Languages">
-            <Text style={styles.corporateSideText}>
-              {data.languages.length
-                ? data.languages.map((item) => item.name).join(" | ")
-                : "English | Hindi"}
-            </Text>
-          </CorporateSideSection>
+          {data.languages.length ? (
+            <CorporateSideSection title="Languages">
+              <Text style={styles.corporateSideText}>{data.languages.map((item) => item.name).join(" | ")}</Text>
+            </CorporateSideSection>
+          ) : null}
+
+          {data.hobbies?.length ? (
+            <CorporateSideSection title="Hobbies">
+              <Text style={styles.corporateSideText}>{data.hobbies.join(" | ")}</Text>
+            </CorporateSideSection>
+          ) : null}
 
           <CorporateSideSection title="Details">
             {[data.personalDetails?.nationality, data.personalDetails?.visaStatus, data.personalDetails?.drivingLicense]
@@ -955,6 +974,7 @@ function ExecutiveResume({ data }: { data: ResumeData }) {
           </View>
           <View style={styles.executiveSide}>
             <Skills data={data} />
+            <Hobbies data={data} />
             <Education data={data} />
             <Certifications data={data} />
             <Languages data={data} />
@@ -1002,6 +1022,7 @@ export function ResumePdfDocument({
             </View>
             <View style={styles.sideColumn}>
               <Skills data={data} />
+              <Hobbies data={data} />
               <Education data={data} />
               <Certifications data={data} />
               <Languages data={data} />
@@ -1026,6 +1047,7 @@ export function ResumePdfDocument({
         <Experience data={data} />
         <Education data={data} />
         <Skills data={data} />
+        <Hobbies data={data} />
         <Certifications data={data} />
         <Languages data={data} />
         <PersonalDetails data={data} />

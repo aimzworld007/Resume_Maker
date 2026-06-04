@@ -5,6 +5,7 @@ import {
   Github,
   Globe,
   GraduationCap,
+  Heart,
   Languages,
   Link as LinkIcon,
   Linkedin,
@@ -285,6 +286,8 @@ function ExperienceSection({ data, compact = false }: { data: ResumeData; compac
 }
 
 function EducationBlock({ data }: { data: ResumeData }) {
+  if (!data.education.length) return null;
+
   return (
     <div>
       <SectionHeading data={data} title="Education" icon={GraduationCap} />
@@ -301,10 +304,23 @@ function EducationBlock({ data }: { data: ResumeData }) {
 }
 
 function SkillsBlock({ data }: { data: ResumeData }) {
+  if (!data.skills.length) return null;
+
   return (
     <div>
       <SectionHeading data={data} title="Skills" icon={Sparkles} />
-      <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>{data.skills.join(" | ") || "Skills will appear here"}</p>
+      <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>{data.skills.join(" | ")}</p>
+    </div>
+  );
+}
+
+function HobbiesBlock({ data }: { data: ResumeData }) {
+  if (!data.hobbies?.length) return null;
+
+  return (
+    <div>
+      <SectionHeading data={data} title="Hobbies" icon={Heart} />
+      <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>{data.hobbies.join(" | ")}</p>
     </div>
   );
 }
@@ -541,6 +557,11 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
           <p>{languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}</p>
         </DocxOnePageSection>
       ) : null}
+      {data.hobbies?.length ? (
+        <DocxOnePageSection data={data} title="Hobbies" icon={Heart} inverse={isDarkSidebar} tight>
+          <p>{data.hobbies.join(" | ")}</p>
+        </DocxOnePageSection>
+      ) : null}
       {personalDetails.length ? (
         <DocxOnePageSection data={data} title="Details" icon={UserRound} inverse={isDarkSidebar} tight>
           <p>{personalDetails.join(" | ")}</p>
@@ -593,7 +614,7 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
         </header>
         <div className="grid gap-5 pt-3 sm:grid-cols-[1fr_210px]">
           <main>{Summary}{Experience}{MainExtras}</main>
-          <aside>{Skills}{Education}{languages.length ? <DocxOnePageSection data={data} title="Languages" icon={Languages} tight><p>{languages.map((item) => item.name).join(" | ")}</p></DocxOnePageSection> : null}<SignatureBlock data={data} /></aside>
+          <aside>{Skills}{Education}{languages.length ? <DocxOnePageSection data={data} title="Languages" icon={Languages} tight><p>{languages.map((item) => item.name).join(" | ")}</p></DocxOnePageSection> : null}{data.hobbies?.length ? <DocxOnePageSection data={data} title="Hobbies" icon={Heart} tight><p>{data.hobbies.join(" | ")}</p></DocxOnePageSection> : null}<SignatureBlock data={data} /></aside>
         </div>
       </article>
     );
@@ -693,6 +714,7 @@ export function ResumePreview({
           </main>
           <aside className="space-y-5 border-slate-200 sm:border-l sm:pl-5">
             <SkillsBlock data={data} />
+            <HobbiesBlock data={data} />
             <EducationBlock data={data} />
             <CertificationsBlock data={data} />
             <PersonalDetailsBlock data={data} />
@@ -729,36 +751,40 @@ export function ResumePreview({
             <ContactItems data={data} inverse compact />
           </CorporateSidebarSection>
 
-          <CorporateSidebarSection data={data} title="Skills" icon={Sparkles}>
-            <ul className="space-y-1">
-              {(data.skills.length ? data.skills : ["Customer Service", "Communication", "Teamwork"]).map((skill) => (
-                <li key={skill}>{skill}</li>
-              ))}
-            </ul>
-          </CorporateSidebarSection>
+          {data.skills.length ? (
+            <CorporateSidebarSection data={data} title="Skills" icon={Sparkles}>
+              <ul className="space-y-1">
+                {data.skills.map((skill) => (
+                  <li key={skill}>{skill}</li>
+                ))}
+              </ul>
+            </CorporateSidebarSection>
+          ) : null}
 
-          <CorporateSidebarSection data={data} title="Education" icon={GraduationCap}>
-            <div className="space-y-2">
-              {data.education.length ? (
-                data.education.map((item) => (
+          {data.education.length ? (
+            <CorporateSidebarSection data={data} title="Education" icon={GraduationCap}>
+              <div className="space-y-2">
+                {data.education.map((item) => (
                   <div key={item.id}>
                     <p className="font-semibold text-white">{item.degree || "Degree"}</p>
                     <p>{item.school || "School"}</p>
                   </div>
-                ))
-              ) : (
-                <p>Education details</p>
-              )}
-            </div>
-          </CorporateSidebarSection>
+                ))}
+              </div>
+            </CorporateSidebarSection>
+          ) : null}
 
-          <CorporateSidebarSection data={data} title="Languages" icon={Languages}>
-            <p>
-              {data.languages.length
-                ? data.languages.map((item) => item.name).join(" | ")
-                : "English | Hindi"}
-            </p>
-          </CorporateSidebarSection>
+          {data.languages.length ? (
+            <CorporateSidebarSection data={data} title="Languages" icon={Languages}>
+              <p>{data.languages.map((item) => item.name).join(" | ")}</p>
+            </CorporateSidebarSection>
+          ) : null}
+
+          {data.hobbies?.length ? (
+            <CorporateSidebarSection data={data} title="Hobbies" icon={Heart}>
+              <p>{data.hobbies.join(" | ")}</p>
+            </CorporateSidebarSection>
+          ) : null}
 
           <CorporateSidebarSection data={data} title="Details" icon={UserRound}>
             <p>{data.personalDetails?.nationality}</p>
@@ -872,6 +898,7 @@ export function ResumePreview({
         <section className="mt-5 grid gap-5 sm:grid-cols-2">
           <EducationBlock data={data} />
           <SkillsBlock data={data} />
+          <HobbiesBlock data={data} />
           <CertificationsBlock data={data} />
           <PersonalDetailsBlock data={data} />
           <CustomSectionsBlock data={data} />
@@ -909,6 +936,7 @@ export function ResumePreview({
           </main>
           <aside className="space-y-5 border-slate-200 sm:border-l sm:pl-4">
             <SkillsBlock data={data} />
+            <HobbiesBlock data={data} />
             <EducationBlock data={data} />
             <CertificationsBlock data={data} />
             <PersonalDetailsBlock data={data} />
@@ -947,6 +975,7 @@ export function ResumePreview({
       <section className="mt-5 grid gap-5 sm:grid-cols-2">
         <EducationBlock data={data} />
         <SkillsBlock data={data} />
+        <HobbiesBlock data={data} />
         <CertificationsBlock data={data} />
         <PersonalDetailsBlock data={data} />
         <CustomSectionsBlock data={data} />

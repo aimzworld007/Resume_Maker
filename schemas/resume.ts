@@ -96,6 +96,7 @@ export const resumeDataSchema = z.object({
     })
   ),
   skills: z.array(z.string().trim().min(1).max(80)).max(80),
+  hobbies: z.array(z.string().trim().min(1).max(80)).max(30).default([]),
   projects: z.array(
     z.object({
       id: z.string(),
