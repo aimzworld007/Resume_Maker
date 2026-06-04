@@ -75,6 +75,8 @@ openssl rand -base64 32
 
 Keep secrets such as `DATABASE_URL`, `AUTH_SECRET`, and `OPENAI_API_KEY` as runtime variables only. The app does not need database or API secrets during the Docker image build.
 
+In Coolify, leave **Build Variable** disabled for runtime secrets. Enabling it causes Coolify to inject secrets as Docker build arguments and produces `SecretsUsedInArgOrEnv` warnings.
+
 ### 4. Optional Integrations
 
 For Google OAuth, use this callback URL:
