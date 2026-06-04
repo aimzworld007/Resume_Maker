@@ -10,3 +10,7 @@ export function hashPassword(password: string) {
 export function hashPasswordResetToken(token: string) {
   return crypto.createHash("sha256").update(token).digest("hex");
 }
+
+export function hashEmailChangeToken(token: string) {
+  return crypto.createHash("sha256").update(token).digest("hex");
+}

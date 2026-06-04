@@ -242,6 +242,7 @@ export function ResumeBuilder({
   initialTemplateId,
   initialStep,
   resumeId,
+  saveMode = "resume",
   runtimeConfig = defaultBuilderConfig
 }: {
   templates: TemplateSummary[];
@@ -250,11 +251,12 @@ export function ResumeBuilder({
   initialTemplateId?: string;
   initialStep?: string;
   resumeId?: string;
+  saveMode?: "resume" | "profile";
   runtimeConfig?: BuilderRuntimeConfig;
 }) {
   const router = useRouter();
   const [message, setMessage] = useState("");
-  const [mode, setMode] = useState<"ai" | "manual">(resumeId ? "manual" : "ai");
+  const [mode, setMode] = useState<"ai" | "manual">(resumeId || saveMode === "profile" ? "manual" : "ai");
   const [currentStep, setCurrentStep] = useState<BuilderStepId>(() => (isBuilderStepId(initialStep) ? initialStep : "start"));
   const [selectedProfessionId, setSelectedProfessionId] = useState("");
   const [photoCropSource, setPhotoCropSource] = useState("");
@@ -326,7 +328,7 @@ export function ResumeBuilder({
   }, [currentStep]);
 
   useEffect(() => {
-    if (resumeId || !runtimeConfig.features.guestDrafts) return;
+    if (resumeId || saveMode === "profile" || !runtimeConfig.features.guestDrafts) return;
 
     const draft = getActiveDraft();
     if (!draft) return;
@@ -343,7 +345,7 @@ export function ResumeBuilder({
     setPreviewData(normalizeResumeData(draft.data));
     setMode("manual");
     setMessage(draft.serverId ? "Synced draft restored." : "Local draft restored.");
-  }, [form, resumeId, runtimeConfig.features.guestDrafts]);
+  }, [form, resumeId, runtimeConfig.features.guestDrafts, saveMode]);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -355,7 +357,7 @@ export function ResumeBuilder({
   }, [data, runtimeConfig.limits.autosaveDebounceMs]);
 
   useEffect(() => {
-    if (resumeId || !runtimeConfig.features.guestDrafts) return;
+    if (resumeId || saveMode === "profile" || !runtimeConfig.features.guestDrafts) return;
 
     const timeout = window.setTimeout(() => {
       const values = form.getValues();
@@ -378,7 +380,7 @@ export function ResumeBuilder({
     }, runtimeConfig.limits.autosaveDebounceMs);
 
     return () => window.clearTimeout(timeout);
-  }, [data, form, layout, resumeId, runtimeConfig.features.guestDrafts, runtimeConfig.limits.autosaveDebounceMs, runtimeConfig.limits.guestDrafts, templateId, title]);
+  }, [data, form, layout, resumeId, runtimeConfig.features.guestDrafts, runtimeConfig.limits.autosaveDebounceMs, runtimeConfig.limits.guestDrafts, saveMode, templateId, title]);
 
   function applyAiData(aiData: ResumeData) {
     const normalizedData = normalizeResumeData(aiData);
@@ -641,6 +643,23 @@ export function ResumeBuilder({
   function save(values: ResumeFormInput) {
     setMessage("");
     startTransition(async () => {
+      if (saveMode === "profile") {
+        const response = await fetch("/api/profile", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(values.data)
+        });
+        const body = await response.json();
+        if (!response.ok) {
+          setMessage(body.error ?? "Unable to save profile.");
+          return;
+        }
+
+        setMessage("Profile saved.");
+        router.refresh();
+        return;
+      }
+
       const autoTitle = buildResumeTitle(values.data as ResumeData);
       const response = await fetch(resumeId ? `/api/resumes/${resumeId}` : "/api/resumes", {
         method: resumeId ? "PATCH" : "POST",
@@ -660,6 +679,40 @@ export function ResumeBuilder({
         router.refresh();
       }
     });
+  }
+
+  async function applyProfile() {
+    setMessage("");
+    const response = await fetch("/api/profile");
+    const body = await response.json().catch(() => null);
+    if (!response.ok || !body?.profile?.data) {
+      setMessage(response.status === 404 || !body?.profile ? "Create your CV profile first." : "Unable to load your profile.");
+      return;
+    }
+
+    const profileData = normalizeResumeData(body.profile.data as ResumeData);
+    form.setValue("data", profileData, { shouldDirty: true, shouldValidate: true });
+    setPreviewData(profileData);
+    setMode("manual");
+    setMessage("Profile data applied to this resume. Review it before saving.");
+  }
+
+  async function updateProfileFromCurrentResume() {
+    const valid = await form.trigger("data");
+    if (!valid) {
+      setMessage("Complete the required resume fields before updating your profile.");
+      goToStep(firstInvalidStep());
+      return;
+    }
+
+    setMessage("");
+    const response = await fetch("/api/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form.getValues("data"))
+    });
+    const body = await response.json().catch(() => null);
+    setMessage(response.ok ? "Profile updated from this resume." : body?.error ?? "Unable to update your profile.");
   }
 
   function selectTemplate(templateId: string) {
@@ -1690,13 +1743,29 @@ export function ResumeBuilder({
 
         <div className="flex flex-wrap gap-2">
           {mode === "manual" ? <AiAssistantModal onGenerated={applyAiData} triggerLabel="Use AI Instead" /> : null}
+          {canSave && saveMode === "resume" ? (
+            <Button type="button" variant="outline" onClick={applyProfile}>
+              Apply Profile
+            </Button>
+          ) : null}
+          {canSave && saveMode === "resume" ? (
+            <Button type="button" variant="outline" onClick={updateProfileFromCurrentResume}>
+              Update Profile
+            </Button>
+          ) : null}
           <Button type="button" variant="outline" onClick={downloadPdf}>
             <Download className="h-4 w-4" />
             Download PDF
           </Button>
           <Button type="submit" disabled={!canSave || isPending}>
             <Save className="h-4 w-4" />
-            {canSave ? (resumeId ? "Update Resume" : "Save Resume") : "Login to Save"}
+            {canSave
+              ? saveMode === "profile"
+                ? "Save Profile"
+                : resumeId
+                  ? "Update Resume"
+                  : "Save Resume"
+              : "Login to Save"}
           </Button>
         </div>
       </form>

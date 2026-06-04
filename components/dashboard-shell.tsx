@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { BarChart3, FileText, LayoutTemplate, Settings, Sparkles, Users } from "lucide-react";
+import { BarChart3, FileText, LayoutTemplate, Settings, Sparkles, UserRound, Users } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { donateUrl } from "@/lib/donate";
 import { LogoutButton } from "@/components/auth/logout-button";
 
 const nav = [
   { href: "/dashboard", label: "Resumes", icon: FileText },
+  { href: "/profile", label: "CV Profile", icon: UserRound },
+  { href: "/settings/account", label: "Account Settings", icon: Settings },
   { href: "/templates", label: "Templates", icon: LayoutTemplate },
   { href: donateUrl, label: "Donate", icon: Sparkles, external: true },
   { href: "/admin", label: "Admin", icon: Users },

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Download, Pencil, Trash2 } from "lucide-react";
+import { Download, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PdfThankYouDialog } from "@/components/pdf-thank-you-dialog";
@@ -13,6 +13,7 @@ export function DashboardResumeActions({ resumeId }: { resumeId: string }) {
   const [isDownloading, setIsDownloading] = useState(false);
   const [isPdfThankYouOpen, setIsPdfThankYouOpen] = useState(false);
   const [pdfError, setPdfError] = useState("");
+  const [profileMessage, setProfileMessage] = useState("");
 
   function archiveResume() {
     startTransition(async () => {
@@ -49,15 +50,25 @@ export function DashboardResumeActions({ resumeId }: { resumeId: string }) {
     }
   }
 
+  async function updateProfile() {
+    setProfileMessage("");
+    const response = await fetch(`/api/profile/from-resume/${resumeId}`, { method: "POST" });
+    const body = await response.json().catch(() => null);
+    setProfileMessage(response.ok ? "Profile updated from this resume." : body?.error ?? "Unable to update profile.");
+  }
+
   return (
     <>
       <PdfThankYouDialog open={isPdfThankYouOpen} onOpenChange={setIsPdfThankYouOpen} />
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-2">
         <Button asChild variant="outline">
           <Link href={`/builder/${resumeId}`}><Pencil className="h-4 w-4" /> Edit</Link>
         </Button>
         <Button type="button" variant="outline" disabled={isDownloading} onClick={downloadPdf}>
           <Download className="h-4 w-4" /> {isDownloading ? "Generating..." : "PDF"}
+        </Button>
+        <Button type="button" variant="outline" onClick={updateProfile}>
+          <RefreshCw className="h-4 w-4" /> Update Profile
         </Button>
         <Button type="button" variant="ghost" disabled={isPending} onClick={archiveResume}>
           <Trash2 className="h-4 w-4" />
@@ -65,6 +76,7 @@ export function DashboardResumeActions({ resumeId }: { resumeId: string }) {
         </Button>
       </div>
       {pdfError ? <p className="mt-2 text-sm text-destructive">{pdfError}</p> : null}
+      {profileMessage ? <p className="mt-2 text-sm text-muted-foreground">{profileMessage}</p> : null}
     </>
   );
 }

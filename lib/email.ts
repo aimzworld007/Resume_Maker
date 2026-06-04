@@ -91,3 +91,19 @@ export async function sendWelcomeEmail(input: { email: string; name: string }) {
     `
   });
 }
+
+export async function sendEmailChangeVerification(input: { email: string; token: string }) {
+  const verificationUrl = new URL("/api/account/email/verify", getAppUrl());
+  verificationUrl.searchParams.set("token", input.token);
+
+  await sendMail({
+    to: input.email,
+    subject: "Verify your new BuildCV email",
+    text: `Verify this email address for your BuildCV account: ${verificationUrl.toString()}\n\nThis link expires in 30 minutes. If you did not request this change, you can ignore this email.`,
+    html: `
+      <p>Verify this email address for your BuildCV account.</p>
+      <p><a href="${escapeHtml(verificationUrl.toString())}">Verify new email address</a></p>
+      <p>This link expires in 30 minutes. If you did not request this change, you can ignore this email.</p>
+    `
+  });
+}

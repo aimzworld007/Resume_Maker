@@ -2,18 +2,24 @@ import { ResumeBuilder } from "@/components/resume-builder";
 import { SiteHeader } from "@/components/site-header";
 import { getRuntimeConfig } from "@/lib/edge-config";
 import { getOptionalSession } from "@/lib/session";
+import { prisma } from "@/lib/prisma";
 import { getActiveTemplates } from "@/lib/template-service";
+import { type ResumeData } from "@/types/resume";
 
 export const dynamic = "force-dynamic";
 
 export default async function BuilderPage({
   searchParams
 }: {
-  searchParams: Promise<{ template?: string; step?: string }>;
+  searchParams: Promise<{ template?: string; step?: string; profile?: string }>;
 }) {
   const [session, templates, runtimeConfig] = await Promise.all([getOptionalSession(), getActiveTemplates(), getRuntimeConfig()]);
-  const { template, step } = await searchParams;
+  const { template, step, profile } = await searchParams;
   const initialTemplateId = templates.some((item) => item.id === template) ? template : undefined;
+  const candidateProfile =
+    profile === "1" && session?.user?.id
+      ? await prisma.candidateProfile.findUnique({ where: { userId: session.user.id } })
+      : null;
 
   return (
     <div>
@@ -32,6 +38,16 @@ export default async function BuilderPage({
           canSave={Boolean(session?.user?.id)}
           initialTemplateId={initialTemplateId}
           initialStep={step}
+          initialValues={
+            candidateProfile
+              ? {
+                  title: "Profile Resume",
+                  templateId: initialTemplateId,
+                  layout: "modern",
+                  data: candidateProfile.data as unknown as ResumeData
+                }
+              : undefined
+          }
           runtimeConfig={runtimeConfig}
         />
       </main>
