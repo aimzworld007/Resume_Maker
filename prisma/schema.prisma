@@ -47,6 +47,7 @@ enum AssetKind {
 model User {
   id            String         @id @default(cuid())
   name          String?
+  username      String?        @unique
   email         String         @unique
   emailVerified DateTime?
   image         String?
@@ -64,6 +65,7 @@ model User {
   assets        Asset[]
   candidateProfile CandidateProfile?
   emailChangeTokens EmailChangeToken[]
+  permanentResumeShare ResumeShare? @relation("PermanentResumeShare")
 
   @@map("users")
 }
@@ -226,6 +228,7 @@ model ResumeShare {
   id            String   @id @default(cuid())
   resumeId      String   @unique
   slug          String   @unique
+  permanentUserId String? @unique
   title         String
   layout        String
   snapshot      Json
@@ -237,6 +240,7 @@ model ResumeShare {
   viewCount     Int      @default(0)
   lastViewedAt  DateTime?
   resume        Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  permanentUser User?    @relation("PermanentResumeShare", fields: [permanentUserId], references: [id], onDelete: SetNull)
 
   @@map("resume_shares")
 }

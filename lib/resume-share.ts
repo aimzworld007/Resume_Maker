@@ -37,12 +37,14 @@ export type ResumeShareSnapshot = {
 export const publishResumeSchema = z.object({
   visibility: resumeShareVisibilitySchema.default(defaultResumeShareVisibility),
   allowDownload: z.boolean().default(true),
+  useUsernamePath: z.boolean().default(false),
   expiresAt: z.string().datetime().nullable().optional()
 });
 
 export const updateResumeShareSchema = z.object({
   visibility: resumeShareVisibilitySchema.optional(),
   allowDownload: z.boolean().optional(),
+  useUsernamePath: z.boolean().optional(),
   expiresAt: z.string().datetime().nullable().optional(),
   updateSnapshot: z.boolean().optional(),
   rotate: z.boolean().optional()

@@ -5,6 +5,7 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getAssetPhotoUrl } from "@/lib/resume-assets";
+import { ensureUserUsername } from "@/lib/username";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export default async function AccountSettingsPage({
     redirect("/login?callbackUrl=/settings/account");
   }
 
-  const [user, profilePhoto, params] = await Promise.all([
+  const [user, profilePhoto, params, username] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
       select: {
@@ -42,7 +43,8 @@ export default async function AccountSettingsPage({
       orderBy: { createdAt: "desc" },
       select: { id: true }
     }),
-    searchParams
+    searchParams,
+    ensureUserUsername(session.user.id, session.user.name)
   ]);
   if (!user) {
     redirect("/login");
@@ -57,6 +59,7 @@ export default async function AccountSettingsPage({
       </div>
       <AccountSettingsForm
         name={user.name ?? ""}
+        username={username}
         email={user.email}
         image={
           user.candidateProfile?.photoAsset && !user.candidateProfile.photoAsset.deletedAt

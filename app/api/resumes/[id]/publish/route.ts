@@ -10,6 +10,7 @@ import {
 } from "@/lib/resume-share";
 import { createResumeShareSlug } from "@/lib/resume-share-server";
 import { resumeDataSchema } from "@/schemas/resume";
+import { ensureUserUsername } from "@/lib/username";
 
 export const runtime = "nodejs";
 
@@ -44,31 +45,43 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const snapshot = buildResumeShareSnapshot(data.data, parsed.data.visibility) as unknown as Prisma.InputJsonValue;
-  const share = resume.share
-    ? await prisma.resumeShare.update({
-        where: { resumeId: resume.id },
-        data: {
-          title: resume.title,
-          layout: resume.layout,
-          snapshot,
-          isActive: true,
-          allowDownload: parsed.data.allowDownload,
-          expiresAt
-        }
-      })
-    : await prisma.resumeShare.create({
-        data: {
-          resumeId: resume.id,
-          slug: await getUniqueSlug(),
-          title: resume.title,
-          layout: resume.layout,
-          snapshot,
-          allowDownload: parsed.data.allowDownload,
-          expiresAt
-        }
+  const username = await ensureUserUsername(session.user.id, session.user.name);
+  const share = await prisma.$transaction(async (tx) => {
+    if (parsed.data.useUsernamePath) {
+      await tx.resumeShare.updateMany({
+        where: { permanentUserId: session.user.id },
+        data: { permanentUserId: null }
       });
+    }
 
-  return NextResponse.json({ share: serializeShare(share) });
+    return resume.share
+      ? tx.resumeShare.update({
+          where: { resumeId: resume.id },
+          data: {
+            title: resume.title,
+            layout: resume.layout,
+            snapshot,
+            isActive: true,
+            allowDownload: parsed.data.allowDownload,
+            permanentUserId: parsed.data.useUsernamePath ? session.user.id : null,
+            expiresAt
+          }
+        })
+      : tx.resumeShare.create({
+          data: {
+            resumeId: resume.id,
+            slug: await getUniqueSlug(),
+            title: resume.title,
+            layout: resume.layout,
+            snapshot,
+            allowDownload: parsed.data.allowDownload,
+            permanentUserId: parsed.data.useUsernamePath ? session.user.id : null,
+            expiresAt
+          }
+        });
+  });
+
+  return NextResponse.json({ share: serializeShare(share, username) });
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -111,19 +124,34 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     snapshot = buildResumeShareSnapshot(data.data, visibility) as unknown as Prisma.InputJsonValue;
   }
 
-  const share = await prisma.resumeShare.update({
-    where: { resumeId: resume.id },
-    data: {
-      title: snapshot ? resume.title : undefined,
-      layout: snapshot ? resume.layout : undefined,
-      snapshot,
-      slug: parsed.data.rotate ? await getUniqueSlug() : undefined,
-      allowDownload: parsed.data.allowDownload,
-      expiresAt: parsed.data.expiresAt === undefined ? undefined : expiresAt
+  const username = await ensureUserUsername(session.user.id, session.user.name);
+  const share = await prisma.$transaction(async (tx) => {
+    if (parsed.data.useUsernamePath) {
+      await tx.resumeShare.updateMany({
+        where: { permanentUserId: session.user.id },
+        data: { permanentUserId: null }
+      });
     }
+
+    return tx.resumeShare.update({
+      where: { resumeId: resume.id },
+      data: {
+        title: snapshot ? resume.title : undefined,
+        layout: snapshot ? resume.layout : undefined,
+        snapshot,
+        slug: parsed.data.rotate ? await getUniqueSlug() : undefined,
+        permanentUserId: parsed.data.useUsernamePath === undefined
+          ? undefined
+          : parsed.data.useUsernamePath
+            ? session.user.id
+            : null,
+        allowDownload: parsed.data.allowDownload,
+        expiresAt: parsed.data.expiresAt === undefined ? undefined : expiresAt
+      }
+    });
   });
 
-  return NextResponse.json({ share: serializeShare(share) });
+  return NextResponse.json({ share: serializeShare(share, username) });
 }
 
 export async function DELETE(_: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -169,6 +197,7 @@ function parseExpiry(value: string | null | undefined) {
 
 function serializeShare(share: {
   slug: string;
+  permanentUserId: string | null;
   isActive: boolean;
   allowDownload: boolean;
   expiresAt: Date | null;
@@ -178,9 +207,11 @@ function serializeShare(share: {
   lastViewedAt: Date | null;
   snapshot: unknown;
   layout: string;
-}) {
+}, username: string) {
   return {
     slug: share.slug,
+    username,
+    useUsernamePath: Boolean(share.permanentUserId),
     isActive: share.isActive,
     allowDownload: share.allowDownload,
     expiresAt: share.expiresAt,

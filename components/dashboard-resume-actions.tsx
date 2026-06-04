@@ -10,9 +10,11 @@ import { ResumeShareControls, type ResumeShareSummary } from "@/components/resum
 
 export function DashboardResumeActions({
   resumeId,
+  username,
   share
 }: {
   resumeId: string;
+  username: string;
   share?: ResumeShareSummary | null;
 }) {
   const router = useRouter();
@@ -77,7 +79,7 @@ export function DashboardResumeActions({
         <Button type="button" variant="outline" onClick={updateProfile}>
           <RefreshCw className="h-4 w-4" /> Update Profile
         </Button>
-        <ResumeShareControls resumeId={resumeId} initialShare={share} />
+        <ResumeShareControls resumeId={resumeId} username={username} initialShare={share} />
         <Button type="button" variant="ghost" disabled={isPending} onClick={archiveResume}>
           <Trash2 className="h-4 w-4" />
           Archive

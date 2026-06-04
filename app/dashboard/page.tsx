@@ -11,6 +11,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ResumeData } from "@/types/resume";
 import { parseResumeShareVisibility } from "@/lib/resume-share";
+import { ensureUserUsername } from "@/lib/username";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
+  const username = await ensureUserUsername(session.user.id, session.user.name);
   const [resumes, coverLetters] = await Promise.all([
     prisma.resume.findMany({
       where: { userId: session.user.id, isArchived: false },
@@ -143,8 +145,11 @@ export default async function DashboardPage() {
               ) : null}
               <DashboardResumeActions
                 resumeId={resume.id}
+                username={username}
                 share={resume.share ? {
                   slug: resume.share.slug,
+                  username,
+                  useUsernamePath: Boolean(resume.share.permanentUserId),
                   isActive: resume.share.isActive,
                   allowDownload: resume.share.allowDownload,
                   expiresAt: resume.share.expiresAt?.toISOString() ?? null,

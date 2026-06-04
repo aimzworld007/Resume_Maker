@@ -9,6 +9,7 @@ import { z } from "zod";
 import { sendWelcomeEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { authSecret } from "@/lib/env";
+import { ensureUserUsername } from "@/lib/username";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
@@ -76,6 +77,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async createUser({ user }) {
       if (!user.email) return;
 
+      await ensureUserUsername(user.id!, user.name);
       await sendWelcomeEmail({
         email: user.email,
         name: user.name ?? "there"

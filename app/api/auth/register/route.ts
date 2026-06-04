@@ -5,6 +5,7 @@ import { sendWelcomeEmail } from "@/lib/email";
 import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
+import { createUniqueUsername } from "@/lib/username";
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters.").max(120),
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
     const user = await prisma.user.create({
       data: {
         name: parsed.data.name,
+        username: await createUniqueUsername(parsed.data.name),
         email,
         passwordHash: await hashPassword(parsed.data.password),
         subscriptions: {

@@ -29,7 +29,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     }
   });
 
-  if (!share || !isResumeShareAvailable(share)) {
+  if (!share || share.permanentUserId || !isResumeShareAvailable(share)) {
     return NextResponse.json({ error: "This CV is unavailable." }, { status: 404 });
   }
   if (!share.allowDownload) {

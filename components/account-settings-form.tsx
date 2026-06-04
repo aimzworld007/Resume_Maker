@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 
 type AccountSettingsFormProps = {
   name: string;
+  username: string;
   email: string;
   image: string;
   hasPassword: boolean;
@@ -24,6 +25,7 @@ async function readMessage(response: Response, fallback: string) {
 
 export function AccountSettingsForm(props: AccountSettingsFormProps) {
   const [name, setName] = useState(props.name);
+  const [username, setUsername] = useState(props.username);
   const [email, setEmail] = useState("");
   const [photo, setPhoto] = useState(props.image);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -66,6 +68,24 @@ export function AccountSettingsForm(props: AccountSettingsFormProps) {
         return;
       }
       setMessage("Verification link sent to the new email address.");
+    });
+  }
+
+  function updateUsername(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    startTransition(async () => {
+      const response = await fetch("/api/account/username", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username })
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        setMessage(body?.error ?? "Unable to update username.");
+        return;
+      }
+      setUsername(body.user.username);
+      setMessage("Permanent public link username updated.");
     });
   }
 
@@ -188,6 +208,34 @@ export function AccountSettingsForm(props: AccountSettingsFormProps) {
               <Input id="account-name" value={name} onChange={(event) => setName(event.target.value)} minLength={2} required />
             </div>
             <Button type="submit" disabled={isPending}>Save Name</Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Public Link Username</CardTitle>
+          <CardDescription>
+            Use this for a permanent public CV link such as domain.com/{username}. Changing it will break the previous permanent link.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="space-y-4" onSubmit={updateUsername}>
+            <div className="grid gap-2">
+              <Label htmlFor="account-username">Username</Label>
+              <Input
+                id="account-username"
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                minLength={3}
+                maxLength={30}
+                autoCapitalize="none"
+                autoCorrect="off"
+                required
+              />
+              <p className="text-xs text-muted-foreground">Use 3 to 30 lowercase letters, numbers, or hyphens.</p>
+            </div>
+            <Button type="submit" disabled={isPending}>Save Username</Button>
           </form>
         </CardContent>
       </Card>

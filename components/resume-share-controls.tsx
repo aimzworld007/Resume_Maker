@@ -14,6 +14,8 @@ import {
 
 export type ResumeShareSummary = {
   slug: string;
+  username: string;
+  useUsernamePath: boolean;
   isActive: boolean;
   allowDownload: boolean;
   expiresAt: string | null;
@@ -39,9 +41,11 @@ const privacyFields: Array<{
 
 export function ResumeShareControls({
   resumeId,
+  username,
   initialShare
 }: {
   resumeId: string;
+  username: string;
   initialShare?: ResumeShareSummary | null;
 }) {
   const router = useRouter();
@@ -51,6 +55,7 @@ export function ResumeShareControls({
     initialShare?.visibility ?? defaultResumeShareVisibility
   );
   const [allowDownload, setAllowDownload] = useState(initialShare?.allowDownload ?? true);
+  const [useUsernamePath, setUseUsernamePath] = useState(initialShare?.useUsernamePath ?? false);
   const [expiryDate, setExpiryDate] = useState(toDateInput(initialShare?.expiresAt));
   const [origin, setOrigin] = useState("");
   const [isBusy, setIsBusy] = useState(false);
@@ -60,6 +65,7 @@ export function ResumeShareControls({
     setShare(initialShare ?? null);
     setVisibility(initialShare?.visibility ?? defaultResumeShareVisibility);
     setAllowDownload(initialShare?.allowDownload ?? true);
+    setUseUsernamePath(initialShare?.useUsernamePath ?? false);
     setExpiryDate(toDateInput(initialShare?.expiresAt));
   }, [initialShare]);
 
@@ -69,13 +75,14 @@ export function ResumeShareControls({
 
   const isPublished = Boolean(share?.isActive);
   const isExpired = Boolean(share?.expiresAt && new Date(share.expiresAt).getTime() <= Date.now());
-  const publicPath = share ? `/cv/${share.slug}` : "";
+  const publicPath = share ? (share.useUsernamePath ? `/${share.username}` : `/cv/${share.slug}`) : "";
   const publicUrl = share ? `${origin}${publicPath}` : "";
 
   async function publish() {
     await runRequest("POST", {
       visibility,
       allowDownload,
+      useUsernamePath,
       expiresAt: toExpiryIso(expiryDate)
     }, "CV published. Your public link is ready.");
   }
@@ -84,6 +91,7 @@ export function ResumeShareControls({
     await runRequest("PATCH", {
       visibility,
       allowDownload,
+      useUsernamePath,
       expiresAt: toExpiryIso(expiryDate),
       updateSnapshot: true
     }, "Published version updated from your latest saved CV.");
@@ -92,6 +100,7 @@ export function ResumeShareControls({
   async function saveSettings() {
     await runRequest("PATCH", {
       allowDownload,
+      useUsernamePath,
       expiresAt: toExpiryIso(expiryDate)
     }, "Public link settings saved.");
   }
@@ -124,7 +133,8 @@ export function ResumeShareControls({
 
   async function copyLink() {
     if (!share) return;
-    const url = `${window.location.origin}/cv/${share.slug}`;
+    const path = share.useUsernamePath ? `/${share.username}` : `/cv/${share.slug}`;
+    const url = `${window.location.origin}${path}`;
     try {
       await navigator.clipboard.writeText(url);
       setMessage("Public link copied.");
@@ -186,6 +196,9 @@ export function ResumeShareControls({
                     {share.viewCount.toLocaleString()} public {share.viewCount === 1 ? "view" : "views"}
                     {share.lastViewedAt ? ` · Last viewed ${new Date(share.lastViewedAt).toLocaleDateString()}` : ""}
                   </p>
+                  <p className="mt-1 text-xs font-medium text-primary">
+                    {share.useUsernamePath ? "Permanent username link" : "Random share link"}
+                  </p>
                 </div>
                 {isPublished && !isExpired ? <Eye className="h-5 w-5 text-primary" /> : <EyeOff className="h-5 w-5 text-muted-foreground" />}
               </div>
@@ -234,6 +247,20 @@ export function ResumeShareControls({
             <label className="flex items-start gap-3">
               <input
                 type="checkbox"
+                checked={useUsernamePath}
+                onChange={(event) => setUseUsernamePath(event.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-input accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-medium">Use permanent username link</span>
+                <span className="block text-xs text-muted-foreground">
+                  Publishes this CV at /{share?.username ?? username}. Only one CV can use your permanent link.
+                </span>
+              </span>
+            </label>
+            <label className="flex items-start gap-3">
+              <input
+                type="checkbox"
                 checked={allowDownload}
                 onChange={(event) => setAllowDownload(event.target.checked)}
                 className="mt-1 h-4 w-4 rounded border-input accent-primary"
@@ -275,10 +302,12 @@ export function ResumeShareControls({
                 <Button type="button" variant="outline" onClick={saveSettings} disabled={isBusy}>
                   Save Settings
                 </Button>
-                <Button type="button" variant="outline" onClick={rotateLink} disabled={isBusy}>
-                  <RotateCw className="h-4 w-4" />
-                  Rotate Link
-                </Button>
+                {!share?.useUsernamePath ? (
+                  <Button type="button" variant="outline" onClick={rotateLink} disabled={isBusy}>
+                    <RotateCw className="h-4 w-4" />
+                    Rotate Link
+                  </Button>
+                ) : null}
                 <Button type="button" variant="ghost" onClick={unpublish} disabled={isBusy}>
                   <EyeOff className="h-4 w-4" />
                   Unpublish
