@@ -1,0 +1,57 @@
+<svg width="720" height="220" viewBox="0 0 720 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">BuildCV.online AI Resume Builder Logo</title>
+  <desc id="desc">Modern logo for BuildCV.online featuring a resume document, AI sparkle, ATS check, and brand text.</desc>
+
+  <defs>
+    <linearGradient id="brandGradient" x1="38" y1="28" x2="205" y2="190" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="0.55" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="textGradient" x1="240" y1="68" x2="565" y2="121" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111827"/>
+      <stop offset="1" stop-color="#1F2937"/>
+    </linearGradient>
+    <filter id="softShadow" x="0" y="0" width="240" height="220" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#111827" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <!-- Icon background -->
+  <rect x="34" y="28" width="164" height="164" rx="42" fill="url(#brandGradient)" filter="url(#softShadow)"/>
+
+  <!-- Resume document -->
+  <path d="M91 62H145L171 88V154C171 165.046 162.046 174 151 174H91C79.9543 174 71 165.046 71 154V82C71 70.9543 79.9543 62 91 62Z" fill="white"/>
+  <path d="M145 62V82C145 88.6274 150.373 94 157 94H171" fill="#DBEAFE"/>
+
+  <!-- Resume lines -->
+  <rect x="92" y="103" width="58" height="7" rx="3.5" fill="#2563EB"/>
+  <rect x="92" y="121" width="42" height="6" rx="3" fill="#93C5FD"/>
+  <rect x="92" y="137" width="64" height="6" rx="3" fill="#93C5FD"/>
+
+  <!-- ATS check circle -->
+  <circle cx="153" cy="153" r="24" fill="#10B981"/>
+  <path d="M141.5 153.5L149.5 161.5L164.5 144.5" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- AI sparkle -->
+  <path d="M77 55L83 70L98 76L83 82L77 97L71 82L56 76L71 70L77 55Z" fill="#FDE68A"/>
+  <path d="M177 43L181 53L191 57L181 61L177 71L173 61L163 57L173 53L177 43Z" fill="#E0F2FE"/>
+
+  <!-- Brand text -->
+  <text x="238" y="102" font-family="Inter, Arial, Helvetica, sans-serif" font-size="52" font-weight="800" fill="url(#textGradient)">
+    BuildCV<tspan fill="#2563EB">.online</tspan>
+  </text>
+
+  <!-- Tagline -->
+  <text x="241" y="136" font-family="Inter, Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="1.8" fill="#4B5563">
+    AI RESUME BUILDER
+  </text>
+  <circle cx="465" cy="129" r="4" fill="#CBD5E1"/>
+  <text x="480" y="136" font-family="Inter, Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="1.8" fill="#4B5563">
+    COVER LETTER
+  </text>
+  <circle cx="644" cy="129" r="4" fill="#CBD5E1"/>
+  <text x="241" y="166" font-family="Inter, Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="1.8" fill="#4B5563">
+    ATS CHECKER
+  </text>
+</svg>

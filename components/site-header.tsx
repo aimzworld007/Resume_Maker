@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { FileText } from "lucide-react";
 import { getOptionalSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -11,9 +10,13 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <FileText className="h-5 w-5 text-primary" />
-          AI Resume Builder
+        <Link href="/" className="rounded-md bg-white px-1 py-0.5" aria-label="BuildCV.online home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/buildcv-online-logo.svg"
+            alt="BuildCV.online"
+            className="h-10 w-auto max-w-[180px] sm:max-w-[220px]"
+          />
         </Link>
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
           <Link href="/templates">Templates</Link>

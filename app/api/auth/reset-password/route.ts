@@ -1,6 +1,6 @@
-import { compare, hash } from "bcryptjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { hashPassword, hashPasswordResetToken } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -23,22 +23,15 @@ export async function POST(request: Request) {
   }
 
   const email = parsed.data.email.toLowerCase();
-  const tokens = await prisma.passwordResetToken.findMany({
+  const token = await prisma.passwordResetToken.findFirst({
     where: {
       email,
+      tokenHash: hashPasswordResetToken(parsed.data.token),
       usedAt: null,
       expires: { gt: new Date() }
-    },
-    orderBy: { createdAt: "desc" }
+    }
   });
 
-  let token: (typeof tokens)[number] | undefined;
-  for (const candidate of tokens) {
-    if (await compare(parsed.data.token, candidate.tokenHash)) {
-      token = candidate;
-      break;
-    }
-  }
   if (!token) {
     return NextResponse.json({ error: "Invalid or expired token." }, { status: 400 });
   }
@@ -46,7 +39,7 @@ export async function POST(request: Request) {
   await prisma.$transaction([
     prisma.user.update({
       where: { email },
-      data: { passwordHash: await hash(parsed.data.password, 12) }
+      data: { passwordHash: await hashPassword(parsed.data.password) }
     }),
     prisma.passwordResetToken.update({
       where: { id: token.id },

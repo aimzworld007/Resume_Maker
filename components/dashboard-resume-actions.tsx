@@ -12,6 +12,7 @@ export function DashboardResumeActions({ resumeId }: { resumeId: string }) {
   const [isPending, startTransition] = useTransition();
   const [isDownloading, setIsDownloading] = useState(false);
   const [isPdfThankYouOpen, setIsPdfThankYouOpen] = useState(false);
+  const [pdfError, setPdfError] = useState("");
 
   function archiveResume() {
     startTransition(async () => {
@@ -23,18 +24,26 @@ export function DashboardResumeActions({ resumeId }: { resumeId: string }) {
   }
 
   async function downloadPdf() {
+    setPdfError("");
     setIsDownloading(true);
     try {
       const response = await fetch(`/api/resumes/${resumeId}/pdf`);
-      if (!response.ok) return;
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setPdfError(typeof body?.error === "string" ? body.error : "Unable to generate the PDF. Please try again.");
+        return;
+      }
+
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = "resume.pdf";
+      anchor.download = getDownloadFilename(response.headers.get("content-disposition"));
       anchor.click();
       URL.revokeObjectURL(url);
       setIsPdfThankYouOpen(true);
+    } catch {
+      setPdfError("Unable to generate the PDF. Please check your connection and try again.");
     } finally {
       setIsDownloading(false);
     }
@@ -55,6 +64,20 @@ export function DashboardResumeActions({ resumeId }: { resumeId: string }) {
           Archive
         </Button>
       </div>
+      {pdfError ? <p className="mt-2 text-sm text-destructive">{pdfError}</p> : null}
     </>
   );
+}
+
+function getDownloadFilename(contentDisposition: string | null) {
+  const utf8Match = contentDisposition?.match(/filename\*=UTF-8''([^;]+)/i);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1]);
+    } catch {
+      return utf8Match[1];
+    }
+  }
+
+  return contentDisposition?.match(/filename="?([^";]+)"?/i)?.[1] ?? "resume.pdf";
 }

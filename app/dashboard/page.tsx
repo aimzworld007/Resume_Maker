@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FileText, FolderOpen, Plus, Sparkles } from "lucide-react";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard-shell";
+import { DashboardDraftImporter } from "@/components/dashboard-draft-importer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DashboardResumeActions } from "@/components/dashboard-resume-actions";
@@ -38,6 +39,7 @@ export default async function DashboardPage() {
 
   return (
     <DashboardShell>
+      <DashboardDraftImporter />
       <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <p className="text-sm text-muted-foreground">Dashboard</p>

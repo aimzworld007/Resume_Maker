@@ -683,19 +683,30 @@ export function ResumeBuilder({
       return;
     }
 
-    const response = await fetch("/api/resumes/pdf", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: form.getValues("data"), layout })
-    });
-    const blob = await response.blob();
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = buildResumePdfFilename(form.getValues("data") as ResumeData);
-    anchor.click();
-    URL.revokeObjectURL(url);
-    setIsPdfThankYouOpen(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/resumes/pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: form.getValues("data"), layout })
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setMessage(typeof body?.error === "string" ? body.error : "Unable to generate the PDF. Please try again.");
+        return;
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = buildResumePdfFilename(form.getValues("data") as ResumeData);
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setIsPdfThankYouOpen(true);
+    } catch {
+      setMessage("Unable to generate the PDF. Please check your connection and try again.");
+    }
   }
 
   return (

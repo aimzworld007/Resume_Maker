@@ -1,6 +1,8 @@
-import { hash } from "bcryptjs";
-import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
+import { sendWelcomeEmail } from "@/lib/email";
+import { hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -30,25 +32,34 @@ export async function POST(request: Request) {
   }
 
   const email = parsed.data.email.toLowerCase();
-  const exists = await prisma.user.findUnique({ where: { email } });
-  if (exists) {
-    return NextResponse.json({ error: "Email is already registered." }, { status: 409 });
-  }
-
-  const user = await prisma.user.create({
-    data: {
-      name: parsed.data.name,
-      email,
-      passwordHash: await hash(parsed.data.password, 12),
-      subscriptions: {
-        create: {
-          plan: "FREE",
-          status: "ACTIVE"
+  try {
+    const user = await prisma.user.create({
+      data: {
+        name: parsed.data.name,
+        email,
+        passwordHash: await hashPassword(parsed.data.password),
+        subscriptions: {
+          create: {
+            plan: "FREE",
+            status: "ACTIVE"
+          }
         }
-      }
-    },
-    select: { id: true, email: true, name: true }
-  });
+      },
+      select: { id: true, email: true, name: true }
+    });
 
-  return NextResponse.json({ user }, { status: 201 });
+    after(() =>
+      sendWelcomeEmail({ email: user.email, name: user.name ?? "there" }).catch((error) => {
+        console.error("Failed to send welcome email", error);
+      })
+    );
+
+    return NextResponse.json({ user }, { status: 201 });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return NextResponse.json({ error: "Email is already registered." }, { status: 409 });
+    }
+
+    throw error;
+  }
 }

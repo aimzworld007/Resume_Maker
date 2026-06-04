@@ -2,10 +2,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { renderResumePdf } from "@/lib/pdf";
 import { prisma } from "@/lib/prisma";
+import { parseSavedResumeForPdf } from "@/lib/resume-pdf";
 import { buildResumePdfFilename } from "@/lib/resume-title";
-import { ResumeData, ResumeLayout, resumeLayoutValues } from "@/types/resume";
-
-const layouts: readonly ResumeLayout[] = resumeLayoutValues;
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -20,13 +18,19 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
 
   if (!resume) return NextResponse.json({ error: "Not found." }, { status: 404 });
 
-  const layout = layouts.includes(resume.layout as ResumeLayout) ? (resume.layout as ResumeLayout) : "modern";
-  const data = resume.data as ResumeData;
-  const stream = await renderResumePdf(data, layout);
+  const parsed = parseSavedResumeForPdf(resume.data, resume.layout);
+  if (!parsed) {
+    return NextResponse.json(
+      { error: "This saved resume contains invalid data. Open it in the builder, correct the highlighted fields, and save it again." },
+      { status: 422 }
+    );
+  }
+
+  const stream = await renderResumePdf(parsed.data, parsed.layout);
   return new Response(stream as unknown as BodyInit, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${buildResumePdfFilename(data)}"`
+      "Content-Disposition": `attachment; filename="${buildResumePdfFilename(parsed.data)}"`
     }
   });
 }

@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
-import { hash } from "bcryptjs";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
+import { sendPasswordResetEmail } from "@/lib/email";
+import { hashPasswordResetToken } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -29,10 +30,16 @@ export async function POST(request: Request) {
     await prisma.passwordResetToken.create({
       data: {
         email,
-        tokenHash: await hash(token, 12),
+        tokenHash: hashPasswordResetToken(token),
         expires: new Date(Date.now() + 1000 * 60 * 30)
       }
     });
+
+    after(() =>
+      sendPasswordResetEmail({ email, token }).catch((error) => {
+        console.error("Failed to send password reset email", error);
+      })
+    );
   }
 
   return NextResponse.json({

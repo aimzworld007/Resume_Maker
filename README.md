@@ -46,7 +46,7 @@ The application and PostgreSQL resource should be in the same Coolify project/en
 2. Select the **Dockerfile** build pack.
 3. Set the Dockerfile location to `/Dockerfile`.
 4. Set **Port Exposes** to `3000`.
-5. Add your custom domain, for example `https://resume.example.com`.
+5. Add your custom domain: `https://buildcv.online`.
 6. Enable health checks. The Dockerfile health check uses `/api/health`.
 
 The container applies `prisma migrate deploy` and runs the idempotent seed script before starting Next.js. This creates or updates bundled templates and feature flags on each deployment.
@@ -61,8 +61,8 @@ Required variables:
 NODE_ENV=production
 DATABASE_URL=postgresql://USER:PASSWORD@POSTGRES_INTERNAL_HOST:5432/ai_resume_builder
 AUTH_SECRET=replace-with-a-long-random-secret
-AUTH_URL=https://resume.example.com
-NEXT_PUBLIC_APP_URL=https://resume.example.com
+AUTH_URL=https://buildcv.online
+NEXT_PUBLIC_APP_URL=https://buildcv.online
 RUN_DATABASE_MIGRATIONS=true
 SEED_DATABASE=true
 ```
@@ -82,13 +82,13 @@ In Coolify, leave **Build Variable** disabled for runtime secrets. Enabling it c
 For Google OAuth, use this callback URL:
 
 ```text
-https://resume.example.com/api/auth/callback/google
+https://buildcv.online/api/auth/callback/google
 ```
 
 For Stripe webhooks, use:
 
 ```text
-https://resume.example.com/api/payments/webhook
+https://buildcv.online/api/payments/webhook
 ```
 
 CV uploads support files up to 8 MB. Coolify's proxy normally handles this, but increase any custom proxy upload limit if you have changed the default.
@@ -98,7 +98,7 @@ CV uploads support files up to 8 MB. Coolify's proxy normally handles this, but 
 Deploy the application after the PostgreSQL resource is running. A healthy deployment should return:
 
 ```text
-https://resume.example.com/api/health
+https://buildcv.online/api/health
 ```
 
 with:
@@ -108,3 +108,32 @@ with:
 ```
 
 If the application does not become healthy, check the container logs for missing `DATABASE_URL`, missing `AUTH_SECRET`, or PostgreSQL connection errors.
+
+## Transactional Email
+
+The app sends password reset and welcome emails through SMTP. Resend is a good fit for this setup:
+
+1. Add and verify the sending subdomain `notifications.buildcv.online` in Resend.
+2. Publish the SPF and DKIM DNS records shown by Resend.
+3. Create a Resend API key and set these runtime variables in Coolify:
+
+```env
+SMTP_HOST=smtp.resend.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=resend
+SMTP_PASSWORD=re_your_api_key
+EMAIL_FROM=BuildCV <no-reply@notifications.buildcv.online>
+EMAIL_REPLY_TO=support@buildcv.online
+```
+
+4. Add a DMARC TXT record for the sending domain, starting with a monitoring policy:
+
+```text
+Name: _dmarc.notifications.buildcv.online
+Value: v=DMARC1; p=none; rua=mailto:support@buildcv.online;
+```
+
+5. Redeploy the app, register a test account, and request a password reset. Check that both messages arrive and that SPF, DKIM, and DMARC pass in the received message headers.
+
+Use an address on the verified sending domain for `EMAIL_FROM`. Keep `SMTP_PASSWORD` as a runtime secret, not a build variable.
