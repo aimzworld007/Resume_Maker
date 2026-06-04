@@ -1,1 +1,1 @@
-export const donateUrl = "https://buymeacoffee.com/aimzworld007";
+export const donateUrl = "https://pay.ziina.com/aimzworld007";
