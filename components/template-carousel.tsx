@@ -69,7 +69,7 @@ export function TemplateCarousel({
       <div className="relative overflow-hidden rounded-xl border bg-gradient-to-br from-secondary/70 via-background to-primary/5 px-4 py-5 shadow-inner">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-background/90 to-transparent" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-background/90 to-transparent" />
-        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[calc(50%-88px)] pb-2 pt-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[calc(50%_-_88px)] pb-2 pt-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {templates.map((template, index) => {
             const active = template.id === selectedTemplate.id;
             const layout = getLayoutForTemplate(template.slug);
