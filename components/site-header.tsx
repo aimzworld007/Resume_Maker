@@ -16,8 +16,8 @@ export async function SiteHeader() {
         </Link>
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
           <Link href="/templates">Templates</Link>
-          <a href={donateUrl} target="_blank" rel="noreferrer">Donate</a>
           <Link href="/builder">Builder</Link>
+          <a href={donateUrl} target="_blank" rel="noreferrer">Donate</a>
         </nav>
         <div className="flex items-center gap-2">
           <Button asChild variant="ghost" size="icon" title="Theme">
@@ -28,6 +28,9 @@ export async function SiteHeader() {
           </Button>
           <Button asChild variant="outline" size="sm">
             <Link href={session ? "/dashboard" : "/login"}>{session ? "Dashboard" : "Login"}</Link>
+          </Button>
+          <Button asChild size="sm" className="hidden sm:inline-flex">
+            <Link href="/builder">Build Resume</Link>
           </Button>
         </div>
       </div>
