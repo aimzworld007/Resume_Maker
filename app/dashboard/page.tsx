@@ -10,6 +10,7 @@ import { DashboardResumeTools } from "@/components/dashboard-resume-tools";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ResumeData } from "@/types/resume";
+import { parseResumeShareVisibility } from "@/lib/resume-share";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export default async function DashboardPage() {
       where: { userId: session.user.id, isArchived: false },
       include: {
         template: true,
+        share: true,
         atsReports: { orderBy: { createdAt: "desc" }, take: 1 }
       },
       orderBy: { updatedAt: "desc" }
@@ -122,7 +124,18 @@ export default async function DashboardPage() {
                   Latest ATS score: <span className="font-semibold">{resume.atsReports[0].score}</span>
                 </p>
               ) : null}
-              <DashboardResumeActions resumeId={resume.id} />
+              <DashboardResumeActions
+                resumeId={resume.id}
+                share={resume.share ? {
+                  slug: resume.share.slug,
+                  isActive: resume.share.isActive,
+                  allowDownload: resume.share.allowDownload,
+                  expiresAt: resume.share.expiresAt?.toISOString() ?? null,
+                  publishedAt: resume.share.publishedAt.toISOString(),
+                  updatedAt: resume.share.updatedAt.toISOString(),
+                  visibility: parseResumeShareVisibility(resume.share.snapshot)
+                } : null}
+              />
             </CardContent>
           </Card>
         ))}

@@ -215,10 +215,28 @@ model Resume {
   versions    ResumeVersion[]
   atsReports  AtsReport[]
   coverLetters CoverLetter[]
+  share       ResumeShare?
 
   @@index([userId, updatedAt])
   @@unique([userId, clientDraftId])
   @@map("resumes")
+}
+
+model ResumeShare {
+  id            String   @id @default(cuid())
+  resumeId      String   @unique
+  slug          String   @unique
+  title         String
+  layout        String
+  snapshot      Json
+  isActive      Boolean  @default(true)
+  allowDownload Boolean  @default(true)
+  publishedAt   DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  expiresAt     DateTime?
+  resume        Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@map("resume_shares")
 }
 
 model ResumeVersion {

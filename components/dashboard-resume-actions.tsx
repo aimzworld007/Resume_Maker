@@ -6,8 +6,15 @@ import { Download, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { PdfThankYouDialog } from "@/components/pdf-thank-you-dialog";
+import { ResumeShareControls, type ResumeShareSummary } from "@/components/resume-share-controls";
 
-export function DashboardResumeActions({ resumeId }: { resumeId: string }) {
+export function DashboardResumeActions({
+  resumeId,
+  share
+}: {
+  resumeId: string;
+  share?: ResumeShareSummary | null;
+}) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [isDownloading, setIsDownloading] = useState(false);
@@ -70,6 +77,7 @@ export function DashboardResumeActions({ resumeId }: { resumeId: string }) {
         <Button type="button" variant="outline" onClick={updateProfile}>
           <RefreshCw className="h-4 w-4" /> Update Profile
         </Button>
+        <ResumeShareControls resumeId={resumeId} initialShare={share} />
         <Button type="button" variant="ghost" disabled={isPending} onClick={archiveResume}>
           <Trash2 className="h-4 w-4" />
           Archive

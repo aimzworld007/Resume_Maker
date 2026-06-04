@@ -1,0 +1,302 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Calendar, Copy, Eye, EyeOff, Link2, RefreshCw, RotateCw, Share2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  defaultResumeShareVisibility,
+  type ResumeShareVisibility
+} from "@/lib/resume-share";
+
+export type ResumeShareSummary = {
+  slug: string;
+  isActive: boolean;
+  allowDownload: boolean;
+  expiresAt: string | null;
+  publishedAt: string;
+  updatedAt: string;
+  visibility: ResumeShareVisibility;
+};
+
+const privacyFields: Array<{
+  key: keyof ResumeShareVisibility;
+  label: string;
+  description: string;
+}> = [
+  { key: "phone", label: "Personal phone number", description: "Share only when you want visitors to call or message you." },
+  { key: "location", label: "Full address or location", description: "Your saved location may include a street address." },
+  { key: "dateOfBirth", label: "Date of birth", description: "Usually not needed for a public CV." },
+  { key: "passportNo", label: "Passport number", description: "Keep identity document numbers private." },
+  { key: "references", label: "References and contact details", description: "Ask references before sharing their information." },
+  { key: "signatureImage", label: "Signature image", description: "A signature image can be copied from a public page." }
+];
+
+export function ResumeShareControls({
+  resumeId,
+  initialShare
+}: {
+  resumeId: string;
+  initialShare?: ResumeShareSummary | null;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [share, setShare] = useState<ResumeShareSummary | null>(initialShare ?? null);
+  const [visibility, setVisibility] = useState<ResumeShareVisibility>(
+    initialShare?.visibility ?? defaultResumeShareVisibility
+  );
+  const [allowDownload, setAllowDownload] = useState(initialShare?.allowDownload ?? true);
+  const [expiryDate, setExpiryDate] = useState(toDateInput(initialShare?.expiresAt));
+  const [origin, setOrigin] = useState("");
+  const [isBusy, setIsBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    setShare(initialShare ?? null);
+    setVisibility(initialShare?.visibility ?? defaultResumeShareVisibility);
+    setAllowDownload(initialShare?.allowDownload ?? true);
+    setExpiryDate(toDateInput(initialShare?.expiresAt));
+  }, [initialShare]);
+
+  useEffect(() => {
+    setOrigin(window.location.origin);
+  }, []);
+
+  const isPublished = Boolean(share?.isActive);
+  const isExpired = Boolean(share?.expiresAt && new Date(share.expiresAt).getTime() <= Date.now());
+  const publicPath = share ? `/cv/${share.slug}` : "";
+  const publicUrl = share ? `${origin}${publicPath}` : "";
+
+  async function publish() {
+    await runRequest("POST", {
+      visibility,
+      allowDownload,
+      expiresAt: toExpiryIso(expiryDate)
+    }, "CV published. Your public link is ready.");
+  }
+
+  async function updatePublishedVersion() {
+    await runRequest("PATCH", {
+      visibility,
+      allowDownload,
+      expiresAt: toExpiryIso(expiryDate),
+      updateSnapshot: true
+    }, "Published version updated from your latest saved CV.");
+  }
+
+  async function saveSettings() {
+    await runRequest("PATCH", {
+      allowDownload,
+      expiresAt: toExpiryIso(expiryDate)
+    }, "Public link settings saved.");
+  }
+
+  async function rotateLink() {
+    if (!window.confirm("Rotate this public link? The current link will stop working immediately.")) return;
+    await runRequest("PATCH", { rotate: true }, "Public link rotated. Copy the new link before sharing.");
+  }
+
+  async function unpublish() {
+    if (!window.confirm("Unpublish this CV? Visitors using the current link will see an unavailable page.")) return;
+    setIsBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/resumes/${resumeId}/publish`, { method: "DELETE" });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        setMessage(body?.error ?? "Unable to unpublish this CV.");
+        return;
+      }
+      setShare((current) => current ? { ...current, isActive: false } : current);
+      setMessage("CV unpublished. The public page is now unavailable.");
+      router.refresh();
+    } catch {
+      setMessage("Unable to unpublish this CV. Please check your connection and try again.");
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function copyLink() {
+    if (!share) return;
+    const url = `${window.location.origin}/cv/${share.slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setMessage("Public link copied.");
+    } catch {
+      setMessage("Unable to copy automatically. Select the link and copy it manually.");
+    }
+  }
+
+  async function runRequest(method: "POST" | "PATCH", body: unknown, successMessage: string) {
+    setIsBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch(`/api/resumes/${resumeId}/publish`, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        setMessage(typeof result?.error === "string" ? result.error : "Unable to update public sharing.");
+        return;
+      }
+
+      setShare(normalizeShare(result.share));
+      setMessage(successMessage);
+      router.refresh();
+    } catch {
+      setMessage("Unable to update public sharing. Please check your connection and try again.");
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+        <Share2 className="h-4 w-4" />
+        {isPublished ? "Manage Link" : "Publish CV"}
+      </Button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
+          <div>
+            <DialogTitle className="text-xl">Public CV Sharing</DialogTitle>
+            <DialogDescription className="mt-1">
+              Publish a separate snapshot. Later edits to your saved CV stay private until you update the published version.
+            </DialogDescription>
+          </div>
+
+          {share ? (
+            <div className="space-y-3 rounded-lg border bg-secondary/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium">{isPublished && !isExpired ? "Public link active" : isExpired ? "Public link expired" : "Public link unpublished"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Last published update {new Date(share.updatedAt).toLocaleDateString()}
+                  </p>
+                </div>
+                {isPublished && !isExpired ? <Eye className="h-5 w-5 text-primary" /> : <EyeOff className="h-5 w-5 text-muted-foreground" />}
+              </div>
+              <div className="flex gap-2">
+                <Input value={publicUrl || publicPath} readOnly aria-label="Public CV link" />
+                <Button type="button" variant="outline" onClick={copyLink} disabled={!isPublished}>
+                  <Copy className="h-4 w-4" />
+                  Copy
+                </Button>
+              </div>
+              {isPublished ? (
+                <a href={publicPath} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+                  <Link2 className="h-4 w-4" />
+                  Open public page
+                </a>
+              ) : null}
+            </div>
+          ) : null}
+
+          <section className="space-y-3">
+            <div>
+              <h3 className="font-semibold">Visible fields checklist</h3>
+              <p className="text-sm text-muted-foreground">
+                Name, headline, email, summary, work history, education, skills, and other CV sections remain visible.
+              </p>
+            </div>
+            <div className="space-y-2">
+              {privacyFields.map((field) => (
+                <label key={field.key} className="flex cursor-pointer items-start gap-3 rounded-md border p-3">
+                  <input
+                    type="checkbox"
+                    checked={visibility[field.key]}
+                    onChange={(event) => setVisibility((current) => ({ ...current, [field.key]: event.target.checked }))}
+                    className="mt-1 h-4 w-4 rounded border-input accent-primary"
+                  />
+                  <span>
+                    <span className="block text-sm font-medium">{field.label}</span>
+                    <span className="block text-xs text-muted-foreground">{field.description}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <section className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2">
+            <label className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                checked={allowDownload}
+                onChange={(event) => setAllowDownload(event.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-input accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-medium">Allow PDF download</span>
+                <span className="block text-xs text-muted-foreground">Uses the same published snapshot as the public page.</span>
+              </span>
+            </label>
+            <div className="grid gap-2">
+              <Label htmlFor={`share-expiry-${resumeId}`} className="flex items-center gap-2">
+                <Calendar className="h-4 w-4" />
+                Optional expiry date
+              </Label>
+              <Input
+                id={`share-expiry-${resumeId}`}
+                type="date"
+                min={new Date().toISOString().slice(0, 10)}
+                value={expiryDate}
+                onChange={(event) => setExpiryDate(event.target.value)}
+              />
+            </div>
+          </section>
+
+          {message ? <p className="rounded-md bg-secondary p-3 text-sm">{message}</p> : null}
+
+          <div className="flex flex-wrap gap-2">
+            {!isPublished ? (
+              <Button type="button" onClick={publish} disabled={isBusy}>
+                <Share2 className="h-4 w-4" />
+                {share ? "Publish Again" : "Publish CV"}
+              </Button>
+            ) : (
+              <>
+                <Button type="button" onClick={updatePublishedVersion} disabled={isBusy}>
+                  <RefreshCw className="h-4 w-4" />
+                  Update Published Version
+                </Button>
+                <Button type="button" variant="outline" onClick={saveSettings} disabled={isBusy}>
+                  Save Settings
+                </Button>
+                <Button type="button" variant="outline" onClick={rotateLink} disabled={isBusy}>
+                  <RotateCw className="h-4 w-4" />
+                  Rotate Link
+                </Button>
+                <Button type="button" variant="ghost" onClick={unpublish} disabled={isBusy}>
+                  <EyeOff className="h-4 w-4" />
+                  Unpublish
+                </Button>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function toExpiryIso(value?: string | null) {
+  return value ? `${value}T23:59:59.000Z` : null;
+}
+
+function toDateInput(value?: string | null) {
+  return value ? value.slice(0, 10) : "";
+}
+
+function normalizeShare(value: ResumeShareSummary): ResumeShareSummary {
+  return {
+    ...value,
+    visibility: value.visibility ?? defaultResumeShareVisibility
+  };
+}
