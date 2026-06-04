@@ -42,6 +42,13 @@ export default async function PublicCvPage({ params }: { params: Promise<{ slug:
     return <UnavailableCv />;
   }
 
+  await prisma.$executeRaw`
+    UPDATE "resume_shares"
+    SET "viewCount" = "viewCount" + 1,
+        "lastViewedAt" = CURRENT_TIMESTAMP
+    WHERE "id" = ${share.id}
+  `;
+
   const data = await resolveResumeDataAssetsForPdf(snapshot.data, share.resume.userId);
 
   return (

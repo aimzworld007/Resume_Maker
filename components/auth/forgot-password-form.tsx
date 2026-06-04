@@ -1,22 +1,21 @@
 "use client";
 
 import { FormEvent, useState, useTransition } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function ForgotPasswordForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [devResetUrl, setDevResetUrl] = useState("");
   const [isPending, startTransition] = useTransition();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
-    setDevResetUrl("");
 
     startTransition(async () => {
       const response = await fetch("/api/auth/forgot-password", {
@@ -31,10 +30,9 @@ export function ForgotPasswordForm() {
         return;
       }
 
-      setMessage("If an account exists for that email, a password reset link has been sent.");
-      if (body.devResetToken) {
-        setDevResetUrl(`/reset-password?email=${encodeURIComponent(email)}&token=${encodeURIComponent(body.devResetToken)}`);
-      }
+      const params = new URLSearchParams({ email });
+      if (body.devResetOtp) params.set("otp", body.devResetOtp);
+      router.push(`/reset-password?${params.toString()}`);
     });
   }
 
@@ -57,13 +55,8 @@ export function ForgotPasswordForm() {
             />
           </div>
           {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
-          {devResetUrl ? (
-            <p className="text-sm">
-              Development only: <Link className="text-primary" href={devResetUrl}>open reset link</Link>
-            </p>
-          ) : null}
           <Button className="w-full" type="submit" disabled={isPending}>
-            {isPending ? "Sending..." : "Send Reset Link"}
+            {isPending ? "Sending..." : "Send Reset Code"}
           </Button>
         </form>
       </CardContent>

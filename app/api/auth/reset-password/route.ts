@@ -6,7 +6,7 @@ import { rateLimit } from "@/lib/rate-limit";
 
 const schema = z.object({
   email: z.string().email(),
-  token: z.string().min(32),
+  otp: z.string().regex(/^\d{6}$/, "Enter the six-digit code."),
   password: z.string().min(8).max(128)
 });
 
@@ -22,28 +22,35 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const email = parsed.data.email.toLowerCase();
+  const email = parsed.data.email.trim().toLowerCase();
+  const emailLimit = rateLimit(`reset:${email}`, 5, 10 * 60_000);
+  if (!emailLimit.ok) {
+    return NextResponse.json({ error: "Too many attempts. Request a new code." }, { status: 429 });
+  }
+
   const token = await prisma.passwordResetToken.findFirst({
     where: {
       email,
-      tokenHash: hashPasswordResetToken(parsed.data.token),
+      tokenHash: hashPasswordResetToken(parsed.data.otp),
       usedAt: null,
       expires: { gt: new Date() }
-    }
+    },
+    select: { id: true }
   });
 
   if (!token) {
-    return NextResponse.json({ error: "Invalid or expired token." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid or expired code." }, { status: 400 });
   }
 
+  const usedAt = new Date();
   await prisma.$transaction([
     prisma.user.update({
       where: { email },
       data: { passwordHash: await hashPassword(parsed.data.password) }
     }),
-    prisma.passwordResetToken.update({
-      where: { id: token.id },
-      data: { usedAt: new Date() }
+    prisma.passwordResetToken.updateMany({
+      where: { email, usedAt: null },
+      data: { usedAt }
     })
   ]);
 

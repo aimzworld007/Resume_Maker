@@ -6,6 +6,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { UserRole } from "@prisma/client";
 import { compare } from "bcryptjs";
 import { z } from "zod";
+import { sendWelcomeEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { authSecret } from "@/lib/env";
 
@@ -71,6 +72,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     error: "/login"
   },
   providers,
+  events: {
+    async createUser({ user }) {
+      if (!user.email) return;
+
+      await sendWelcomeEmail({
+        email: user.email,
+        name: user.name ?? "there"
+      }).catch((error) => {
+        console.error("Failed to send welcome email", error);
+      });
+    }
+  },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {

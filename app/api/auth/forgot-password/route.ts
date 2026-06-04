@@ -22,21 +22,32 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const email = parsed.data.email.toLowerCase();
+  const email = parsed.data.email.trim().toLowerCase();
+  const emailLimit = rateLimit(`forgot:${email}`, 3, 10 * 60_000);
+  if (!emailLimit.ok) {
+    return NextResponse.json({ error: "Too many requests." }, { status: 429 });
+  }
+
   const user = await prisma.user.findUnique({ where: { email } });
-  const token = crypto.randomBytes(32).toString("hex");
+  const otp = crypto.randomInt(100_000, 1_000_000).toString();
 
   if (user) {
-    await prisma.passwordResetToken.create({
-      data: {
-        email,
-        tokenHash: hashPasswordResetToken(token),
-        expires: new Date(Date.now() + 1000 * 60 * 30)
-      }
-    });
+    await prisma.$transaction([
+      prisma.passwordResetToken.updateMany({
+        where: { email, usedAt: null },
+        data: { usedAt: new Date() }
+      }),
+      prisma.passwordResetToken.create({
+        data: {
+          email,
+          tokenHash: hashPasswordResetToken(otp),
+          expires: new Date(Date.now() + 10 * 60_000)
+        }
+      })
+    ]);
 
     after(() =>
-      sendPasswordResetEmail({ email, token }).catch((error) => {
+      sendPasswordResetEmail({ email, otp }).catch((error) => {
         console.error("Failed to send password reset email", error);
       })
     );
@@ -44,6 +55,6 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     ok: true,
-    devResetToken: process.env.NODE_ENV === "development" ? token : undefined
+    devResetOtp: process.env.NODE_ENV === "development" && user ? otp : undefined
   });
 }

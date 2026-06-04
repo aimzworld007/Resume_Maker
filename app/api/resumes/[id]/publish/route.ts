@@ -174,6 +174,8 @@ function serializeShare(share: {
   expiresAt: Date | null;
   publishedAt: Date;
   updatedAt: Date;
+  viewCount: number;
+  lastViewedAt: Date | null;
   snapshot: unknown;
   layout: string;
 }) {
@@ -184,6 +186,8 @@ function serializeShare(share: {
     expiresAt: share.expiresAt,
     publishedAt: share.publishedAt,
     updatedAt: share.updatedAt,
+    viewCount: share.viewCount,
+    lastViewedAt: share.lastViewedAt,
     visibility: parseResumeShareSnapshot(share.snapshot, share.layout)?.visibility
   };
 }

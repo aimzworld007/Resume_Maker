@@ -4,15 +4,15 @@ import { SiteHeader } from "@/components/site-header";
 export default async function ResetPasswordPage({
   searchParams
 }: {
-  searchParams: Promise<{ email?: string; token?: string }>;
+  searchParams: Promise<{ email?: string; otp?: string }>;
 }) {
-  const { email = "", token = "" } = await searchParams;
+  const { email = "", otp = "" } = await searchParams;
 
   return (
     <div>
       <SiteHeader />
       <main className="mx-auto grid min-h-[calc(100vh-64px)] max-w-md content-center px-4 py-12">
-        <ResetPasswordForm email={email} token={token} />
+        <ResetPasswordForm email={email} initialOtp={otp} />
       </main>
     </div>
   );

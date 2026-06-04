@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText, FolderOpen, Plus, Sparkles } from "lucide-react";
+import { Eye, FileText, FolderOpen, Plus, Sparkles } from "lucide-react";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { DashboardDraftImporter } from "@/components/dashboard-draft-importer";
@@ -38,6 +38,7 @@ export default async function DashboardPage() {
     })
   ]);
   const latest = resumes[0]?.updatedAt;
+  const totalPublicViews = resumes.reduce((total, resume) => total + (resume.share?.viewCount ?? 0), 0);
 
   return (
     <DashboardShell>
@@ -53,7 +54,7 @@ export default async function DashboardPage() {
         </Button>
       </div>
 
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
+      <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
@@ -63,6 +64,17 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold">{resumes.length}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <Eye className="h-4 w-4" />
+              Public CV Views
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold">{totalPublicViews.toLocaleString()}</p>
           </CardContent>
         </Card>
         <Card>
@@ -119,6 +131,11 @@ export default async function DashboardPage() {
               <p className="text-sm text-muted-foreground">
                 Template: {resume.template?.name ?? "Default"} · {resume.layout} · Updated {resume.updatedAt.toLocaleDateString()}
               </p>
+              {resume.share ? (
+                <p className="rounded-md bg-secondary p-2 text-sm">
+                  Public CV views: <span className="font-semibold">{resume.share.viewCount.toLocaleString()}</span>
+                </p>
+              ) : null}
               {resume.atsReports[0] ? (
                 <p className="rounded-md bg-secondary p-2 text-sm">
                   Latest ATS score: <span className="font-semibold">{resume.atsReports[0].score}</span>
@@ -133,6 +150,8 @@ export default async function DashboardPage() {
                   expiresAt: resume.share.expiresAt?.toISOString() ?? null,
                   publishedAt: resume.share.publishedAt.toISOString(),
                   updatedAt: resume.share.updatedAt.toISOString(),
+                  viewCount: resume.share.viewCount,
+                  lastViewedAt: resume.share.lastViewedAt?.toISOString() ?? null,
                   visibility: parseResumeShareVisibility(resume.share.snapshot)
                 } : null}
               />

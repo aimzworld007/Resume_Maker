@@ -19,6 +19,8 @@ export type ResumeShareSummary = {
   expiresAt: string | null;
   publishedAt: string;
   updatedAt: string;
+  viewCount: number;
+  lastViewedAt: string | null;
   visibility: ResumeShareVisibility;
 };
 
@@ -179,6 +181,10 @@ export function ResumeShareControls({
                   <p className="text-sm font-medium">{isPublished && !isExpired ? "Public link active" : isExpired ? "Public link expired" : "Public link unpublished"}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Last published update {new Date(share.updatedAt).toLocaleDateString()}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {share.viewCount.toLocaleString()} public {share.viewCount === 1 ? "view" : "views"}
+                    {share.lastViewedAt ? ` · Last viewed ${new Date(share.lastViewedAt).toLocaleDateString()}` : ""}
                   </p>
                 </div>
                 {isPublished && !isExpired ? <Eye className="h-5 w-5 text-primary" /> : <EyeOff className="h-5 w-5 text-muted-foreground" />}

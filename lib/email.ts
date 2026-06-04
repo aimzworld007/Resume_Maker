@@ -59,19 +59,16 @@ async function sendMail(options: MailOptions) {
   });
 }
 
-export async function sendPasswordResetEmail(input: { email: string; token: string }) {
-  const resetUrl = new URL("/reset-password", getAppUrl());
-  resetUrl.searchParams.set("email", input.email);
-  resetUrl.searchParams.set("token", input.token);
-
+export async function sendPasswordResetEmail(input: { email: string; otp: string }) {
   await sendMail({
     to: input.email,
-    subject: "Reset your BuildCV password",
-    text: `Reset your BuildCV password using this link: ${resetUrl.toString()}\n\nThis link expires in 30 minutes. If you did not request it, you can ignore this email.`,
+    subject: "Your BuildCV password reset code",
+    text: `Your BuildCV password reset code is ${input.otp}.\n\nThis code expires in 10 minutes. If you did not request it, you can ignore this email.`,
     html: `
       <p>We received a request to reset your BuildCV password.</p>
-      <p><a href="${escapeHtml(resetUrl.toString())}">Reset your password</a></p>
-      <p>This link expires in 30 minutes. If you did not request it, you can ignore this email.</p>
+      <p>Your password reset code is:</p>
+      <p style="font-size: 28px; font-weight: 700; letter-spacing: 6px;">${escapeHtml(input.otp)}</p>
+      <p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>
     `
   });
 }

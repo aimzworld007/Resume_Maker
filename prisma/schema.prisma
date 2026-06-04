@@ -234,6 +234,8 @@ model ResumeShare {
   publishedAt   DateTime @default(now())
   updatedAt     DateTime @updatedAt
   expiresAt     DateTime?
+  viewCount     Int      @default(0)
+  lastViewedAt  DateTime?
   resume        Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
 
   @@map("resume_shares")

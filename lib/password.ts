@@ -8,7 +8,8 @@ export function hashPassword(password: string) {
 }
 
 export function hashPasswordResetToken(token: string) {
-  return crypto.createHash("sha256").update(token).digest("hex");
+  const secret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET ?? "development-password-reset-secret";
+  return crypto.createHmac("sha256", secret).update(token).digest("hex");
 }
 
 export function hashEmailChangeToken(token: string) {

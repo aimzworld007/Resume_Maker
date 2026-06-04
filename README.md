@@ -128,7 +128,7 @@ If the application does not become healthy, check the container logs for missing
 
 ## Transactional Email
 
-The app sends password reset and welcome emails through SMTP. Resend is a good fit for this setup:
+The app sends welcome emails and 10-minute password reset OTP codes through SMTP. Resend is a good fit for this setup:
 
 1. Add and verify the sending subdomain `notifications.buildcv.online` in Resend.
 2. Publish the SPF and DKIM DNS records shown by Resend.
@@ -151,6 +151,6 @@ Name: _dmarc.notifications.buildcv.online
 Value: v=DMARC1; p=none; rua=mailto:support@buildcv.online;
 ```
 
-5. Redeploy the app, register a test account, and request a password reset. Check that both messages arrive and that SPF, DKIM, and DMARC pass in the received message headers.
+5. Redeploy the app, register a test account, and request a password reset code. Check that both messages arrive and that SPF, DKIM, and DMARC pass in the received message headers.
 
 Use an address on the verified sending domain for `EMAIL_FROM`. Keep `SMTP_PASSWORD` as a runtime secret, not a build variable.
