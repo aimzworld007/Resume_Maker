@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getFeatureFlags, getUsageLimits } from "@/lib/edge-config";
 import { prisma } from "@/lib/prisma";
+import { assertResumePhotoOwnership, prepareResumeDataForStorage } from "@/lib/resume-assets";
 import { buildResumeTitle } from "@/lib/resume-title";
 import { localDraftImportSchema, localDraftSchema } from "@/schemas/resume";
 
@@ -37,6 +38,16 @@ export async function POST(request: Request) {
     }
 
     const draft = draftParse.data;
+    try {
+      await assertResumePhotoOwnership(draft.data, session.user.id);
+    } catch (error) {
+      skipped.push({
+        localId: draft.localId,
+        reason: error instanceof Error ? error.message : "Invalid profile photo."
+      });
+      continue;
+    }
+    const storedData = prepareResumeDataForStorage(draft.data);
     const template = draft.templateId
       ? await prisma.template.findUnique({ where: { id: draft.templateId } })
       : null;
@@ -58,14 +69,14 @@ export async function POST(request: Request) {
       const resume = await prisma.resume.update({
         where: { id: existing.id },
         data: {
-          title: buildResumeTitle(draft.data),
+          title: buildResumeTitle(storedData),
           templateId: template?.id ?? null,
           clientDraftId: draft.localId,
           layout: draft.layout,
-          data: draft.data,
+          data: storedData,
           versions: {
             create: {
-              data: draft.data,
+              data: storedData,
               layout: draft.layout,
               note: "Local draft import"
             }
@@ -81,13 +92,13 @@ export async function POST(request: Request) {
       data: {
         userId: session.user.id,
         clientDraftId: draft.localId,
-        title: buildResumeTitle(draft.data),
+        title: buildResumeTitle(storedData),
         templateId: template?.id ?? null,
         layout: draft.layout,
-        data: draft.data,
+        data: storedData,
         versions: {
           create: {
-            data: draft.data,
+            data: storedData,
             layout: draft.layout,
             note: "Local draft import"
           }

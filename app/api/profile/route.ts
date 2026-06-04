@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import {
+  assertResumePhotoOwnership,
+  getPhotoAssetId,
+  hydrateResumeDataAssets,
+  prepareResumeDataForStorage
+} from "@/lib/resume-assets";
 import { resumeDataSchema } from "@/schemas/resume";
 
 export async function GET() {
@@ -13,7 +19,17 @@ export async function GET() {
     where: { userId: session.user.id }
   });
 
-  return NextResponse.json({ profile });
+  if (!profile) {
+    return NextResponse.json({ profile: null });
+  }
+
+  const parsed = resumeDataSchema.safeParse(profile.data);
+  return NextResponse.json({
+    profile: {
+      ...profile,
+      data: parsed.success ? hydrateResumeDataAssets(parsed.data) : profile.data
+    }
+  });
 }
 
 export async function PUT(request: Request) {
@@ -27,23 +43,34 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
+  try {
+    await assertResumePhotoOwnership(parsed.data, session.user.id);
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid profile photo." }, { status: 400 });
+  }
+
+  const storedData = prepareResumeDataForStorage(parsed.data);
+  const photoAssetId = getPhotoAssetId(storedData.personalInfo.photo);
   const profile = await prisma.$transaction(async (transaction) => {
     const savedProfile = await transaction.candidateProfile.upsert({
       where: { userId: session.user.id },
       create: {
         userId: session.user.id,
-        data: parsed.data
+        data: storedData,
+        photoAssetId
       },
       update: {
-        data: parsed.data
+        data: storedData,
+        photoAssetId
       }
-    });
-    await transaction.user.update({
-      where: { id: session.user.id },
-      data: { image: parsed.data.personalInfo.photo || null }
     });
     return savedProfile;
   });
 
-  return NextResponse.json({ profile });
+  return NextResponse.json({
+    profile: {
+      ...profile,
+      data: hydrateResumeDataAssets(storedData)
+    }
+  });
 }

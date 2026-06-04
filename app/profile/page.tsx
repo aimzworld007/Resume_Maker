@@ -6,6 +6,7 @@ import { DashboardShell } from "@/components/dashboard-shell";
 import { auth } from "@/lib/auth";
 import { getRuntimeConfig } from "@/lib/edge-config";
 import { prisma } from "@/lib/prisma";
+import { hydrateResumeDataAssets } from "@/lib/resume-assets";
 import { getActiveTemplates } from "@/lib/template-service";
 import { emptyResumeData, type ResumeData } from "@/types/resume";
 
@@ -24,13 +25,13 @@ export default async function ProfilePage() {
   ]);
 
   const data = profile?.data
-    ? (profile.data as unknown as ResumeData)
+    ? hydrateResumeDataAssets(profile.data as unknown as ResumeData)
     : {
         ...emptyResumeData,
         personalInfo: {
           fullName: session.user.name ?? "",
           email: session.user.email ?? "",
-          photo: session.user.image ?? ""
+          photo: ""
         }
       };
 

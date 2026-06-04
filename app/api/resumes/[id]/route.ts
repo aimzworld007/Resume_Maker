@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import {
+  assertResumePhotoOwnership,
+  hydrateResumeDataAssets,
+  prepareResumeDataForStorage
+} from "@/lib/resume-assets";
 import { buildResumeTitle } from "@/lib/resume-title";
-import { resumeUpdateSchema } from "@/schemas/resume";
+import { resumeDataSchema, resumeUpdateSchema } from "@/schemas/resume";
 import { ResumeData } from "@/types/resume";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -18,7 +23,13 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   });
 
   if (!resume) return NextResponse.json({ error: "Not found." }, { status: 404 });
-  return NextResponse.json({ resume });
+  const parsedData = resumeDataSchema.safeParse(resume.data);
+  return NextResponse.json({
+    resume: {
+      ...resume,
+      data: parsedData.success ? hydrateResumeDataAssets(parsedData.data) : resume.data
+    }
+  });
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -30,6 +41,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const parsed = resumeUpdateSchema.safeParse(await request.json());
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  }
+
+  if (parsed.data.data) {
+    try {
+      await assertResumePhotoOwnership(parsed.data.data, session.user.id);
+    } catch (error) {
+      return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid profile photo." }, { status: 400 });
+    }
   }
 
   const { id } = await params;
@@ -47,16 +66,17 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       : parsed.data.templateId === null
         ? null
         : template?.id ?? null;
+  const storedData = parsed.data.data ? prepareResumeDataForStorage(parsed.data.data) : undefined;
 
   const resume = await prisma.resume.update({
     where: { id },
     data: {
-      title: parsed.data.data ? buildResumeTitle(parsed.data.data as ResumeData) : existing.title,
+      title: storedData ? buildResumeTitle(storedData as ResumeData) : existing.title,
       templateId,
       layout: parsed.data.layout,
-      data: parsed.data.data,
-      versions: parsed.data.data
-        ? { create: { data: parsed.data.data, layout: parsed.data.layout ?? existing.layout, note: "API update" } }
+      data: storedData,
+      versions: storedData
+        ? { create: { data: storedData, layout: parsed.data.layout ?? existing.layout, note: "API update" } }
         : undefined
     }
   });

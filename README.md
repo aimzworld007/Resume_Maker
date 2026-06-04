@@ -13,6 +13,7 @@ Production-ready SaaS scaffold for generating, editing, saving, previewing, and 
 - Stripe subscriptions
 - React Hook Form and Zod
 - React PDF export
+- Private Cloudflare R2 profile photo storage
 
 ## Local Setup
 
@@ -77,7 +78,23 @@ Keep secrets such as `DATABASE_URL`, `AUTH_SECRET`, and `OPENAI_API_KEY` as runt
 
 In Coolify, leave **Build Variable** disabled for runtime secrets. Enabling it causes Coolify to inject secrets as Docker build arguments and produces `SecretsUsedInArgOrEnv` warnings.
 
-### 4. Optional Integrations
+### 4. Configure Private Profile Photo Storage
+
+Create a private Cloudflare R2 bucket and an R2 API token with object read/write access to that bucket. Do not enable a public bucket URL.
+
+Add these runtime variables in Coolify:
+
+```env
+R2_ACCOUNT_ID=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_BUCKET_NAME=
+R2_SIGNED_URL_TTL_SECONDS=300
+```
+
+Profile photos are validated from their real image contents, resized to 600 x 600, converted to optimized WebP, stripped of metadata, and stored under random user-scoped keys. PostgreSQL stores only asset references and object metadata. Private pages stream images through the authenticated app server, while PDF rendering uses short-lived R2 signed URLs.
+
+### 5. Optional Integrations
 
 For Google OAuth, use this callback URL:
 
@@ -93,7 +110,7 @@ https://buildcv.online/api/payments/webhook
 
 CV uploads support files up to 8 MB. Coolify's proxy normally handles this, but increase any custom proxy upload limit if you have changed the default.
 
-### 5. Deploy
+### 6. Deploy
 
 Deploy the application after the PostgreSQL resource is running. A healthy deployment should return:
 

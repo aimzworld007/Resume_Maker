@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import {
+  assertResumePhotoOwnership,
+  getPhotoAssetId,
+  hydrateResumeDataAssets,
+  prepareResumeDataForStorage
+} from "@/lib/resume-assets";
 import { resumeDataSchema } from "@/schemas/resume";
 
 export async function POST(_: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -23,23 +29,34 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
     return NextResponse.json({ error: "This resume contains invalid data and cannot update your profile." }, { status: 422 });
   }
 
+  try {
+    await assertResumePhotoOwnership(parsed.data, session.user.id);
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid profile photo." }, { status: 400 });
+  }
+
+  const storedData = prepareResumeDataForStorage(parsed.data);
+  const photoAssetId = getPhotoAssetId(storedData.personalInfo.photo);
   const profile = await prisma.$transaction(async (transaction) => {
     const savedProfile = await transaction.candidateProfile.upsert({
       where: { userId: session.user.id },
       create: {
         userId: session.user.id,
-        data: parsed.data
+        data: storedData,
+        photoAssetId
       },
       update: {
-        data: parsed.data
+        data: storedData,
+        photoAssetId
       }
-    });
-    await transaction.user.update({
-      where: { id: session.user.id },
-      data: { image: parsed.data.personalInfo.photo || null }
     });
     return savedProfile;
   });
 
-  return NextResponse.json({ profile });
+  return NextResponse.json({
+    profile: {
+      ...profile,
+      data: hydrateResumeDataAssets(storedData)
+    }
+  });
 }

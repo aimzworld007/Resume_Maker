@@ -1,10 +1,8 @@
 import { POST as renderGuestPdf } from "../app/api/resumes/pdf/route";
 import { parseSavedResumeForPdf } from "../lib/resume-pdf";
 import { johnDoeResumeData } from "../lib/sample-resume";
+import { resumeDataSchema } from "../schemas/resume";
 import { resumeLayoutValues, type ResumeData, type ResumeLayout } from "../types/resume";
-
-const onePixelJpeg =
-  "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABBQJ//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAwEBPwF//8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAgBAgEBPwF//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQAGPwJ//8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPyF//9oADAMBAAIAAwAAAB//xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAEDAQE/EH//xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oACAECAQE/EH//xAAUEAEAAAAAAAAAAAAAAAAAAAAA/9oACAEBAAE/EH//2Q==";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) {
@@ -33,20 +31,24 @@ async function main() {
   assert(parseSavedResumeForPdf(johnDoeResumeData, "modern"), "Valid saved resume data was rejected");
   assert(!parseSavedResumeForPdf({ invalid: true }, "modern"), "Invalid saved resume data was accepted");
   assert(!parseSavedResumeForPdf(johnDoeResumeData, "invalid-layout"), "Invalid saved resume layout was accepted");
+  assert(
+    resumeDataSchema.safeParse({
+      ...johnDoeResumeData,
+      personalInfo: { ...johnDoeResumeData.personalInfo, photo: "asset:profile-photo-id" }
+    }).success,
+    "Asset-backed profile photo reference was rejected"
+  );
+  assert(
+    !resumeDataSchema.safeParse({
+      ...johnDoeResumeData,
+      personalInfo: { ...johnDoeResumeData.personalInfo, photo: "data:image/jpeg;base64,unsafe" }
+    }).success,
+    "Base64 profile photo data was accepted"
+  );
 
   for (const layout of resumeLayoutValues) {
     await assertPdfResponse(johnDoeResumeData, layout);
-    await assertPdfResponse(
-      {
-        ...johnDoeResumeData,
-        personalInfo: {
-          ...johnDoeResumeData.personalInfo,
-          photo: onePixelJpeg
-        }
-      },
-      layout
-    );
-    console.log(`PDF OK: ${layout} with and without profile photo`);
+    console.log(`PDF OK: ${layout}`);
   }
 }
 

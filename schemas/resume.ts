@@ -12,6 +12,16 @@ const optionalUrl = z
 
 const optionalImageData = z.string().max(1_500_000).optional().or(z.literal(""));
 
+const optionalProfilePhoto = z
+  .string()
+  .max(300)
+  .optional()
+  .or(z.literal(""))
+  .refine(
+    (value) => !value || value.startsWith("asset:") || /^\/api\/assets\/[^/?#]+$/i.test(value),
+    "Upload the profile photo before saving."
+  );
+
 const optionalColor = z
   .string()
   .trim()
@@ -42,7 +52,7 @@ export const resumeDataSchema = z.object({
     website: optionalUrl,
     linkedin: optionalUrl,
     github: optionalUrl,
-    photo: optionalImageData
+    photo: optionalProfilePhoto
   }),
   customization: z.object({
     accentColor: optionalColor,

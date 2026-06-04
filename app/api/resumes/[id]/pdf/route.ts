@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { renderResumePdf } from "@/lib/pdf";
 import { prisma } from "@/lib/prisma";
+import { resolveResumeDataAssetsForPdf } from "@/lib/resume-assets";
 import { parseSavedResumeForPdf } from "@/lib/resume-pdf";
 import { buildResumePdfFilename } from "@/lib/resume-title";
 
@@ -26,11 +27,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
     );
   }
 
-  const stream = await renderResumePdf(parsed.data, parsed.layout);
+  const data = await resolveResumeDataAssetsForPdf(parsed.data, session.user.id);
+  const stream = await renderResumePdf(data, parsed.layout);
   return new Response(stream as unknown as BodyInit, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${buildResumePdfFilename(parsed.data)}"`
+      "Content-Disposition": `attachment; filename="${buildResumePdfFilename(data)}"`
     }
   });
 }

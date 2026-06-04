@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { auth } from "@/lib/auth";
 import { renderResumePdf } from "@/lib/pdf";
+import { getPhotoAssetId, resolveResumeDataAssetsForPdf } from "@/lib/resume-assets";
 import { buildResumePdfFilename } from "@/lib/resume-title";
 import { resumeDataSchema, resumeLayoutSchema } from "@/schemas/resume";
 
@@ -18,11 +20,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const stream = await renderResumePdf(parsed.data.data, parsed.data.layout);
+  const session = getPhotoAssetId(parsed.data.data.personalInfo.photo) ? await auth() : null;
+  const data = await resolveResumeDataAssetsForPdf(parsed.data.data, session?.user?.id);
+  const stream = await renderResumePdf(data, parsed.data.layout);
   return new Response(stream as unknown as BodyInit, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${buildResumePdfFilename(parsed.data.data)}"`
+      "Content-Disposition": `attachment; filename="${buildResumePdfFilename(data)}"`
     }
   });
 }

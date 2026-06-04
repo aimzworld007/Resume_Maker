@@ -26,6 +26,7 @@ export function AccountSettingsForm(props: AccountSettingsFormProps) {
   const [name, setName] = useState(props.name);
   const [email, setEmail] = useState("");
   const [photo, setPhoto] = useState(props.image);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [deletePassword, setDeletePassword] = useState("");
@@ -86,24 +87,37 @@ export function AccountSettingsForm(props: AccountSettingsFormProps) {
 
   function uploadPhoto(file?: File) {
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 1_000_000) {
-      setMessage("Use a JPG, PNG, or WebP image under 1 MB.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8_000_000) {
+      setMessage("Use a JPG, PNG, or WebP image under 8 MB.");
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => setPhoto(String(reader.result));
-    reader.readAsDataURL(file);
+    setPhotoFile(file);
+    setPhoto(URL.createObjectURL(file));
   }
 
   function savePhoto() {
     startTransition(async () => {
+      if (!photoFile && photo) {
+        setMessage("Choose a new photo or remove the current one.");
+        return;
+      }
+
+      const formData = new FormData();
+      if (photoFile) formData.set("photo", photoFile);
       const response = await fetch("/api/account/photo", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ photo })
+        method: photoFile ? "PUT" : "DELETE",
+        body: photoFile ? formData : undefined
       });
-      setMessage(await readMessage(response, photo ? "Profile photo updated." : "Profile photo removed."));
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        setMessage(body?.error ?? "Unable to update the profile photo.");
+        return;
+      }
+
+      setPhoto(body?.photo ?? "");
+      setPhotoFile(null);
+      setMessage(photoFile ? "Profile photo updated." : "Profile photo removed.");
     });
   }
 
@@ -147,7 +161,17 @@ export function AccountSettingsForm(props: AccountSettingsFormProps) {
           </div>
           <div className="flex gap-2">
             <Button type="button" onClick={savePhoto} disabled={isPending}>Save Photo</Button>
-            <Button type="button" variant="outline" onClick={() => setPhoto("")} disabled={isPending}>Remove</Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setPhoto("");
+                setPhotoFile(null);
+              }}
+              disabled={isPending}
+            >
+              Remove
+            </Button>
           </div>
         </CardContent>
       </Card>

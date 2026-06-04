@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
+import { AssetKind } from "@prisma/client";
 import { AccountSettingsForm } from "@/components/account-settings-form";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getAssetPhotoUrl } from "@/lib/resume-assets";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,7 @@ export default async function AccountSettingsPage({
     redirect("/login?callbackUrl=/settings/account");
   }
 
-  const [user, params] = await Promise.all([
+  const [user, profilePhoto, params] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
       select: {
@@ -25,8 +27,20 @@ export default async function AccountSettingsPage({
         image: true,
         emailVerified: true,
         passwordHash: true,
-        accounts: { select: { provider: true } }
+        accounts: { select: { provider: true } },
+        candidateProfile: {
+          select: {
+            photoAsset: {
+              select: { id: true, deletedAt: true }
+            }
+          }
+        }
       }
+    }),
+    prisma.asset.findFirst({
+      where: { userId: session.user.id, kind: AssetKind.PROFILE_PHOTO, deletedAt: null },
+      orderBy: { createdAt: "desc" },
+      select: { id: true }
     }),
     searchParams
   ]);
@@ -44,7 +58,13 @@ export default async function AccountSettingsPage({
       <AccountSettingsForm
         name={user.name ?? ""}
         email={user.email}
-        image={user.image ?? ""}
+        image={
+          user.candidateProfile?.photoAsset && !user.candidateProfile.photoAsset.deletedAt
+            ? getAssetPhotoUrl(user.candidateProfile.photoAsset.id)
+            : profilePhoto
+              ? getAssetPhotoUrl(profilePhoto.id)
+              : ""
+        }
         hasPassword={Boolean(user.passwordHash)}
         googleConnected={user.accounts.some((account) => account.provider === "google")}
         emailVerified={Boolean(user.emailVerified)}

@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site-header";
 import { auth } from "@/lib/auth";
 import { getRuntimeConfig } from "@/lib/edge-config";
 import { prisma } from "@/lib/prisma";
+import { hydrateResumeDataAssets } from "@/lib/resume-assets";
 import { getActiveTemplates } from "@/lib/template-service";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 
@@ -52,7 +53,7 @@ export default async function EditResumePage({
             title: resume.title,
             templateId: resume.templateId,
             layout: resume.layout as ResumeLayout,
-            data: resume.data as unknown as ResumeData
+            data: hydrateResumeDataAssets(resume.data as unknown as ResumeData)
           }}
           runtimeConfig={runtimeConfig}
         />

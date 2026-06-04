@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
+import { assertResumePhotoOwnership, prepareResumeDataForStorage } from "@/lib/resume-assets";
 import { buildResumeTitle } from "@/lib/resume-title";
 import { resumeCreateSchema } from "@/schemas/resume";
 
@@ -34,6 +35,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
+  try {
+    await assertResumePhotoOwnership(parsed.data.data, session.user.id);
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid profile photo." }, { status: 400 });
+  }
+
+  const storedData = prepareResumeDataForStorage(parsed.data.data);
   const template = parsed.data.templateId
     ? await prisma.template.findFirst({
         where: { OR: [{ id: parsed.data.templateId }, { slug: parsed.data.templateId }] }
@@ -43,13 +51,13 @@ export async function POST(request: Request) {
   const resume = await prisma.resume.create({
     data: {
       userId: session.user.id,
-      title: buildResumeTitle(parsed.data.data),
+      title: buildResumeTitle(storedData),
       templateId: template?.id ?? null,
       layout: parsed.data.layout,
-      data: parsed.data.data,
+      data: storedData,
       versions: {
         create: {
-          data: parsed.data.data,
+          data: storedData,
           layout: parsed.data.layout,
           note: "API create"
         }

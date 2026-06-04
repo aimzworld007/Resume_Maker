@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getRuntimeConfig } from "@/lib/edge-config";
 import { getOptionalSession } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
+import { hydrateResumeDataAssets } from "@/lib/resume-assets";
 import { getActiveTemplates } from "@/lib/template-service";
 import { type ResumeData } from "@/types/resume";
 
@@ -44,7 +45,7 @@ export default async function BuilderPage({
                   title: "Profile Resume",
                   templateId: initialTemplateId,
                   layout: "modern",
-                  data: candidateProfile.data as unknown as ResumeData
+                  data: hydrateResumeDataAssets(candidateProfile.data as unknown as ResumeData)
                 }
               : undefined
           }

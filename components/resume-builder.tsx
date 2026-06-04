@@ -589,10 +589,10 @@ export function ResumeBuilder({
   function uploadPhoto(file?: File) {
     if (!file) return;
     const extension = file.name.split(".").pop()?.toLowerCase();
-    const allowedType = file.type === "image/jpeg" || file.type === "image/png";
-    const allowedExtension = extension === "jpg" || extension === "jpeg" || extension === "png";
+    const allowedType = file.type === "image/jpeg" || file.type === "image/png" || file.type === "image/webp";
+    const allowedExtension = extension === "jpg" || extension === "jpeg" || extension === "png" || extension === "webp";
     if (!allowedType || !allowedExtension) {
-      setMessage("Profile photo must be a JPG, JPEG, or PNG file.");
+      setMessage("Profile photo must be a JPG, PNG, or WebP file.");
       return;
     }
     if (file.size > 8_000_000) {
@@ -609,13 +609,47 @@ export function ResumeBuilder({
     reader.readAsDataURL(file);
   }
 
-  function saveCroppedPhoto(photoDataUrl: string) {
-    form.setValue("data.personalInfo.photo", photoDataUrl, {
+  async function saveCroppedPhoto(photoDataUrl: string) {
+    if (!canSave) {
+      setMessage("Log in before adding a profile photo.");
+      return;
+    }
+
+    setMessage("Uploading profile photo...");
+    const blob = await fetch(photoDataUrl).then((response) => response.blob());
+    const formData = new FormData();
+    formData.set("photo", blob, "profile-photo.jpg");
+    const response = await fetch("/api/account/photo", {
+      method: "PUT",
+      body: formData
+    });
+    const body = await response.json().catch(() => null);
+    if (!response.ok || !body?.photo) {
+      setMessage(body?.error ?? "Unable to upload the profile photo.");
+      return;
+    }
+
+    form.setValue("data.personalInfo.photo", body.photo, {
       shouldDirty: true,
       shouldValidate: true
     });
-    setPhotoCropSource(photoDataUrl);
+    setPhotoCropSource(body.photo);
     setMessage("Cropped profile photo added to your CV.");
+  }
+
+  async function removePhoto() {
+    if (saveMode === "profile" && photo) {
+      const response = await fetch("/api/account/photo", { method: "DELETE" });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setMessage(body?.error ?? "Unable to remove the profile photo.");
+        return;
+      }
+    }
+
+    form.setValue("data.personalInfo.photo", "", { shouldDirty: true });
+    setPhotoCropSource("");
+    setMessage("Profile photo removed.");
   }
 
   function uploadSignature(file?: File) {
@@ -910,7 +944,7 @@ export function ResumeBuilder({
                     Upload Photo
                     <input
                       type="file"
-                      accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                       className="sr-only"
                       onChange={(event) => {
                         uploadPhoto(event.target.files?.[0]);
@@ -935,10 +969,7 @@ export function ResumeBuilder({
                   <Button
                     type="button"
                     variant="ghost"
-                    onClick={() => {
-                      form.setValue("data.personalInfo.photo", "", { shouldDirty: true });
-                      setPhotoCropSource("");
-                    }}
+                    onClick={removePhoto}
                   >
                     <X className="h-4 w-4" />
                     Remove

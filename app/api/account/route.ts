@@ -2,6 +2,7 @@ import { compare } from "bcryptjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { deletePrivateObject } from "@/lib/r2";
 import { prisma } from "@/lib/prisma";
 
 const schema = z.object({
@@ -51,11 +52,17 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "Cancel your active subscription before deleting your account." }, { status: 409 });
   }
 
+  const assets = await prisma.asset.findMany({
+    where: { userId: session.user.id },
+    select: { storageKey: true }
+  });
+
   await prisma.$transaction([
     prisma.coverLetter.deleteMany({ where: { userId: session.user.id } }),
     prisma.atsReport.deleteMany({ where: { userId: session.user.id } }),
     prisma.resume.deleteMany({ where: { userId: session.user.id } }),
     prisma.user.delete({ where: { id: session.user.id } })
   ]);
+  await Promise.allSettled(assets.map((asset) => deletePrivateObject(asset.storageKey)));
   return NextResponse.json({ ok: true });
 }
