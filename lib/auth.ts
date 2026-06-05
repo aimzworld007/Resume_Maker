@@ -6,9 +6,11 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { UserRole } from "@prisma/client";
 import { compare } from "bcryptjs";
 import { z } from "zod";
+import { ensureUserFreeSubscription } from "@/lib/account-provisioning";
 import { sendWelcomeEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
-import { authSecret, getAdminCredentials } from "@/lib/env";
+import { authSecret, getAdminCredentials, getGoogleOAuthCredentials } from "@/lib/env";
+import { authorizeGoogleSmartLogin } from "@/lib/google-smart-login";
 import { ensureUserUsername } from "@/lib/username";
 
 const credentialsSchema = z.object({
@@ -16,13 +18,33 @@ const credentialsSchema = z.object({
   password: z.string().min(8)
 });
 
+const googleSmartLoginSchema = z.object({
+  googleCredential: z.string().min(1)
+});
+
 const providers: NextAuthConfig["providers"] = [
   Credentials({
     credentials: {
       email: { label: "Email", type: "email" },
-      password: { label: "Password", type: "password" }
+      password: { label: "Password", type: "password" },
+      googleCredential: { label: "Google Credential", type: "hidden" }
     },
     async authorize(credentials) {
+      const googleParsed = googleSmartLoginSchema.safeParse(credentials);
+      if (googleParsed.success) {
+        const user = await authorizeGoogleSmartLogin(googleParsed.data.googleCredential);
+        if (!user) return null;
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          image: user.image,
+          role: user.role,
+          isRevoked: user.isRevoked
+        };
+      }
+
       const parsed = credentialsSchema.safeParse(credentials);
       if (!parsed.success) return null;
 
@@ -111,11 +133,20 @@ const providers: NextAuthConfig["providers"] = [
   })
 ];
 
-if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+const googleOAuthCredentials = getGoogleOAuthCredentials();
+if (googleOAuthCredentials) {
   providers.push(
     Google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET
+      clientId: googleOAuthCredentials.clientId,
+      clientSecret: googleOAuthCredentials.clientSecret,
+      authorization: {
+        params: {
+          scope: "openid email profile",
+          prompt: "select_account",
+          access_type: "offline",
+          response_type: "code"
+        }
+      }
     })
   );
 }
@@ -135,6 +166,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (!user.email) return;
 
       await ensureUserUsername(user.id!, user.name);
+      await ensureUserFreeSubscription(user.id!);
       await sendWelcomeEmail({
         email: user.email,
         name: user.name ?? "there"
@@ -150,6 +182,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         data: { lastActiveAt: new Date() }
       }).catch((error) => {
         console.error("Failed to update user activity", error);
+      });
+      await ensureUserFreeSubscription(user.id).catch((error) => {
+        console.error("Failed to provision user subscription", error);
       });
     }
   },

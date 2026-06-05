@@ -106,6 +106,21 @@ For Google OAuth, use this callback URL:
 https://buildcv.online/api/auth/callback/google
 ```
 
+For Google Smart Login / Google Identity Services, add these authorized JavaScript origins to the same Google OAuth Web Client:
+
+```text
+https://buildcv.online
+http://localhost:3000
+```
+
+Add these variables in Coolify. `GOOGLE_CLIENT_SECRET` stays private; the client ID is safe to expose to the browser for the Google-rendered button and One Tap prompt.
+
+```env
+GOOGLE_CLIENT_ID=paste-your-google-oauth-client-id.apps.googleusercontent.com
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=paste-your-google-oauth-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=paste-your-google-oauth-client-secret
+```
+
 For Stripe webhooks, use:
 
 ```text

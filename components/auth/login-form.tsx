@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { GoogleSmartLogin } from "@/components/auth/google-smart-login";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -24,7 +25,13 @@ function getInternalRedirect(url: string | null | undefined, fallback: string) {
   return fallback;
 }
 
-export function LoginForm({ callbackUrl = "/dashboard" }: { callbackUrl?: string }) {
+export function LoginForm({
+  callbackUrl = "/dashboard",
+  googleClientId
+}: {
+  callbackUrl?: string;
+  googleClientId?: string;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -63,14 +70,7 @@ export function LoginForm({ callbackUrl = "/dashboard" }: { callbackUrl?: string
       </CardHeader>
       <CardContent>
         <form className="space-y-4" onSubmit={login}>
-          <Button
-            variant="outline"
-            className="w-full"
-            type="button"
-            onClick={() => signIn("google", { callbackUrl }).catch(() => setError("Google login is not configured yet."))}
-          >
-            Continue with Google
-          </Button>
+          <GoogleSmartLogin clientId={googleClientId} callbackUrl={callbackUrl} enableOneTap />
           <div className="grid gap-2">
             <Label htmlFor="login-email">Email</Label>
             <Input id="login-email" value={email} onChange={(event) => setEmail(event.target.value)} type="email" autoComplete="email" required />

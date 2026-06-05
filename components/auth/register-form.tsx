@@ -4,6 +4,7 @@ import { FormEvent, useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { GoogleSmartLogin } from "@/components/auth/google-smart-login";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -24,7 +25,7 @@ function getErrorMessage(error: unknown) {
   return "Registration failed.";
 }
 
-export function RegisterForm() {
+export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -69,9 +70,7 @@ export function RegisterForm() {
       </CardHeader>
       <CardContent>
         <form className="space-y-4" onSubmit={register}>
-          <Button variant="outline" className="w-full" type="button" onClick={() => signIn("google", { callbackUrl: "/dashboard" }).catch(() => setError("Google login is not configured yet."))}>
-            Continue with Google
-          </Button>
+          <GoogleSmartLogin clientId={googleClientId} mode="signup" />
           <div className="grid gap-2">
             <Label htmlFor="register-name">Name</Label>
             <Input id="register-name" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" minLength={2} required />
