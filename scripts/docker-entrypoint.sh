@@ -8,12 +8,12 @@ fi
 
 if [ "${RUN_DATABASE_MIGRATIONS:-true}" = "true" ]; then
   echo "Applying Prisma database migrations..."
-  npm run db:deploy
+  node node_modules/prisma/build/index.js migrate deploy
 fi
 
 if [ "${SEED_DATABASE:-true}" = "true" ]; then
   echo "Seeding bundled templates and feature flags..."
-  npm run db:seed
+  node node_modules/tsx/dist/cli.mjs prisma/seed.ts
 fi
 
 exec "$@"
