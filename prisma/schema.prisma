@@ -53,6 +53,9 @@ model User {
   image         String?
   passwordHash  String?
   role          UserRole       @default(USER)
+  isRevoked     Boolean        @default(false)
+  revokedAt     DateTime?
+  lastActiveAt  DateTime?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   accounts      Account[]

@@ -23,6 +23,8 @@ Production-ready SaaS scaffold for generating, editing, saving, previewing, and 
 4. Seed templates with `npm run db:seed`.
 5. Run `npm run dev`.
 
+Admin access is controlled by environment variables. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then sign in through the normal login page with those credentials. The app will create or update that account as an admin automatically.
+
 ## Deployment
 
 Deploy to Vercel, set every environment variable from `.env.example`, and use `npm run db:deploy` during release.
@@ -64,6 +66,8 @@ DATABASE_URL=postgresql://USER:PASSWORD@POSTGRES_INTERNAL_HOST:5432/ai_resume_bu
 AUTH_SECRET=replace-with-a-long-random-secret
 AUTH_URL=https://buildcv.online
 NEXT_PUBLIC_APP_URL=https://buildcv.online
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=replace-with-a-long-admin-password
 RUN_DATABASE_MIGRATIONS=true
 SEED_DATABASE=true
 ```

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
 
-  if (session?.user.role !== "ADMIN") {
+  if (!session?.user.id || session.user.role !== "ADMIN" || session.user.isRevoked) {
     redirect("/dashboard");
   }
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, FileText, LayoutTemplate, Settings, Sparkles, UserRound, Users } from "lucide-react";
+import { BarChart3, FileText, LayoutTemplate, Settings, ShieldCheck, Sparkles, UserRound, Users } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { donateUrl } from "@/lib/donate";
 import { LogoutButton } from "@/components/auth/logout-button";
@@ -10,7 +10,8 @@ const nav = [
   { href: "/settings/account", label: "Account Settings", icon: Settings },
   { href: "/templates", label: "Templates", icon: LayoutTemplate },
   { href: donateUrl, label: "Donate", icon: Sparkles, external: true },
-  { href: "/admin", label: "Admin", icon: Users },
+  { href: "/admin", label: "Admin", icon: ShieldCheck },
+  { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/templates", label: "Manage Templates", icon: LayoutTemplate },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/settings", label: "Flags", icon: Settings }
