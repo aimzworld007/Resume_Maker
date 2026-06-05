@@ -167,7 +167,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (tokenUserId) {
         const dbUser = await prisma.user.findUnique({
           where: { id: tokenUserId },
-          select: { role: true, isRevoked: true }
+          select: { email: true, isRevoked: true }
         });
 
         if (!dbUser || dbUser.isRevoked) {
@@ -177,7 +177,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return token;
         }
 
-        token.role = dbUser.role;
+        const adminCredentials = getAdminCredentials();
+        token.role = adminCredentials?.email === dbUser.email ? UserRole.ADMIN : UserRole.USER;
         token.isRevoked = false;
 
         const now = Date.now();

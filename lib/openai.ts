@@ -1,6 +1,6 @@
-import OpenAI from "openai";
+import { AiProvider } from "@prisma/client";
 import { z } from "zod";
-import { getAiSettings } from "@/lib/edge-config";
+import { getAiRuntimeConfig, type AiRuntimeConfig } from "@/lib/ai-settings";
 import { ResumeData, emptyResumeData } from "@/types/resume";
 
 const resumeAiSchema = z.object({
@@ -66,15 +66,16 @@ const resumeAiSchema = z.object({
   )
 });
 
-const client = process.env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-  : null;
-
 const atsFindingsSchema = z.object({
   strengths: z.array(z.string()),
   gaps: z.array(z.string()),
   suggestions: z.array(z.string())
 });
+
+type ChatMessage = {
+  role: "system" | "user";
+  content: string;
+};
 
 function withIds(data: z.infer<typeof resumeAiSchema>): ResumeData {
   return {
@@ -110,26 +111,86 @@ function withIds(data: z.infer<typeof resumeAiSchema>): ResumeData {
   };
 }
 
-export async function generateResumeFromPrompt(prompt: string, targetRole?: string) {
-  if (!client) {
-    return {
-      ...emptyResumeData,
-      personalInfo: {
-        fullName: "Guest Candidate",
-        headline: targetRole ?? "Professional Candidate",
-        email: "candidate@example.com"
-      },
-      summary:
-        "Results-oriented professional with a record of delivering measurable outcomes, collaborating across teams, and adapting quickly to business priorities.",
-      skills: ["Leadership", "Communication", "Project Management", "Data Analysis"]
-    };
+function fallbackResume(targetRole?: string): ResumeData {
+  return {
+    ...emptyResumeData,
+    personalInfo: {
+      fullName: "Guest Candidate",
+      headline: targetRole ?? "Professional Candidate",
+      email: "candidate@example.com"
+    },
+    summary:
+      "Results-oriented professional with a record of delivering measurable outcomes, collaborating across teams, and adapting quickly to business priorities.",
+    skills: ["Leadership", "Communication", "Project Management", "Data Analysis"]
+  };
+}
+
+async function parseProviderError(response: Response) {
+  const text = await response.text().catch(() => "");
+  return `${response.status} ${response.statusText}${text ? `: ${text.slice(0, 500)}` : ""}`;
+}
+
+async function completeOpenAi(config: AiRuntimeConfig, messages: ChatMessage[], json: boolean) {
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${config.apiKey}`
+    },
+    body: JSON.stringify({
+      model: config.model,
+      ...(json ? { response_format: { type: "json_object" } } : {}),
+      messages
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(`OpenAI request failed: ${await parseProviderError(response)}`);
   }
 
-  const { resumeModel } = await getAiSettings();
-  const response = await client.chat.completions.create({
-    model: resumeModel,
-    response_format: { type: "json_object" },
-    messages: [
+  const body = await response.json();
+  return body?.choices?.[0]?.message?.content ?? "";
+}
+
+async function completeGemini(config: AiRuntimeConfig, messages: ChatMessage[], json: boolean) {
+  const system = messages.filter((message) => message.role === "system").map((message) => message.content).join("\n\n");
+  const user = messages.filter((message) => message.role === "user").map((message) => message.content).join("\n\n");
+  const prompt = system ? `${system}\n\n${user}` : user;
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent?key=${encodeURIComponent(config.apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: json ? { responseMimeType: "application/json" } : undefined
+      })
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Gemini request failed: ${await parseProviderError(response)}`);
+  }
+
+  const body = await response.json();
+  return body?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text ?? "").join("") ?? "";
+}
+
+async function completeAi(userId: string | null | undefined, messages: ChatMessage[], options?: { json?: boolean }) {
+  const config = await getAiRuntimeConfig(userId);
+  if (!config) return null;
+
+  if (config.provider === AiProvider.GEMINI) {
+    return completeGemini(config, messages, Boolean(options?.json));
+  }
+
+  return completeOpenAi(config, messages, Boolean(options?.json));
+}
+
+export async function generateResumeFromPrompt(prompt: string, targetRole?: string, userId?: string | null) {
+  const raw = await completeAi(
+    userId,
+    [
       {
         role: "system",
         content:
@@ -139,17 +200,22 @@ export async function generateResumeFromPrompt(prompt: string, targetRole?: stri
         role: "user",
         content: `Target role: ${targetRole ?? "not specified"}\nCandidate prompt:\n${prompt}\nReturn only JSON matching the requested resume shape.`
       }
-    ]
-  });
+    ],
+    { json: true }
+  );
 
-  const raw = response.choices[0]?.message.content ?? "{}";
+  if (!raw) return fallbackResume(targetRole);
+
   return withIds(resumeAiSchema.parse(JSON.parse(raw)));
 }
 
-export async function importResumeFromCvText(text: string) {
-  if (client) {
+export async function importResumeFromCvText(text: string, userId?: string | null) {
+  const config = await getAiRuntimeConfig(userId);
+  if (config) {
     return generateResumeFromPrompt(
-      `Import this existing CV faithfully. Do not invent employers, dates, qualifications, or achievements. Preserve the candidate's facts and organize them into the resume structure.\n\n${text}`
+      `Import this existing CV faithfully. Do not invent employers, dates, qualifications, or achievements. Preserve the candidate's facts and organize them into the resume structure.\n\n${text}`,
+      undefined,
+      userId
     );
   }
 
@@ -176,8 +242,24 @@ export async function importResumeFromCvText(text: string) {
   };
 }
 
-export async function analyzeAts(data: ResumeData, jobDescription: string) {
-  if (!client) {
+export async function analyzeAts(data: ResumeData, jobDescription: string, userId?: string | null) {
+  const raw = await completeAi(
+    userId,
+    [
+      {
+        role: "system",
+        content:
+          "You are an ATS resume analyst. Return JSON with integer score 0-100 and findings containing strengths, gaps, and suggestions arrays."
+      },
+      {
+        role: "user",
+        content: JSON.stringify({ resume: data, jobDescription })
+      }
+    ],
+    { json: true }
+  );
+
+  if (!raw) {
     return {
       score: 72,
       findings: {
@@ -188,33 +270,32 @@ export async function analyzeAts(data: ResumeData, jobDescription: string) {
     };
   }
 
-  const { premiumModel } = await getAiSettings();
-  const response = await client.chat.completions.create({
-    model: premiumModel,
-    response_format: { type: "json_object" },
-    messages: [
-      {
-        role: "system",
-        content:
-          "You are an ATS resume analyst. Return JSON with integer score 0-100 and findings containing strengths, gaps, and suggestions arrays."
-      },
-      {
-        role: "user",
-        content: JSON.stringify({ resume: data, jobDescription })
-      }
-    ]
-  });
-
   return z
     .object({
       score: z.number().int().min(0).max(100),
       findings: atsFindingsSchema
     })
-    .parse(JSON.parse(response.choices[0]?.message.content ?? "{}"));
+    .parse(JSON.parse(raw));
 }
 
-export async function analyzeResumeQuality(data: ResumeData) {
-  if (!client) {
+export async function analyzeResumeQuality(data: ResumeData, userId?: string | null) {
+  const raw = await completeAi(
+    userId,
+    [
+      {
+        role: "system",
+        content:
+          "Analyze this resume for overall quality without a job description. Return JSON with integer score 0-100 and findings containing strengths, gaps, and suggestions arrays. Focus on clarity, measurable impact, completeness, ATS readability, and actionable improvements."
+      },
+      {
+        role: "user",
+        content: JSON.stringify({ resume: data })
+      }
+    ],
+    { json: true }
+  );
+
+  if (!raw) {
     const suggestions = [
       data.summary.length < 80 ? "Expand the professional summary with role focus and measurable value." : "",
       data.experience.some((item) => item.bullets.every((bullet) => !/\d/.test(bullet)))
@@ -234,84 +315,65 @@ export async function analyzeResumeQuality(data: ResumeData) {
     };
   }
 
-  const { premiumModel } = await getAiSettings();
-  const response = await client.chat.completions.create({
-    model: premiumModel,
-    response_format: { type: "json_object" },
-    messages: [
-      {
-        role: "system",
-        content:
-          "Analyze this resume for overall quality without a job description. Return JSON with integer score 0-100 and findings containing strengths, gaps, and suggestions arrays. Focus on clarity, measurable impact, completeness, ATS readability, and actionable improvements."
-      },
-      {
-        role: "user",
-        content: JSON.stringify({ resume: data })
-      }
-    ]
-  });
-
   return z
     .object({
       score: z.number().int().min(0).max(100),
       findings: atsFindingsSchema
     })
-    .parse(JSON.parse(response.choices[0]?.message.content ?? "{}"));
+    .parse(JSON.parse(raw));
 }
 
-export async function generateCoverLetter(input: {
-  data: ResumeData;
-  jobTitle: string;
-  company: string;
-  jobDescription?: string;
-}) {
-  if (!client) {
+export async function generateCoverLetter(
+  input: {
+    data: ResumeData;
+    jobTitle: string;
+    company: string;
+    jobDescription?: string;
+  },
+  userId?: string | null
+) {
+  const raw = await completeAi(userId, [
+    {
+      role: "system",
+      content:
+        "Write a concise, professional cover letter under 350 words. Do not invent employers or credentials."
+    },
+    {
+      role: "user",
+      content: JSON.stringify(input)
+    }
+  ]);
+
+  if (!raw) {
     return `Dear Hiring Team,\n\nI am excited to apply for the ${input.jobTitle} role at ${input.company}. My background aligns well with the needs of the position, and I would welcome the opportunity to contribute measurable results.\n\nSincerely,\n${input.data.personalInfo.fullName || "Candidate"}`;
   }
 
-  const { premiumModel } = await getAiSettings();
-  const response = await client.chat.completions.create({
-    model: premiumModel,
-    messages: [
-      {
-        role: "system",
-        content:
-          "Write a concise, professional cover letter under 350 words. Do not invent employers or credentials."
-      },
-      {
-        role: "user",
-        content: JSON.stringify(input)
-      }
-    ]
-  });
-
-  return response.choices[0]?.message.content ?? "";
+  return raw;
 }
 
-export async function rewriteResumeSection(input: {
-  text: string;
-  targetRole?: string;
-  tone?: "concise" | "executive" | "technical";
-}) {
-  if (!client) {
+export async function rewriteResumeSection(
+  input: {
+    text: string;
+    targetRole?: string;
+    tone?: "concise" | "executive" | "technical";
+  },
+  userId?: string | null
+) {
+  const raw = await completeAi(userId, [
+    {
+      role: "system",
+      content:
+        "Rewrite resume content to be concise, specific, ATS-friendly, and truthful. Preserve the original facts."
+    },
+    {
+      role: "user",
+      content: JSON.stringify(input)
+    }
+  ]);
+
+  if (!raw) {
     return `${input.text.trim()} Improved with clearer impact, stronger action verbs, and role-aligned keywords.`;
   }
 
-  const { premiumModel } = await getAiSettings();
-  const response = await client.chat.completions.create({
-    model: premiumModel,
-    messages: [
-      {
-        role: "system",
-        content:
-          "Rewrite resume content to be concise, specific, ATS-friendly, and truthful. Preserve the original facts."
-      },
-      {
-        role: "user",
-        content: JSON.stringify(input)
-      }
-    ]
-  });
-
-  return response.choices[0]?.message.content ?? input.text;
+  return raw;
 }

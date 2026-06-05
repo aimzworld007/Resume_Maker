@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   const data = (parsed.data.data ?? resume?.data) as ResumeData | undefined;
   if (!data) return NextResponse.json({ error: "Resume data required." }, { status: 400 });
 
-  const report = await analyzeAts(data, parsed.data.jobDescription);
+  const report = await analyzeAts(data, parsed.data.jobDescription, session.user.id);
   return NextResponse.json({
     matchScore: report.score,
     recommendations: report.findings

@@ -24,6 +24,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const text = await rewriteResumeSection(parsed.data);
+  const text = await rewriteResumeSection(parsed.data, session.user.id);
   return NextResponse.json({ text });
 }

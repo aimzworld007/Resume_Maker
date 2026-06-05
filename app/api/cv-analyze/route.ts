@@ -22,8 +22,8 @@ export async function POST(request: Request) {
     }
 
     const text = await extractCvText(file);
-    const data = await importResumeFromCvText(text);
-    const report = await analyzeResumeQuality(data);
+    const data = await importResumeFromCvText(text, session?.user?.id);
+    const report = await analyzeResumeQuality(data, session?.user?.id);
 
     return NextResponse.json({ data, report, extractedCharacters: text.length });
   } catch (error) {

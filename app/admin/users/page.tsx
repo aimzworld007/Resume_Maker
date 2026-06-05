@@ -1,16 +1,17 @@
 import Link from "next/link";
-import { ShieldCheck, ShieldMinus, ShieldOff, Undo2 } from "lucide-react";
-import { UserRole } from "@prisma/client";
-import { revokeUserAccess, restoreUserAccess, setUserRole } from "@/actions/admin-actions";
+import { ShieldOff, Trash2, Undo2 } from "lucide-react";
+import { deleteUserAccount, revokeUserAccess, restoreUserAccess } from "@/actions/admin-actions";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { getAdminCredentials } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminUsersPage() {
   const session = await auth();
+  const adminEmail = getAdminCredentials()?.email;
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
     take: 100,
@@ -75,7 +76,7 @@ export default async function AdminUsersPage() {
                       )}
                     </td>
                     <td className="p-3">
-                      <span className="rounded-md bg-secondary px-2 py-1 text-xs">{user.role}</span>
+                      <span className="rounded-md bg-secondary px-2 py-1 text-xs">{user.email === adminEmail ? "ADMIN" : "USER"}</span>
                     </td>
                     <td className="p-3">
                       <p className={user.isRevoked ? "font-medium text-destructive" : "font-medium text-emerald-600"}>
@@ -92,21 +93,6 @@ export default async function AdminUsersPage() {
                     <td className="p-3">{user.lastActiveAt?.toLocaleDateString() ?? "-"}</td>
                     <td className="p-3">
                       <div className="flex justify-end gap-2">
-                        <form action={setUserRole}>
-                          <input type="hidden" name="userId" value={user.id} />
-                          <input type="hidden" name="role" value={user.role === UserRole.ADMIN ? UserRole.USER : UserRole.ADMIN} />
-                          <Button variant="outline" size="sm" disabled={isSelf}>
-                            {user.role === UserRole.ADMIN ? (
-                              <>
-                                <ShieldMinus className="h-4 w-4" /> Remove Admin
-                              </>
-                            ) : (
-                              <>
-                                <ShieldCheck className="h-4 w-4" /> Make Admin
-                              </>
-                            )}
-                          </Button>
-                        </form>
                         <form action={user.isRevoked ? restoreUserAccess : revokeUserAccess}>
                           <input type="hidden" name="userId" value={user.id} />
                           <Button variant={user.isRevoked ? "outline" : "destructive"} size="sm" disabled={isSelf}>
@@ -119,6 +105,12 @@ export default async function AdminUsersPage() {
                                 <ShieldOff className="h-4 w-4" /> Revoke
                               </>
                             )}
+                          </Button>
+                        </form>
+                        <form action={deleteUserAccount}>
+                          <input type="hidden" name="userId" value={user.id} />
+                          <Button variant="destructive" size="sm" disabled={isSelf}>
+                            <Trash2 className="h-4 w-4" /> Delete
                           </Button>
                         </form>
                       </div>

@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     jobTitle: parsed.data.jobTitle,
     company: parsed.data.company,
     jobDescription: parsed.data.jobDescription
-  });
+  }, session?.user?.id);
 
   const coverLetter = session?.user?.id
     ? await prisma.coverLetter.create({

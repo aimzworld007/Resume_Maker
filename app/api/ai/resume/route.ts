@@ -17,6 +17,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const data = await generateResumeFromPrompt(parsed.data.prompt, parsed.data.targetRole);
+  const data = await generateResumeFromPrompt(parsed.data.prompt, parsed.data.targetRole, session?.user?.id);
   return NextResponse.json({ data });
 }

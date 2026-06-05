@@ -3,6 +3,7 @@ import { Activity, FileText, ShieldOff, Users } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getAdminCredentials } from "@/lib/env";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const adminEmail = getAdminCredentials()?.email;
 
   const [users, resumes, weeklyActiveUsers, revokedUsers, recentUsers] = await Promise.all([
     prisma.user.count(),
@@ -110,7 +112,7 @@ export default async function AdminPage() {
                       <span className="text-muted-foreground">Not set</span>
                     )}
                   </td>
-                  <td className="p-3">{user.role}</td>
+                  <td className="p-3">{user.email === adminEmail ? "ADMIN" : "USER"}</td>
                   <td className="p-3">
                     <span className={user.isRevoked ? "text-destructive" : "text-emerald-600"}>
                       {user.isRevoked ? "Revoked" : "Active"}
