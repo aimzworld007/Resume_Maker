@@ -3,13 +3,70 @@ import { Inter } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"] });
 const googleAnalyticsId = "G-JN83Y148G8";
 
 export const metadata: Metadata = {
-  title: "AI Resume Builder",
-  description: "Generate, edit, save, and download job-winning resumes."
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Free AI Resume Builder & CV Maker",
+    template: `%s | ${siteName}`
+  },
+  description: siteDescription,
+  applicationName: siteName,
+  keywords: [
+    "resume builder",
+    "CV maker",
+    "AI resume builder",
+    "free resume builder",
+    "ATS friendly resume",
+    "professional CV templates",
+    "resume PDF download",
+    "online CV builder"
+  ],
+  authors: [{ name: siteName, url: siteUrl }],
+  creator: siteName,
+  publisher: siteName,
+  category: "career",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    siteName,
+    title: "Free AI Resume Builder & CV Maker",
+    description: siteDescription,
+    images: [
+      {
+        url: "/buildcv-social-preview.png",
+        width: 1200,
+        height: 630,
+        alt: "BuildCV.online AI resume builder social preview"
+      }
+    ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Free AI Resume Builder & CV Maker",
+    description: siteDescription,
+    images: ["/buildcv-social-preview.png"]
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1
+    }
+  },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }]
+  }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -31,6 +88,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             gtag('config', '${googleAnalyticsId}');
           `}
         </Script>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebApplication",
+              name: siteName,
+              url: siteUrl,
+              applicationCategory: "BusinessApplication",
+              operatingSystem: "Web",
+              description: siteDescription,
+              offers: {
+                "@type": "Offer",
+                price: "0",
+                priceCurrency: "USD"
+              },
+              featureList: [
+                "AI-assisted resume writing",
+                "ATS-friendly CV templates",
+                "Live resume preview",
+                "PDF resume download",
+                "Public CV sharing"
+              ]
+            })
+          }}
+        />
       </body>
     </html>
   );

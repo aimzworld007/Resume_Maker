@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ResumeBuilder } from "@/components/resume-builder";
 import { SiteHeader } from "@/components/site-header";
 import { getRuntimeConfig } from "@/lib/edge-config";
@@ -8,6 +9,20 @@ import { getActiveTemplates } from "@/lib/template-service";
 import { type ResumeData } from "@/types/resume";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Online Resume Builder",
+  description:
+    "Create your professional resume online with guided steps, AI assistance, live CV preview, customizable templates, and PDF download.",
+  alternates: {
+    canonical: "/builder"
+  },
+  openGraph: {
+    title: "Online Resume Builder",
+    description: "Create a polished, ATS-friendly CV online with guided steps and live preview.",
+    url: "/builder"
+  }
+};
 
 export default async function BuilderPage({
   searchParams

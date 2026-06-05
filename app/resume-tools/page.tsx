@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ResumeToolsWorkspace } from "@/components/resume-tools-workspace";
 import { SiteHeader } from "@/components/site-header";
 import { LandingFooter } from "@/components/landing/landing-footer";
@@ -6,6 +7,20 @@ import { prisma } from "@/lib/prisma";
 import type { ResumeData } from "@/types/resume";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "ATS Resume Checker & CV Tools",
+  description:
+    "Analyze your CV for ATS match, improve resume content, generate cover letters, and import an existing resume into the builder.",
+  alternates: {
+    canonical: "/resume-tools"
+  },
+  openGraph: {
+    title: "ATS Resume Checker & CV Tools",
+    description: "Check ATS match, improve your CV, and create stronger job applications.",
+    url: "/resume-tools"
+  }
+};
 
 export default async function ResumeToolsPage() {
   const session = await getOptionalSession();

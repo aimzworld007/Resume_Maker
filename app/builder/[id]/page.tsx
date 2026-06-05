@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ResumeBuilder } from "@/components/resume-builder";
 import { SiteHeader } from "@/components/site-header";
@@ -9,6 +10,13 @@ import { getActiveTemplates } from "@/lib/template-service";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false
+  }
+};
 
 export default async function EditResumePage({
   params,
