@@ -8,6 +8,8 @@ const footerLinks = [
   { href: "/resume-tools#ats-score", label: "Check ATS Score" },
   { href: "/resume-tools#cover-letter", label: "Make Cover Letter" },
   { href: "/login", label: "Login" },
+  { href: "/pos", label: "Privacy Policy" },
+  { href: "/tos", label: "Terms" },
   { href: donateUrl, label: "Support the Project", external: true }
 ];
 

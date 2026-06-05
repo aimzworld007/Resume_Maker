@@ -28,7 +28,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8
+    },
+    {
+      url: `${siteUrl}/pos`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.3
+    },
+    {
+      url: `${siteUrl}/tos`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.3
     }
   ];
 }
-
