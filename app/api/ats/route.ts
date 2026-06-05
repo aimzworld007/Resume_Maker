@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { analyzeAts } from "@/lib/openai";
 import { prisma } from "@/lib/prisma";
-import { rateLimit } from "@/lib/rate-limit";
+import { checkAiUsageLimit } from "@/lib/ai-usage";
 import { getFeatureFlags } from "@/lib/edge-config";
 import { getOptionalSession } from "@/lib/session";
 import { atsSchema } from "@/schemas/resume";
@@ -17,8 +17,8 @@ export async function POST(request: Request) {
   }
 
   const key = session?.user?.id ?? request.headers.get("x-forwarded-for") ?? "guest";
-  const limit = rateLimit(`ats:${key}`, session ? 20 : 5, 60 * 60 * 1000);
-  if (!limit.ok) return NextResponse.json({ error: "ATS limit reached." }, { status: 429 });
+  const limit = checkAiUsageLimit("ats", key, Boolean(session));
+  if (!limit.ok) return NextResponse.json({ error: limit.message }, { status: 429 });
 
   const parsed = atsSchema.safeParse(await request.json());
   if (!parsed.success) {

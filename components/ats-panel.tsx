@@ -13,6 +13,7 @@ type AtsReport = {
     strengths?: string[];
     gaps?: string[];
     suggestions?: string[];
+    keywords?: string[];
   };
 };
 
@@ -96,6 +97,7 @@ export function AtsPanel({
             <FindingList title="Strengths" items={report.findings.strengths} />
             <FindingList title="Gaps" items={report.findings.gaps} />
             <FindingList title="Suggestions" items={report.findings.suggestions} />
+            <FindingList title="Keywords" items={report.findings.keywords} />
           </div>
         ) : null}
       </CardContent>

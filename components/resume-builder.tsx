@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AiAssistantModal } from "@/components/ai-assistant-modal";
+import { AiEnhancementPanel } from "@/components/ai-enhancement-panel";
 import { ProfilePhotoCropDialog } from "@/components/profile-photo-crop-dialog";
 import { PdfThankYouDialog } from "@/components/pdf-thank-you-dialog";
 import { ResumePreview } from "@/components/resume-preview";
@@ -139,6 +140,7 @@ const builderSteps = [
 ] as const;
 
 type BuilderStepId = (typeof builderSteps)[number]["id"];
+type AiRewriteSection = "summary" | "experience" | "skills" | "education" | "projects" | "certifications" | "other";
 
 function isBuilderStepId(value?: string | null): value is BuilderStepId {
   return builderSteps.some((step) => step.id === value);
@@ -495,6 +497,76 @@ export function ResumeBuilder({
     });
     form.setValue("title", buildResumeTitle({ ...(form.getValues("data") as ResumeData), personalInfo: { ...form.getValues("data").personalInfo, headline: preset.title } }));
     setMessage(`${preset.title} profile applied. You can edit the summary and skills.`);
+  }
+
+  function splitListText(text: string) {
+    return text
+      .split(/[\n,]/)
+      .map((item) => item.replace(/^[-•]\s*/, "").trim())
+      .filter(Boolean);
+  }
+
+  function applyAiSection(section: AiRewriteSection, text: string) {
+    if (section === "summary") {
+      form.setValue("data.summary", text, { shouldDirty: true, shouldValidate: true });
+      setMessage("Summary rewritten.");
+      return;
+    }
+
+    if (section === "skills") {
+      form.setValue("data.skills", splitListText(text), { shouldDirty: true, shouldValidate: true });
+      setMessage("Skills rewritten.");
+      return;
+    }
+
+    if (section === "experience") {
+      const bullets = splitListText(text);
+      if (bullets.length) applyAiBullets(bullets);
+      return;
+    }
+
+    setMessage("AI rewrite ready. Copy the result into the section you want to update.");
+  }
+
+  function applyAiSkills(skills: string[]) {
+    form.setValue("data.skills", mergeUniqueValues(form.getValues("data.skills"), skills), {
+      shouldDirty: true,
+      shouldValidate: true
+    });
+    setMessage("ATS keywords added to skills.");
+  }
+
+  function applyAiBullets(bullets: string[]) {
+    const cleanBullets = bullets.map((bullet) => bullet.trim()).filter(Boolean);
+    if (!cleanBullets.length) return;
+
+    const experience = form.getValues("data.experience");
+    if (!experience.length) {
+      experienceFields.append({
+        id: uid("exp"),
+        company: "",
+        role: form.getValues("data.personalInfo.headline") || "Professional Experience",
+        startDate: "",
+        endDate: "",
+        current: false,
+        bullets: cleanBullets.slice(0, 6)
+      });
+    } else {
+      form.setValue("data.experience.0.bullets", mergeUniqueValues(experience[0].bullets, cleanBullets).slice(0, 8), {
+        shouldDirty: true,
+        shouldValidate: true
+      });
+    }
+    setMessage("AI bullets added to experience.");
+  }
+
+  function applyAiLayout(nextLayout: ResumeLayout, rationale?: string) {
+    changeLayout(nextLayout);
+    const template = templates.find((item) => getLayoutForTemplate(item.slug) === nextLayout);
+    if (template) {
+      form.setValue("templateId", template.id, { shouldDirty: true, shouldValidate: true });
+    }
+    setMessage(rationale ?? "Template recommendation applied.");
   }
 
   function stepIndex(stepId = currentStep) {
@@ -1273,6 +1345,16 @@ export function ResumeBuilder({
             </div>
           </CardContent>
         </Card>
+
+        <AiEnhancementPanel
+          data={data as ResumeData}
+          targetRole={form.watch("data.personalInfo.headline")}
+          onApplySection={applyAiSection}
+          onApplySkills={applyAiSkills}
+          onApplyBullets={applyAiBullets}
+          onApplyResume={applyAiData}
+          onApplyLayout={applyAiLayout}
+        />
           </>
         ) : null}
 
@@ -2035,6 +2117,16 @@ export function ResumeBuilder({
 
         {currentStep === "review" ? (
           <>
+        <AiEnhancementPanel
+          data={previewData}
+          targetRole={form.watch("data.personalInfo.headline")}
+          onApplySection={applyAiSection}
+          onApplySkills={applyAiSkills}
+          onApplyBullets={applyAiBullets}
+          onApplyResume={applyAiData}
+          onApplyLayout={applyAiLayout}
+        />
+
         {runtimeConfig.features.ats ? (
           <AtsPanel data={previewData} resumeId={resumeId} canUse />
         ) : null}

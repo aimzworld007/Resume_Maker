@@ -69,7 +69,48 @@ const resumeAiSchema = z.object({
 const atsFindingsSchema = z.object({
   strengths: z.array(z.string()),
   gaps: z.array(z.string()),
-  suggestions: z.array(z.string())
+  suggestions: z.array(z.string()),
+  keywords: z.array(z.string()).optional()
+});
+
+const toneSchema = z.enum(["professional", "concise", "executive", "technical", "fresher"]);
+
+const rewriteSectionSchema = z.object({
+  text: z.string(),
+  suggestions: z.array(z.string()).optional()
+});
+
+const bulletGeneratorSchema = z.object({
+  bullets: z.array(z.string()).min(1).max(6)
+});
+
+const keywordSuggestionSchema = z.object({
+  keywords: z.array(z.string()).max(30),
+  missingKeywords: z.array(z.string()).max(30),
+  suggestedSkills: z.array(z.string()).max(20)
+});
+
+const translationSchema = z.object({
+  data: resumeAiSchema
+});
+
+const templateRecommendationSchema = z.object({
+  layout: z.enum([
+    "modern",
+    "classic",
+    "compact",
+    "corporate",
+    "executive",
+    "docx-minimalist",
+    "docx-executive",
+    "docx-professional",
+    "docx-elon",
+    "docx-fresher",
+    "docx-modern",
+    "docx-pro"
+  ]),
+  rationale: z.string(),
+  alternatives: z.array(z.string()).optional()
 });
 
 const interviewPrepSchema = z.object({
@@ -275,7 +316,8 @@ export async function analyzeAts(data: ResumeData, jobDescription: string, userI
       findings: {
         strengths: ["Clear structure", "Relevant skill keywords"],
         gaps: ["Add more measurable impact", "Mirror more job description terminology"],
-        suggestions: ["Add 2-3 quantified bullets", "Include core tools from the job post"]
+        suggestions: ["Add 2-3 quantified bullets", "Include core tools from the job post"],
+        keywords: extractKeywords(jobDescription).slice(0, 12)
       }
     };
   }
@@ -424,7 +466,8 @@ export async function rewriteResumeSection(
   input: {
     text: string;
     targetRole?: string;
-    tone?: "concise" | "executive" | "technical";
+    tone?: z.infer<typeof toneSchema>;
+    section?: "summary" | "experience" | "skills" | "education" | "projects" | "certifications" | "other";
   },
   userId?: string | null
 ) {
@@ -432,7 +475,7 @@ export async function rewriteResumeSection(
     {
       role: "system",
       content:
-        "Rewrite resume content to be concise, specific, ATS-friendly, and truthful. Preserve the original facts."
+        "Rewrite only the supplied resume section. Keep it truthful, ATS-friendly, and appropriate for the requested tone. Preserve facts and do not add employers, dates, credentials, or metrics that were not supplied."
     },
     {
       role: "user",
@@ -441,8 +484,225 @@ export async function rewriteResumeSection(
   ]);
 
   if (!raw) {
-    return `${input.text.trim()} Improved with clearer impact, stronger action verbs, and role-aligned keywords.`;
+    return improveTextFallback(input.text, input.tone);
   }
 
   return raw;
+}
+
+export async function rewriteStructuredSection(
+  input: {
+    text: string;
+    targetRole?: string;
+    tone?: z.infer<typeof toneSchema>;
+    section?: "summary" | "experience" | "skills" | "education" | "projects" | "certifications" | "other";
+  },
+  userId?: string | null
+) {
+  const raw = await completeAi(
+    userId,
+    [
+      {
+        role: "system",
+        content:
+          "Return JSON with text and suggestions. Rewrite only the supplied resume section. Preserve facts. Suggestions should be short notes about what changed or what is still missing."
+      },
+      { role: "user", content: JSON.stringify(input) }
+    ],
+    { json: true }
+  );
+
+  if (!raw) {
+    return {
+      text: improveTextFallback(input.text, input.tone),
+      suggestions: ["Add measurable impact where you can verify the result.", "Mirror the target role language without inventing facts."]
+    };
+  }
+
+  return rewriteSectionSchema.parse(JSON.parse(raw));
+}
+
+export async function suggestAtsKeywords(
+  input: {
+    data?: ResumeData;
+    jobDescription: string;
+  },
+  userId?: string | null
+) {
+  const raw = await completeAi(
+    userId,
+    [
+      {
+        role: "system",
+        content:
+          "Extract ATS keywords from the job description, compare them with the resume when provided, and return JSON with keywords, missingKeywords, and suggestedSkills arrays. Do not include filler terms."
+      },
+      { role: "user", content: JSON.stringify(input) }
+    ],
+    { json: true }
+  );
+
+  const keywords = extractKeywords(input.jobDescription).slice(0, 24);
+  if (!raw) {
+    const resumeText = JSON.stringify(input.data ?? {}).toLowerCase();
+    const missingKeywords = keywords.filter((keyword) => !resumeText.includes(keyword.toLowerCase())).slice(0, 15);
+    return {
+      keywords,
+      missingKeywords,
+      suggestedSkills: missingKeywords.slice(0, 10)
+    };
+  }
+
+  return keywordSuggestionSchema.parse(JSON.parse(raw));
+}
+
+export async function generateExperienceBullets(
+  input: {
+    role: string;
+    company?: string;
+    achievements?: string;
+    metrics?: string;
+    targetRole?: string;
+    tone?: z.infer<typeof toneSchema>;
+  },
+  userId?: string | null
+) {
+  const raw = await completeAi(
+    userId,
+    [
+      {
+        role: "system",
+        content:
+          "Generate 3-5 truthful resume bullets from the supplied facts. Use strong action verbs, include supplied metrics, and never invent numbers, tools, dates, or responsibilities."
+      },
+      { role: "user", content: JSON.stringify(input) }
+    ],
+    { json: true }
+  );
+
+  if (!raw) {
+    const role = input.role || "the role";
+    const company = input.company ? ` at ${input.company}` : "";
+    const metric = input.metrics ? `, contributing to ${input.metrics}` : "";
+    const achievement = input.achievements?.trim() || "day-to-day team priorities";
+    return {
+      bullets: [
+        `Delivered ${achievement}${company}${metric}.`,
+        `Coordinated ${role} responsibilities with a focus on quality, timelines, and stakeholder communication.`,
+        `Improved execution by documenting work, tracking progress, and escalating blockers early.`
+      ]
+    };
+  }
+
+  return bulletGeneratorSchema.parse(JSON.parse(raw));
+}
+
+export async function translateResume(
+  input: {
+    data: ResumeData;
+    locale: string;
+    tone?: z.infer<typeof toneSchema>;
+  },
+  userId?: string | null
+) {
+  const raw = await completeAi(
+    userId,
+    [
+      {
+        role: "system",
+        content:
+          "Translate and localize resume text for the requested locale. Preserve all names, employers, dates, links, and structure. Return JSON with data matching the resume shape."
+      },
+      { role: "user", content: JSON.stringify(input) }
+    ],
+    { json: true }
+  );
+
+  if (!raw) return input.data;
+
+  return withIds(translationSchema.parse(JSON.parse(raw)).data);
+}
+
+export async function recommendResumeTemplate(
+  input: {
+    data: ResumeData;
+    profession?: string;
+  },
+  userId?: string | null
+) {
+  const raw = await completeAi(
+    userId,
+    [
+      {
+        role: "system",
+        content:
+          "Recommend the best resume layout for this candidate and profession. Return JSON with layout, rationale, and alternatives."
+      },
+      { role: "user", content: JSON.stringify(input) }
+    ],
+    { json: true }
+  );
+
+  if (!raw) {
+    const text = `${input.profession ?? ""} ${input.data.personalInfo.headline ?? ""}`.toLowerCase();
+    const layout = text.includes("fresher") || input.data.experience.length === 0
+      ? "docx-fresher"
+      : text.includes("executive") || text.includes("director") || text.includes("manager")
+        ? "executive"
+        : text.includes("engineer") || text.includes("developer") || text.includes("technical")
+          ? "compact"
+          : "modern";
+    return {
+      layout,
+      rationale: "Recommended from the profession, seniority, and amount of resume content.",
+      alternatives: ["modern", "classic", "corporate"]
+    };
+  }
+
+  return templateRecommendationSchema.parse(JSON.parse(raw));
+}
+
+function improveTextFallback(text: string, tone: z.infer<typeof toneSchema> = "professional") {
+  const trimmed = text.trim().replace(/\s+/g, " ");
+  if (tone === "concise") return trimmed.length > 260 ? `${trimmed.slice(0, 257).trim()}...` : trimmed;
+  if (tone === "fresher") return `${trimmed} Eager to learn, contribute, and build practical experience in a professional environment.`;
+  if (tone === "executive") return `${trimmed} Known for aligning teams, priorities, and measurable business outcomes.`;
+  if (tone === "technical") return `${trimmed} Emphasizes practical execution, tools, systems, and measurable delivery.`;
+  return trimmed;
+}
+
+function extractKeywords(text: string) {
+  const stopWords = new Set([
+    "and",
+    "the",
+    "with",
+    "for",
+    "from",
+    "that",
+    "this",
+    "you",
+    "our",
+    "will",
+    "are",
+    "have",
+    "has",
+    "into",
+    "your",
+    "their",
+    "about",
+    "within",
+    "role",
+    "team",
+    "work"
+  ]);
+  const counts = new Map<string, number>();
+  for (const match of text.matchAll(/[A-Za-z][A-Za-z+#.-]{2,}/g)) {
+    const word = match[0].toLowerCase();
+    if (stopWords.has(word) || word.length < 3) continue;
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+  }
+
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([word]) => word.replace(/\b\w/g, (letter) => letter.toUpperCase()));
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { generateCoverLetter } from "@/lib/openai";
 import { prisma } from "@/lib/prisma";
-import { rateLimit } from "@/lib/rate-limit";
+import { checkAiUsageLimit } from "@/lib/ai-usage";
 import { getFeatureFlags } from "@/lib/edge-config";
 import { getOptionalSession } from "@/lib/session";
 import { coverLetterSchema } from "@/schemas/resume";
@@ -17,8 +17,8 @@ export async function POST(request: Request) {
   }
 
   const key = session?.user?.id ?? request.headers.get("x-forwarded-for") ?? "guest";
-  const limit = rateLimit(`cover:${key}`, session ? 20 : 5, 60 * 60 * 1000);
-  if (!limit.ok) return NextResponse.json({ error: "Cover letter limit reached." }, { status: 429 });
+  const limit = checkAiUsageLimit("cover", key, Boolean(session));
+  if (!limit.ok) return NextResponse.json({ error: limit.message }, { status: 429 });
 
   const parsed = coverLetterSchema.safeParse(await request.json());
   if (!parsed.success) {
