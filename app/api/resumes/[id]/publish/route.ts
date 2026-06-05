@@ -46,6 +46,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const snapshot = buildResumeShareSnapshot(data.data, parsed.data.visibility) as unknown as Prisma.InputJsonValue;
   const username = await ensureUserUsername(session.user.id, session.user.name);
+  const customSlug = parsed.data.customSlug || null;
+  if (customSlug && resume.share?.slug !== customSlug) {
+    const existing = await prisma.resumeShare.findUnique({ where: { slug: customSlug }, select: { resumeId: true } });
+    if (existing) {
+      return NextResponse.json({ error: "That custom slug is already taken." }, { status: 409 });
+    }
+  }
+
   const share = await prisma.$transaction(async (tx) => {
     if (parsed.data.useUsernamePath) {
       await tx.resumeShare.updateMany({
@@ -61,6 +69,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
             title: resume.title,
             layout: resume.layout,
             snapshot,
+            slug: customSlug ?? undefined,
             isActive: true,
             allowDownload: parsed.data.allowDownload,
             permanentUserId: parsed.data.useUsernamePath ? session.user.id : null,
@@ -70,7 +79,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       : tx.resumeShare.create({
           data: {
             resumeId: resume.id,
-            slug: await getUniqueSlug(),
+            slug: customSlug ?? await getUniqueSlug(),
             title: resume.title,
             layout: resume.layout,
             snapshot,
@@ -125,6 +134,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   const username = await ensureUserUsername(session.user.id, session.user.name);
+  const customSlug = parsed.data.customSlug || null;
+  if (customSlug && resume.share.slug !== customSlug) {
+    const existing = await prisma.resumeShare.findUnique({ where: { slug: customSlug }, select: { resumeId: true } });
+    if (existing) {
+      return NextResponse.json({ error: "That custom slug is already taken." }, { status: 409 });
+    }
+  }
+
   const share = await prisma.$transaction(async (tx) => {
     if (parsed.data.useUsernamePath) {
       await tx.resumeShare.updateMany({
@@ -139,7 +156,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         title: snapshot ? resume.title : undefined,
         layout: snapshot ? resume.layout : undefined,
         snapshot,
-        slug: parsed.data.rotate ? await getUniqueSlug() : undefined,
+        slug: customSlug ?? (parsed.data.rotate ? await getUniqueSlug() : undefined),
         permanentUserId: parsed.data.useUsernamePath === undefined
           ? undefined
           : parsed.data.useUsernamePath

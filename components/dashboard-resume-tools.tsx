@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { BarChart3 } from "lucide-react";
 import { AtsPanel } from "@/components/ats-panel";
 import { CoverLetterPanel } from "@/components/cover-letter-panel";
+import { InterviewPrepPanel } from "@/components/interview-prep-panel";
+import { ResumeChecklistPanel } from "@/components/resume-checklist-panel";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { ResumeData } from "@/types/resume";
@@ -51,6 +53,8 @@ export function DashboardResumeTools({ resumes }: { resumes: DashboardResumeTool
 
       <div className="grid gap-4 xl:grid-cols-2">
         <AtsPanel data={selectedResume.data} resumeId={selectedResume.id} canUse />
+        <ResumeChecklistPanel data={selectedResume.data} />
+        <InterviewPrepPanel data={selectedResume.data} resumeId={selectedResume.id} canUse />
         <CoverLetterPanel data={selectedResume.data} resumeId={selectedResume.id} canUse />
       </div>
     </section>

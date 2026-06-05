@@ -31,6 +31,7 @@ const privacyFields: Array<{
   label: string;
   description: string;
 }> = [
+  { key: "email", label: "Email address", description: "Hide email when you want recruiters to use another contact path." },
   { key: "phone", label: "Personal phone number", description: "Share only when you want visitors to call or message you." },
   { key: "location", label: "Full address or location", description: "Your saved location may include a street address." },
   { key: "dateOfBirth", label: "Date of birth", description: "Usually not needed for a public CV." },
@@ -56,6 +57,7 @@ export function ResumeShareControls({
   );
   const [allowDownload, setAllowDownload] = useState(initialShare?.allowDownload ?? true);
   const [useUsernamePath, setUseUsernamePath] = useState(initialShare?.useUsernamePath ?? false);
+  const [customSlug, setCustomSlug] = useState(initialShare?.slug ?? "");
   const [expiryDate, setExpiryDate] = useState(toDateInput(initialShare?.expiresAt));
   const [origin, setOrigin] = useState("");
   const [isBusy, setIsBusy] = useState(false);
@@ -66,6 +68,7 @@ export function ResumeShareControls({
     setVisibility(initialShare?.visibility ?? defaultResumeShareVisibility);
     setAllowDownload(initialShare?.allowDownload ?? true);
     setUseUsernamePath(initialShare?.useUsernamePath ?? false);
+    setCustomSlug(initialShare?.slug ?? "");
     setExpiryDate(toDateInput(initialShare?.expiresAt));
   }, [initialShare]);
 
@@ -83,6 +86,7 @@ export function ResumeShareControls({
       visibility,
       allowDownload,
       useUsernamePath,
+      customSlug: useUsernamePath ? "" : customSlug,
       expiresAt: toExpiryIso(expiryDate)
     }, "CV published. Your public link is ready.");
   }
@@ -92,6 +96,7 @@ export function ResumeShareControls({
       visibility,
       allowDownload,
       useUsernamePath,
+      customSlug: useUsernamePath ? "" : customSlug,
       expiresAt: toExpiryIso(expiryDate),
       updateSnapshot: true
     }, "Published version updated from your latest saved CV.");
@@ -101,6 +106,7 @@ export function ResumeShareControls({
     await runRequest("PATCH", {
       allowDownload,
       useUsernamePath,
+      customSlug: useUsernamePath ? "" : customSlug,
       expiresAt: toExpiryIso(expiryDate)
     }, "Public link settings saved.");
   }
@@ -203,7 +209,7 @@ export function ResumeShareControls({
                 {isPublished && !isExpired ? <Eye className="h-5 w-5 text-primary" /> : <EyeOff className="h-5 w-5 text-muted-foreground" />}
               </div>
               <div className="flex gap-2">
-                <Input value={publicUrl || publicPath} readOnly aria-label="Public CV link" />
+              <Input value={publicUrl || publicPath} readOnly aria-label="Public CV link" />
                 <Button type="button" variant="outline" onClick={copyLink} disabled={!isPublished}>
                   <Copy className="h-4 w-4" />
                   Copy
@@ -270,6 +276,17 @@ export function ResumeShareControls({
                 <span className="block text-xs text-muted-foreground">Uses the same published snapshot as the public page.</span>
               </span>
             </label>
+            <div className="grid gap-2">
+              <Label htmlFor={`share-slug-${resumeId}`}>Custom slug</Label>
+              <Input
+                id={`share-slug-${resumeId}`}
+                placeholder="my-target-cv"
+                value={customSlug}
+                onChange={(event) => setCustomSlug(event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+                disabled={useUsernamePath}
+              />
+              <p className="text-xs text-muted-foreground">Used for /cv/{customSlug || "your-slug"} when username link is off.</p>
+            </div>
             <div className="grid gap-2">
               <Label htmlFor={`share-expiry-${resumeId}`} className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />

@@ -72,6 +72,16 @@ const atsFindingsSchema = z.object({
   suggestions: z.array(z.string())
 });
 
+const interviewPrepSchema = z.object({
+  questions: z.array(
+    z.object({
+      question: z.string(),
+      focus: z.string(),
+      answerHint: z.string()
+    })
+  )
+});
+
 type ChatMessage = {
   role: "system" | "user";
   content: string;
@@ -349,6 +359,65 @@ export async function generateCoverLetter(
   }
 
   return raw;
+}
+
+export async function generateInterviewPrep(
+  input: {
+    data: ResumeData;
+    jobDescription?: string;
+  },
+  userId?: string | null
+) {
+  const raw = await completeAi(
+    userId,
+    [
+      {
+        role: "system",
+        content:
+          "Generate likely interview questions from a resume and optional job description. Return JSON with questions array, each item containing question, focus, and answerHint. Keep answer hints truthful and based only on supplied facts."
+      },
+      {
+        role: "user",
+        content: JSON.stringify(input)
+      }
+    ],
+    { json: true }
+  );
+
+  if (!raw) {
+    const role = input.data.personalInfo.headline || "this role";
+    return {
+      questions: [
+        {
+          question: `Tell me about your experience that is most relevant to ${role}.`,
+          focus: "Role fit",
+          answerHint: "Connect your summary, strongest skills, and one recent work example."
+        },
+        {
+          question: "Which achievement from your resume are you most proud of?",
+          focus: "Impact",
+          answerHint: "Choose a bullet with measurable results, then explain the problem, action, and result."
+        },
+        {
+          question: "How do your skills match the requirements in this job description?",
+          focus: "Job alignment",
+          answerHint: "Name the overlapping tools, responsibilities, and keywords from the resume and job post."
+        },
+        {
+          question: "Describe a time you handled a difficult deadline or priority change.",
+          focus: "Adaptability",
+          answerHint: "Use a concise situation, task, action, result structure."
+        },
+        {
+          question: "What would you like to improve or learn in your next role?",
+          focus: "Growth",
+          answerHint: "Pick a growth area that supports the target role without undermining core qualifications."
+        }
+      ]
+    };
+  }
+
+  return interviewPrepSchema.parse(JSON.parse(raw));
 }
 
 export async function rewriteResumeSection(
