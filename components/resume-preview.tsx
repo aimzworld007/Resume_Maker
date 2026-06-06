@@ -446,7 +446,7 @@ function DocxOnePageSection({
   tight?: boolean;
 }) {
   return (
-    <section className={tight ? "mt-3" : "mt-4"}>
+    <section className={cn("docx-one-page-section", tight ? "mt-3" : "mt-4")}>
       <SectionHeading data={data} title={title} icon={icon} inverse={inverse} />
       <div className={cn("mt-1.5 text-[11px] leading-5", inverse ? "text-white/85" : "text-slate-700")}>{children}</div>
     </section>
@@ -461,19 +461,36 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
   const isMinimal = layout === "docx-minimalist";
   const isFresher = layout === "docx-fresher";
   const isElon = layout === "docx-elon";
-  const experienceLimit = isFresher ? 1 : isElon ? 4 : 3;
-  const bulletLimit = isElon || layout === "docx-pro" ? 2 : 1;
+  const contentScore =
+    data.summary.split(/\s+/).filter(Boolean).length / 22 +
+    data.experience.length * 3 +
+    data.experience.reduce((total, item) => total + item.bullets.filter(Boolean).length, 0) +
+    data.education.length +
+    data.skills.length / 4 +
+    data.projects.length * 2 +
+    data.certifications.length +
+    (data.customSections ?? []).length * 2;
+  const compactMode = contentScore > 22 || Boolean(data.personalInfo.photo);
+  const experienceLimit = isFresher ? 1 : isElon ? (compactMode ? 3 : 4) : compactMode ? 2 : 3;
+  const bulletLimit = compactMode ? 1 : isElon || layout === "docx-pro" ? 2 : 1;
   const experience = data.experience.slice(0, experienceLimit);
-  const education = data.education.slice(0, isFresher ? 3 : 2);
-  const skills = data.skills.slice(0, isFresher ? 20 : 16);
-  const projects = data.projects.slice(0, isFresher ? 2 : 1);
-  const certifications = data.certifications.slice(0, 3);
-  const languages = data.languages.slice(0, 4);
+  const education = data.education.slice(0, isFresher ? (compactMode ? 2 : 3) : 2);
+  const skills = data.skills.slice(0, isFresher ? (compactMode ? 14 : 20) : compactMode ? 10 : 16);
+  const projects = data.projects.slice(0, isFresher && !compactMode ? 2 : 1);
+  const certifications = data.certifications.slice(0, compactMode ? 2 : 3);
+  const languages = data.languages.slice(0, compactMode ? 3 : 4);
+  const customSections = (data.customSections ?? []).slice(0, compactMode ? 1 : 2);
   const personalDetails = [
     data.personalDetails?.nationality && `Nationality: ${data.personalDetails.nationality}`,
     data.personalDetails?.visaStatus && `Visa: ${data.personalDetails.visaStatus}`,
     data.personalDetails?.drivingLicense && `License: ${data.personalDetails.drivingLicense}`
   ].filter(Boolean);
+  const hasMainBody = Boolean(experience.length || projects.length || certifications.length || customSections.length);
+  const promoteSidebarSections = !hasMainBody && Boolean(skills.length || education.length);
+  const onePageClassName = cn(
+    "docx-one-page mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm",
+    compactMode && "text-[95%] [&_.docx-one-page-section]:mt-2.5"
+  );
 
   const Summary = (
     <DocxOnePageSection data={data} title={isElon ? "Profile" : "Profile"} icon={UserRound} tight={isMinimal}>
@@ -590,10 +607,10 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
           <p>{certifications.map((item) => [item.name, item.issuer].filter(Boolean).join(" - ")).join(" | ")}</p>
         </DocxOnePageSection>
       ) : null}
-      {(data.customSections ?? []).slice(0, 2).map((section) => (
+      {customSections.map((section) => (
         <DocxOnePageSection key={section.id} data={data} title={section.title} icon={LinkIcon} tight>
           <div className="space-y-1">
-            {section.fields.slice(0, 4).map((field) => (
+            {section.fields.slice(0, compactMode ? 3 : 4).map((field) => (
               <p key={field.id}>
                 <span className="font-semibold">{field.label}:</span> {field.value}
               </p>
@@ -606,27 +623,30 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
 
   if (isMinimal) {
     return (
-      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-8 text-slate-950 shadow-sm" style={getResumeStyle(data, layout)}>
-        <header className="border-b pb-4 text-center" style={{ borderColor: accentColor }}>
-          <h1 className="text-3xl font-bold uppercase tracking-normal" style={{ color: headingColor }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
-          <p className="mt-1 text-sm" style={{ color: accentColor }}>{data.personalInfo.headline || "Target Role"}</p>
-          <div className="mt-2"><ContactItems data={data} compact align="center" /></div>
+      <article className={cn(onePageClassName, "p-8")} style={getResumeStyle(data, layout)}>
+        <header className="flex items-center justify-center gap-4 border-b pb-4 text-center" style={{ borderColor: accentColor }}>
+          <ProfilePhoto src={data.personalInfo.photo} className="h-16 w-16 shrink-0 rounded-full" />
+          <div>
+            <h1 className="text-3xl font-bold uppercase tracking-normal" style={{ color: headingColor }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
+            <p className="mt-1 text-sm" style={{ color: accentColor }}>{data.personalInfo.headline || "Target Role"}</p>
+            <div className="mt-2"><ContactItems data={data} compact align="center" /></div>
+          </div>
         </header>
         <div className="grid gap-5 pt-3 sm:grid-cols-[1fr_210px]">
-          <main>{Summary}{Experience}{MainExtras}</main>
-          <aside>{Skills}{Education}{languages.length ? <DocxOnePageSection data={data} title="Languages" icon={Languages} tight><p>{languages.map((item) => item.name).join(" | ")}</p></DocxOnePageSection> : null}{data.hobbies?.length ? <DocxOnePageSection data={data} title="Hobbies" icon={Heart} tight><p>{data.hobbies.join(" | ")}</p></DocxOnePageSection> : null}<SignatureBlock data={data} /></aside>
+          <main>{Summary}{promoteSidebarSections ? <>{Skills}{Education}</> : null}{Experience}{MainExtras}</main>
+          <aside>{promoteSidebarSections ? null : <>{Skills}{Education}</>}{languages.length ? <DocxOnePageSection data={data} title="Languages" icon={Languages} tight><p>{languages.map((item) => item.name).join(" | ")}</p></DocxOnePageSection> : null}{data.hobbies?.length && !compactMode ? <DocxOnePageSection data={data} title="Hobbies" icon={Heart} tight><p>{data.hobbies.join(" | ")}</p></DocxOnePageSection> : null}<SignatureBlock data={data} /></aside>
         </div>
       </article>
     );
   }
 
   return (
-    <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]" style={getResumeStyle(data, layout)}>
+    <article className={cn(onePageClassName, "grid sm:grid-cols-[220px_1fr]")} style={getResumeStyle(data, layout)}>
       <aside
         className={cn("p-6", isDarkSidebar ? "text-white" : "border-r bg-slate-50 text-slate-900")}
         style={isDarkSidebar ? { backgroundColor: isElon ? "#111827" : accentColor } : { borderColor: `${accentColor}33` }}
       >
-        <ProfilePhoto src={data.personalInfo.photo} className={cn("mb-4 h-20 w-20", isElon && "hidden")} />
+        <ProfilePhoto src={data.personalInfo.photo} className="mb-4 h-20 w-20" />
         <p className={cn("text-[10px] font-bold uppercase tracking-normal", isDarkSidebar ? "text-white/60" : "text-slate-500")}>
           {layout === "docx-professional" ? "Professional CV" : layout === "docx-modern" ? "Modern Resume" : layout === "docx-fresher" ? "Fresher Resume" : "One Page Resume"}
         </p>
@@ -636,18 +656,32 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
         <p className={cn("mt-2 text-xs font-semibold", isDarkSidebar ? "text-white/80" : "text-slate-600")} style={isDarkSidebar ? undefined : { color: accentColor }}>
           {data.personalInfo.headline || "Target Role"}
         </p>
-        {SideContent}
+        {promoteSidebarSections ? (
+          <>
+            <DocxOnePageSection data={data} title="Contact" icon={MessageCircle} inverse={isDarkSidebar} tight>
+              <ContactItems data={data} inverse={isDarkSidebar} compact />
+            </DocxOnePageSection>
+            {languages.length ? (
+              <DocxOnePageSection data={data} title="Languages" icon={Languages} inverse={isDarkSidebar} tight>
+                <p>{languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}</p>
+              </DocxOnePageSection>
+            ) : null}
+            <SignatureBlock data={data} inverse={isDarkSidebar} />
+          </>
+        ) : SideContent}
       </aside>
       <main className={cn("p-6", isElon && "border-t-8")} style={isElon ? { borderColor: accentColor } : undefined}>
         {isFresher ? (
           <>
             {Summary}
+            {promoteSidebarSections ? <>{Skills}{Education}</> : null}
             {MainExtras}
             {Experience}
           </>
         ) : (
           <>
             {Summary}
+            {promoteSidebarSections ? <>{Skills}{Education}</> : null}
             {Experience}
             {MainExtras}
           </>

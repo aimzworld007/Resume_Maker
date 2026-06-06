@@ -429,6 +429,10 @@ export function ResumeBuilder({
   });
   const localDraftIdRef = useRef<string | null>(null);
   const localDraftServerIdRef = useRef<string | null>(null);
+  const serverAutosaveIdRef = useRef<string | null>(resumeId ?? null);
+  const serverAutosaveBodyRef = useRef<string>("");
+  const serverAutosaveInFlightRef = useRef(false);
+  const serverAutosaveUrlSyncedRef = useRef(Boolean(resumeId));
   const [isPending, startTransition] = useTransition();
   const defaultValues = {
     ...initialValues,
@@ -470,9 +474,10 @@ export function ResumeBuilder({
     "";
 
   const saveCurrentLocalDraft = useCallback(() => {
-    if (resumeId || saveMode === "profile" || !runtimeConfig.features.guestDrafts) return null;
+    if (saveMode === "profile" || !runtimeConfig.features.guestDrafts) return null;
 
     const values = form.getValues();
+    const serverId = serverAutosaveIdRef.current ?? localDraftServerIdRef.current;
     const saved = upsertLocalDraft(
       {
         localId: localDraftIdRef.current ?? undefined,
@@ -480,8 +485,9 @@ export function ResumeBuilder({
         templateId: values.templateId,
         layout,
         data: values.data as ResumeData,
-        serverId: localDraftServerIdRef.current,
-        lastSyncedAt: null
+        serverId,
+        lastSyncedAt: serverId ? new Date().toISOString() : null,
+        syncStatus: serverId ? "synced" : "local"
       },
       runtimeConfig.limits.guestDrafts
     );
@@ -491,7 +497,7 @@ export function ResumeBuilder({
     }
 
     return saved;
-  }, [form, layout, resumeId, runtimeConfig.features.guestDrafts, runtimeConfig.limits.guestDrafts, saveMode]);
+  }, [form, layout, runtimeConfig.features.guestDrafts, runtimeConfig.limits.guestDrafts, saveMode]);
 
   useEffect(() => {
     function syncStepFromUrl() {
@@ -535,6 +541,14 @@ export function ResumeBuilder({
   }, [form, resumeId, runtimeConfig.features.guestDrafts, saveMode]);
 
   useEffect(() => {
+    if (!resumeId) return;
+
+    serverAutosaveIdRef.current = resumeId;
+    localDraftServerIdRef.current = resumeId;
+    serverAutosaveUrlSyncedRef.current = true;
+  }, [resumeId]);
+
+  useEffect(() => {
     const timeout = window.setTimeout(() => {
       setPreviewData(data as ResumeData);
       form.setValue("title", buildResumeTitle(data as ResumeData), { shouldDirty: true });
@@ -544,11 +558,12 @@ export function ResumeBuilder({
   }, [data, form, runtimeConfig.limits.autosaveDebounceMs]);
 
   useEffect(() => {
-    if (resumeId || saveMode === "profile" || !runtimeConfig.features.guestDrafts) return;
+    if (saveMode === "profile" || !runtimeConfig.features.guestDrafts) return;
     if (!hasMeaningfulResumeData(data as ResumeData)) return;
 
     const timeout = window.setTimeout(() => {
       const values = form.getValues();
+      const serverId = serverAutosaveIdRef.current ?? localDraftServerIdRef.current;
       const saved = upsertLocalDraft(
         {
           localId: localDraftIdRef.current ?? undefined,
@@ -556,8 +571,9 @@ export function ResumeBuilder({
           templateId: values.templateId,
           layout,
           data: values.data as ResumeData,
-          serverId: localDraftServerIdRef.current,
-          lastSyncedAt: null
+          serverId,
+          lastSyncedAt: serverId ? new Date().toISOString() : null,
+          syncStatus: serverId ? "synced" : "local"
         },
         runtimeConfig.limits.guestDrafts
       );
@@ -568,7 +584,48 @@ export function ResumeBuilder({
     }, runtimeConfig.limits.autosaveDebounceMs);
 
     return () => window.clearTimeout(timeout);
-  }, [data, form, layout, resumeId, runtimeConfig.features.guestDrafts, runtimeConfig.limits.autosaveDebounceMs, runtimeConfig.limits.guestDrafts, saveMode, templateId, title]);
+  }, [data, form, layout, runtimeConfig.features.guestDrafts, runtimeConfig.limits.autosaveDebounceMs, runtimeConfig.limits.guestDrafts, saveMode, templateId, title]);
+
+  useEffect(() => {
+    if (!canSave || saveMode !== "resume") return;
+    if (!hasMeaningfulResumeData(data as ResumeData)) return;
+
+    const timeout = window.setTimeout(async () => {
+      if (serverAutosaveInFlightRef.current) return;
+
+      const values = form.getValues();
+      const autoTitle = buildResumeTitle(values.data as ResumeData);
+      const payload = JSON.stringify({ ...values, title: autoTitle, layout });
+      if (payload === serverAutosaveBodyRef.current) return;
+
+      serverAutosaveInFlightRef.current = true;
+      try {
+        const targetId = serverAutosaveIdRef.current;
+        const response = await fetch(targetId ? `/api/resumes/${targetId}` : "/api/resumes", {
+          method: targetId ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload
+        });
+        const body = await response.json();
+
+        if (response.ok && body.resume?.id) {
+          serverAutosaveIdRef.current = body.resume.id;
+          localDraftServerIdRef.current = body.resume.id;
+          serverAutosaveBodyRef.current = payload;
+          saveCurrentLocalDraft();
+
+          if (!resumeId && !serverAutosaveUrlSyncedRef.current) {
+            serverAutosaveUrlSyncedRef.current = true;
+            router.replace(`/builder/${body.resume.id}?step=${currentStep}`);
+          }
+        }
+      } finally {
+        serverAutosaveInFlightRef.current = false;
+      }
+    }, Math.max(runtimeConfig.limits.autosaveDebounceMs, 1200));
+
+    return () => window.clearTimeout(timeout);
+  }, [canSave, currentStep, data, form, layout, resumeId, router, runtimeConfig.limits.autosaveDebounceMs, saveCurrentLocalDraft, saveMode, templateId, title]);
 
   useEffect(() => {
     if (canSave || saveMode !== "resume" || currentStep !== "review" || hasShownAccountReminder) return;
@@ -1011,8 +1068,9 @@ export function ResumeBuilder({
       }
 
       const autoTitle = buildResumeTitle(values.data as ResumeData);
-      const response = await fetch(resumeId ? `/api/resumes/${resumeId}` : "/api/resumes", {
-        method: resumeId ? "PATCH" : "POST",
+      const targetId = resumeId ?? serverAutosaveIdRef.current;
+      const response = await fetch(targetId ? `/api/resumes/${targetId}` : "/api/resumes", {
+        method: targetId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, title: autoTitle, layout })
       });
@@ -1022,7 +1080,13 @@ export function ResumeBuilder({
         return;
       }
 
-      setMessage(resumeId ? "Resume updated." : "Resume saved.");
+      if (body.resume?.id) {
+        serverAutosaveIdRef.current = body.resume.id;
+        localDraftServerIdRef.current = body.resume.id;
+        saveCurrentLocalDraft();
+      }
+
+      setMessage(targetId ? "Resume updated." : "Resume saved.");
       if (!resumeId && body.resume?.id) {
         router.push(`/builder/${body.resume.id}?step=${currentStep}`);
       } else {

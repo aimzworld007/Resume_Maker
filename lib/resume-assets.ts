@@ -7,7 +7,7 @@ import type { ResumeData } from "@/types/resume";
 
 const assetPrefix = "asset:";
 const assetRoutePattern = /^\/api\/assets\/([^/?#]+)$/;
-const inlinePhotoPattern = /^data:image\/(?:jpeg|png|webp);base64,([a-z0-9+/=]+)$/i;
+const inlinePhotoPattern = /^data:image\/(?:jpeg|png|webp);base64,((?:[a-z0-9+/]{4})*(?:[a-z0-9+/]{2}==|[a-z0-9+/]{3}=)?)$/i;
 
 export function getPhotoAssetId(photo?: string | null) {
   if (!photo) return null;

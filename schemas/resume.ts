@@ -22,7 +22,7 @@ const optionalProfilePhoto = z
       !value ||
       value.startsWith("asset:") ||
       /^\/api\/assets\/[^/?#]+$/i.test(value) ||
-      /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value),
+      /^data:image\/(?:jpeg|png|webp);base64,(?:[a-z0-9+/]{4})*(?:[a-z0-9+/]{2}==|[a-z0-9+/]{3}=)?$/i.test(value),
     "Upload the profile photo before saving."
   );
 
