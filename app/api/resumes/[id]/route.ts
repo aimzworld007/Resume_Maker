@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import {
   assertResumePhotoOwnership,
   hydrateResumeDataAssets,
-  prepareResumeDataForStorage
+  prepareResumeDataForStorage,
+  storeInlineResumePhoto
 } from "@/lib/resume-assets";
 import { buildResumeTitle } from "@/lib/resume-title";
 import { resumeDataSchema, resumeUpdateSchema } from "@/schemas/resume";
@@ -45,6 +46,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   if (parsed.data.data) {
     try {
+      parsed.data.data = await storeInlineResumePhoto(parsed.data.data, session.user.id);
       await assertResumePhotoOwnership(parsed.data.data, session.user.id);
     } catch (error) {
       return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid profile photo." }, { status: 400 });

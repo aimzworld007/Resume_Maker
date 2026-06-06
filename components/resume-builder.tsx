@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BarChart3,
@@ -19,14 +19,17 @@ import {
   Lightbulb,
   Linkedin,
   Loader2,
+  LogIn,
   ListPlus,
   Palette,
   PencilLine,
   Save,
   Sparkles,
   Type,
+  UserPlus,
   X
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -414,6 +417,8 @@ export function ResumeBuilder({
   const [photoCropSource, setPhotoCropSource] = useState("");
   const [isPhotoCropOpen, setIsPhotoCropOpen] = useState(false);
   const [isPdfThankYouOpen, setIsPdfThankYouOpen] = useState(false);
+  const [isAccountReminderOpen, setIsAccountReminderOpen] = useState(false);
+  const [hasShownAccountReminder, setHasShownAccountReminder] = useState(false);
   const [isLinkedinHelpOpen, setIsLinkedinHelpOpen] = useState(false);
   const [importSource, setImportSource] = useState<ImportSource | null>(null);
   const [importError, setImportError] = useState("");
@@ -462,6 +467,30 @@ export function ResumeBuilder({
     templates.find((template) => getLayoutForTemplate(template.slug) === layout)?.id ??
     templates[0]?.id ??
     "";
+
+  const saveCurrentLocalDraft = useCallback(() => {
+    if (resumeId || saveMode === "profile" || !runtimeConfig.features.guestDrafts) return null;
+
+    const values = form.getValues();
+    const saved = upsertLocalDraft(
+      {
+        localId: localDraftIdRef.current ?? undefined,
+        title: buildResumeTitle(values.data as ResumeData),
+        templateId: values.templateId,
+        layout,
+        data: values.data as ResumeData,
+        serverId: localDraftServerIdRef.current,
+        lastSyncedAt: null
+      },
+      runtimeConfig.limits.guestDrafts
+    );
+
+    if (saved) {
+      localDraftIdRef.current = saved.localId;
+    }
+
+    return saved;
+  }, [form, layout, resumeId, runtimeConfig.features.guestDrafts, runtimeConfig.limits.guestDrafts, saveMode]);
 
   useEffect(() => {
     function syncStepFromUrl() {
@@ -539,6 +568,15 @@ export function ResumeBuilder({
 
     return () => window.clearTimeout(timeout);
   }, [data, form, layout, resumeId, runtimeConfig.features.guestDrafts, runtimeConfig.limits.autosaveDebounceMs, runtimeConfig.limits.guestDrafts, saveMode, templateId, title]);
+
+  useEffect(() => {
+    if (canSave || saveMode !== "resume" || currentStep !== "review" || hasShownAccountReminder) return;
+    if (!hasMeaningfulResumeData(data as ResumeData)) return;
+
+    saveCurrentLocalDraft();
+    setHasShownAccountReminder(true);
+    setIsAccountReminderOpen(true);
+  }, [canSave, currentStep, data, hasShownAccountReminder, saveCurrentLocalDraft, saveMode]);
 
   function applyAiData(aiData: ResumeData) {
     const normalizedData = normalizeResumeData(aiData);
@@ -883,7 +921,12 @@ export function ResumeBuilder({
 
   async function saveCroppedPhoto(photoDataUrl: string) {
     if (!canSave) {
-      setMessage("Log in before adding a profile photo.");
+      form.setValue("data.personalInfo.photo", photoDataUrl, {
+        shouldDirty: true,
+        shouldValidate: true
+      });
+      setPhotoCropSource(photoDataUrl);
+      setMessage("Cropped profile photo added to this CV. Create an account later to keep it for editing and sharing.");
       return;
     }
 
@@ -1062,7 +1105,13 @@ export function ResumeBuilder({
       anchor.download = buildResumePdfFilename(form.getValues("data") as ResumeData);
       anchor.click();
       URL.revokeObjectURL(url);
-      setIsPdfThankYouOpen(true);
+      if (canSave) {
+        setIsPdfThankYouOpen(true);
+      } else {
+        saveCurrentLocalDraft();
+        setHasShownAccountReminder(true);
+        setIsAccountReminderOpen(true);
+      }
     } catch {
       setMessage("Unable to generate the PDF. Please check your connection and try again.");
     }
@@ -1084,6 +1133,38 @@ export function ResumeBuilder({
         onCrop={saveCroppedPhoto}
       />
       <PdfThankYouDialog open={isPdfThankYouOpen} onOpenChange={setIsPdfThankYouOpen} />
+      <Dialog open={isAccountReminderOpen} onOpenChange={setIsAccountReminderOpen}>
+        <DialogContent className="w-[min(92vw,560px)]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+            <Save className="h-6 w-6" />
+          </div>
+          <DialogTitle className="text-center text-2xl">Keep this CV safe?</DialogTitle>
+          <DialogDescription className="text-center text-base leading-7">
+            Your CV is saved in this browser for now. Creating an account lets you edit it later, duplicate it, save cover letters,
+            and share your CV with anyone.
+          </DialogDescription>
+          <div className="rounded-md bg-secondary/50 p-3 text-sm text-muted-foreground">
+            You can skip this reminder and continue without an account. If you login or create an account, we will import this draft into your dashboard automatically.
+          </div>
+          <div className="grid gap-2 sm:grid-cols-3">
+            <Button asChild onClick={() => saveCurrentLocalDraft()}>
+              <Link href="/register">
+                <UserPlus className="h-4 w-4" />
+                Create Account
+              </Link>
+            </Button>
+            <Button asChild variant="outline" onClick={() => saveCurrentLocalDraft()}>
+              <Link href="/login?callbackUrl=/dashboard">
+                <LogIn className="h-4 w-4" />
+                Login
+              </Link>
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setIsAccountReminderOpen(false)}>
+              Skip for Now
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <form
         onSubmit={form.handleSubmit(save)}
         className="space-y-4"

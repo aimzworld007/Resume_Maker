@@ -1,10 +1,13 @@
+import { randomUUID } from "crypto";
 import { AssetKind } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getPrivateObjectSignedUrl } from "@/lib/r2";
+import { processProfilePhoto } from "@/lib/profile-photo";
+import { getPrivateObjectSignedUrl, putPrivateObject } from "@/lib/r2";
 import type { ResumeData } from "@/types/resume";
 
 const assetPrefix = "asset:";
 const assetRoutePattern = /^\/api\/assets\/([^/?#]+)$/;
+const inlinePhotoPattern = /^data:image\/(?:jpeg|png|webp);base64,([a-z0-9+/=]+)$/i;
 
 export function getPhotoAssetId(photo?: string | null) {
   if (!photo) return null;
@@ -22,6 +25,10 @@ export function getAssetPhotoUrl(assetId: string) {
 
 export function getStoredAssetPhotoReference(assetId: string) {
   return `${assetPrefix}${assetId}`;
+}
+
+export function isInlineProfilePhoto(photo?: string | null) {
+  return Boolean(photo && inlinePhotoPattern.test(photo));
 }
 
 export function prepareResumeDataForStorage(data: ResumeData): ResumeData {
@@ -42,6 +49,38 @@ export function hydrateResumeDataAssets(data: ResumeData): ResumeData {
     personalInfo: {
       ...data.personalInfo,
       photo: assetId ? getAssetPhotoUrl(assetId) : ""
+    }
+  };
+}
+
+export async function storeInlineResumePhoto(data: ResumeData, userId: string): Promise<ResumeData> {
+  const photo = data.personalInfo.photo;
+  const match = photo?.match(inlinePhotoPattern);
+  if (!match) return data;
+
+  const input = Buffer.from(match[1], "base64");
+  const processed = await processProfilePhoto(input);
+  const storageKey = `users/${userId}/profile/${randomUUID()}.webp`;
+  await putPrivateObject(storageKey, processed.body, processed.mimeType);
+
+  const asset = await prisma.asset.create({
+    data: {
+      userId,
+      storageKey,
+      kind: AssetKind.PROFILE_PHOTO,
+      mimeType: processed.mimeType,
+      size: processed.body.byteLength,
+      width: processed.width,
+      height: processed.height
+    },
+    select: { id: true }
+  });
+
+  return {
+    ...data,
+    personalInfo: {
+      ...data.personalInfo,
+      photo: getStoredAssetPhotoReference(asset.id)
     }
   };
 }
@@ -71,6 +110,10 @@ export async function assertResumePhotoOwnership(data: ResumeData, userId: strin
 }
 
 export async function resolveResumeDataAssetsForPdf(data: ResumeData, userId?: string | null): Promise<ResumeData> {
+  if (isInlineProfilePhoto(data.personalInfo.photo)) {
+    return data;
+  }
+
   const assetId = getPhotoAssetId(data.personalInfo.photo);
   if (!assetId || !userId) {
     return {

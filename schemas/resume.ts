@@ -14,11 +14,15 @@ const optionalImageData = z.string().max(1_500_000).optional().or(z.literal(""))
 
 const optionalProfilePhoto = z
   .string()
-  .max(300)
+  .max(1_500_000)
   .optional()
   .or(z.literal(""))
   .refine(
-    (value) => !value || value.startsWith("asset:") || /^\/api\/assets\/[^/?#]+$/i.test(value),
+    (value) =>
+      !value ||
+      value.startsWith("asset:") ||
+      /^\/api\/assets\/[^/?#]+$/i.test(value) ||
+      /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value),
     "Upload the profile photo before saving."
   );
 

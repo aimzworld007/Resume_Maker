@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
-import { assertResumePhotoOwnership, prepareResumeDataForStorage } from "@/lib/resume-assets";
+import { assertResumePhotoOwnership, prepareResumeDataForStorage, storeInlineResumePhoto } from "@/lib/resume-assets";
 import { buildResumeTitle } from "@/lib/resume-title";
 import { resumeCreateSchema } from "@/schemas/resume";
 
@@ -35,13 +35,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
+  let resumeData = parsed.data.data;
   try {
-    await assertResumePhotoOwnership(parsed.data.data, session.user.id);
+    resumeData = await storeInlineResumePhoto(resumeData, session.user.id);
+    await assertResumePhotoOwnership(resumeData, session.user.id);
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid profile photo." }, { status: 400 });
   }
 
-  const storedData = prepareResumeDataForStorage(parsed.data.data);
+  const storedData = prepareResumeDataForStorage(resumeData);
   const template = parsed.data.templateId
     ? await prisma.template.findFirst({
         where: { OR: [{ id: parsed.data.templateId }, { slug: parsed.data.templateId }] }

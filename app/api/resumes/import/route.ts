@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getFeatureFlags, getUsageLimits } from "@/lib/edge-config";
 import { prisma } from "@/lib/prisma";
-import { assertResumePhotoOwnership, prepareResumeDataForStorage } from "@/lib/resume-assets";
+import { assertResumePhotoOwnership, prepareResumeDataForStorage, storeInlineResumePhoto } from "@/lib/resume-assets";
 import { buildResumeTitle } from "@/lib/resume-title";
 import { localDraftImportSchema, localDraftSchema } from "@/schemas/resume";
 
@@ -37,8 +37,12 @@ export async function POST(request: Request) {
       continue;
     }
 
-    const draft = draftParse.data;
+    let draft = draftParse.data;
     try {
+      draft = {
+        ...draft,
+        data: await storeInlineResumePhoto(draft.data, session.user.id)
+      };
       await assertResumePhotoOwnership(draft.data, session.user.id);
     } catch (error) {
       skipped.push({
