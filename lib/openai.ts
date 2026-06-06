@@ -182,6 +182,24 @@ async function parseProviderError(response: Response) {
   return `${response.status} ${response.statusText}${text ? `: ${text.slice(0, 500)}` : ""}`;
 }
 
+function parseJsonObject(raw: string) {
+  const trimmed = raw.trim();
+  if (!trimmed) throw new Error("AI provider returned an empty response.");
+
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i)?.[1]?.trim();
+    if (fenced) return JSON.parse(fenced);
+
+    const start = trimmed.indexOf("{");
+    const end = trimmed.lastIndexOf("}");
+    if (start >= 0 && end > start) return JSON.parse(trimmed.slice(start, end + 1));
+
+    throw new Error("AI provider returned invalid JSON.");
+  }
+}
+
 async function completeOpenAi(config: AiRuntimeConfig, messages: ChatMessage[], json: boolean) {
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -804,7 +822,7 @@ export async function generateExperienceBullets(
       { role: "user", content: JSON.stringify(input) }
     ],
     { json: true }
-  );
+  ).catch(() => null);
 
   if (!raw) {
     const role = input.role || "the role";
@@ -820,7 +838,21 @@ export async function generateExperienceBullets(
     };
   }
 
-  return bulletGeneratorSchema.parse(JSON.parse(raw));
+  try {
+    return bulletGeneratorSchema.parse(parseJsonObject(raw));
+  } catch {
+    const role = input.role || "the role";
+    const company = input.company ? ` at ${input.company}` : "";
+    const metric = input.metrics ? `, contributing to ${input.metrics}` : "";
+    const achievement = input.achievements?.trim() || "assigned responsibilities";
+    return {
+      bullets: [
+        `Delivered ${achievement}${company}${metric}.`,
+        `Managed ${role} tasks with attention to quality, deadlines, and stakeholder needs.`,
+        `Supported continuous improvement by tracking progress, documenting work, and resolving blockers.`
+      ]
+    };
+  }
 }
 
 export async function translateResume(

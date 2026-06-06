@@ -80,9 +80,9 @@ export function AiEnhancementPanel({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    const body = await response.json();
+    const body = await response.json().catch(() => null);
     if (!response.ok) {
-      setError(body.error ?? "AI request failed.");
+      setError(body?.error ?? "AI request failed.");
       return null;
     }
     return body as T;

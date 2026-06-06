@@ -184,6 +184,10 @@ function OptionalBadge() {
   return <span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-medium uppercase tracking-normal text-muted-foreground">Optional</span>;
 }
 
+async function readJsonResponse(response: Response) {
+  return response.json().catch(() => null);
+}
+
 function normalizeResumeData(data: ResumeData): ResumeData {
   return {
     ...emptyResumeData,
@@ -596,6 +600,7 @@ export function ResumeBuilder({
       const values = form.getValues();
       const autoTitle = buildResumeTitle(values.data as ResumeData);
       const payload = JSON.stringify({ ...values, title: autoTitle, layout });
+      if (!resumeCreateSchema.safeParse({ ...values, title: autoTitle, layout }).success) return;
       if (payload === serverAutosaveBodyRef.current) return;
 
       serverAutosaveInFlightRef.current = true;
@@ -606,9 +611,9 @@ export function ResumeBuilder({
           headers: { "Content-Type": "application/json" },
           body: payload
         });
-        const body = await response.json();
+        const body = await readJsonResponse(response);
 
-        if (response.ok && body.resume?.id) {
+        if (response.ok && body?.resume?.id) {
           serverAutosaveIdRef.current = body.resume.id;
           localDraftServerIdRef.current = body.resume.id;
           serverAutosaveBodyRef.current = payload;
@@ -1056,9 +1061,9 @@ export function ResumeBuilder({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(values.data)
         });
-        const body = await response.json();
+        const body = await readJsonResponse(response);
         if (!response.ok) {
-          setMessage(body.error ?? "Unable to save profile.");
+          setMessage(body?.error ?? "Unable to save profile.");
           return;
         }
 
@@ -1074,13 +1079,13 @@ export function ResumeBuilder({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, title: autoTitle, layout })
       });
-      const body = await response.json();
+      const body = await readJsonResponse(response);
       if (!response.ok) {
-        setMessage(body.error ?? "Unable to save resume.");
+        setMessage(body?.error ?? "Unable to save resume.");
         return;
       }
 
-      if (body.resume?.id) {
+      if (body?.resume?.id) {
         serverAutosaveIdRef.current = body.resume.id;
         localDraftServerIdRef.current = body.resume.id;
         saveCurrentLocalDraft();
