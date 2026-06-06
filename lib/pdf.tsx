@@ -1,6 +1,7 @@
 import React from "react";
 import { Document, Image, Page, StyleSheet, Text, View, renderToStream } from "@react-pdf/renderer";
 import { ResumeData, ResumeLayout } from "@/types/resume";
+import { isResumeSectionInPlacement } from "@/lib/resume-section-placement";
 
 type ReactClientInternals = {
   A?: Record<string, unknown> | null;
@@ -967,17 +968,28 @@ function DocxOnePageResume({ data, layout }: { data: ResumeData; layout: DocxOne
   const compact = contentScore > 22 || Boolean(data.personalInfo.photo);
   const experienceLimit = fresher ? 1 : elon ? (compact ? 3 : 4) : compact ? 2 : 3;
   const bulletLimit = compact ? 1 : elon || layout === "docx-pro" ? 2 : 1;
+  const isMain = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+    isResumeSectionInPlacement(layout, section, "main");
+  const isSidebar = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+    isResumeSectionInPlacement(layout, section, "sidebar");
   const hasMainBody = Boolean(
     data.experience.slice(0, experienceLimit).length ||
+      (isMain("education") && data.education.length) ||
       data.projects.length ||
       data.certifications.length ||
       (data.customSections ?? []).length
   );
   const promoteSidebarSections = !hasMainBody && Boolean(data.skills.length || data.education.length);
-  const coreSections = (
+  const coreMainSections = (
     <>
-      {fresher ? <OnePageEducation data={data} limit={compact ? 2 : 3} /> : <OnePageSkills data={data} limit={compact ? 10 : 16} />}
-      {fresher ? <OnePageSkills data={data} limit={compact ? 14 : 20} /> : <OnePageEducation data={data} />}
+      {isMain("education") ? <OnePageEducation data={data} limit={fresher ? (compact ? 2 : 3) : 2} /> : null}
+      {isMain("skills") ? <OnePageSkills data={data} limit={fresher ? (compact ? 14 : 20) : compact ? 10 : 16} /> : null}
+    </>
+  );
+  const coreSidebarSections = (
+    <>
+      {isSidebar("skills") ? <OnePageSkills data={data} limit={fresher ? (compact ? 14 : 20) : compact ? 10 : 16} /> : null}
+      {isSidebar("education") ? <OnePageEducation data={data} limit={fresher ? (compact ? 2 : 3) : 2} /> : null}
     </>
   );
 
@@ -988,7 +1000,8 @@ function DocxOnePageResume({ data, layout }: { data: ResumeData; layout: DocxOne
           {data.summary}
         </Text>
       </OnePageSection>
-      {promoteSidebarSections ? coreSections : null}
+      {coreMainSections}
+      {promoteSidebarSections ? coreSidebarSections : null}
       {fresher ? <OnePageExtras data={data} compact={compact} /> : null}
       <OnePageExperience data={data} limit={experienceLimit} bulletLimit={bulletLimit} />
       {!fresher ? <OnePageExtras data={data} compact={compact} /> : null}
@@ -1010,7 +1023,7 @@ function DocxOnePageResume({ data, layout }: { data: ResumeData; layout: DocxOne
           <View style={styles.onePageRow}>
             <View style={styles.onePageMain}>{mainContent}</View>
             <View style={styles.onePageSide}>
-              {promoteSidebarSections ? null : coreSections}
+              {promoteSidebarSections ? null : coreSidebarSections}
               <Languages data={data} />
               <Signature data={data} />
             </View>
@@ -1252,6 +1265,14 @@ function CorporateMainSection({ title, children, data }: { title: string; childr
 }
 
 function CorporateResume({ data }: { data: ResumeData }) {
+  const layout: ResumeLayout = "corporate";
+  const details = [data.personalDetails?.nationality, data.personalDetails?.visaStatus, data.personalDetails?.drivingLicense]
+    .filter(Boolean) as string[];
+  const isMain = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+    isResumeSectionInPlacement(layout, section, "main");
+  const isSidebar = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+    isResumeSectionInPlacement(layout, section, "sidebar");
+
   return (
     <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
       <Page size="A4" style={[styles.corporatePage, { color: getPdfTextColor(data), fontFamily: getPdfFont(data, "corporate"), fontWeight: getPdfWeight(data) }]}>
@@ -1280,7 +1301,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
             </CorporateSideSection>
           ) : null}
 
-          {data.education.length ? (
+          {isSidebar("education") && data.education.length ? (
             <CorporateSideSection title="Education">
               {data.education.map((item) => (
                 <View key={item.id} style={{ marginBottom: 4 }}>
@@ -1291,34 +1312,36 @@ function CorporateResume({ data }: { data: ResumeData }) {
             </CorporateSideSection>
           ) : null}
 
-          {data.languages.length ? (
+          {isSidebar("languages") && data.languages.length ? (
             <CorporateSideSection title="Languages">
               <Text style={styles.corporateSideText}>{data.languages.map((item) => item.name).join(" | ")}</Text>
             </CorporateSideSection>
           ) : null}
 
-          {data.hobbies?.length ? (
+          {isSidebar("hobbies") && data.hobbies?.length ? (
             <CorporateSideSection title="Hobbies">
               <Text style={styles.corporateSideText}>{data.hobbies.join(" | ")}</Text>
             </CorporateSideSection>
           ) : null}
 
-          <CorporateSideSection title="Details">
-            {[data.personalDetails?.nationality, data.personalDetails?.visaStatus, data.personalDetails?.drivingLicense]
-              .filter(Boolean)
-              .map((item) => (
+          {isSidebar("personalDetails") && details.length ? (
+            <CorporateSideSection title="Details">
+              {details.map((item) => (
                 <Text key={item} style={styles.corporateSideText}>
                   {item}
                 </Text>
               ))}
-          </CorporateSideSection>
-          <Signature data={data} />
+            </CorporateSideSection>
+          ) : null}
+          {isSidebar("signature") ? <Signature data={data} /> : null}
         </View>
 
         <View style={styles.corporateMain}>
           <CorporateMainSection title="Summary" data={data}>
             <Text style={[styles.corporateBody, { color: getPdfTextColor(data) }]}>{data.summary}</Text>
           </CorporateMainSection>
+
+          {isMain("education") ? <Education data={data} /> : null}
 
           <CorporateMainSection title="Work Experience" data={data}>
             {data.experience.map((item) => (
@@ -1348,7 +1371,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
             </CorporateMainSection>
           ) : null}
 
-          {data.certifications.length ? (
+          {isMain("certifications") && data.certifications.length ? (
             <CorporateMainSection title="Certifications" data={data}>
               {data.certifications.map((item) => (
                 <View key={item.id} style={{ marginBottom: 4 }}>
@@ -1359,7 +1382,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
             </CorporateMainSection>
           ) : null}
 
-          {(data.customSections ?? []).map((section) => (
+          {isMain("customSections") ? (data.customSections ?? []).map((section) => (
             <CorporateMainSection key={section.id} title={section.title} data={data}>
               {section.fields.map((field) => (
                 <Text key={field.id} style={[styles.corporateBody, { color: getPdfTextColor(data), marginBottom: 2 }]}>
@@ -1368,7 +1391,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
                 </Text>
               ))}
             </CorporateMainSection>
-          ))}
+          )) : null}
 
           <CorporateMainSection title="Declaration" data={data}>
             <Text style={[styles.corporateBody, { color: getPdfTextColor(data) }]}>
@@ -1382,6 +1405,12 @@ function CorporateResume({ data }: { data: ResumeData }) {
 }
 
 function ExecutiveResume({ data }: { data: ResumeData }) {
+  const layout: ResumeLayout = "executive";
+  const isMain = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+    isResumeSectionInPlacement(layout, section, "main");
+  const isSidebar = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+    isResumeSectionInPlacement(layout, section, "sidebar");
+
   return (
     <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
       <Page size="A4" style={[styles.executivePage, { color: getPdfTextColor(data), fontFamily: getPdfFont(data, "executive"), fontWeight: getPdfWeight(data) }]}>
@@ -1399,20 +1428,22 @@ function ExecutiveResume({ data }: { data: ResumeData }) {
         <View style={styles.executiveBody}>
           <View style={styles.executiveMain}>
             <Section title="Career Objective" data={data}>
-              <Text style={{ color: getPdfTextColor(data) }}>{data.summary}</Text>
+            <Text style={{ color: getPdfTextColor(data) }}>{data.summary}</Text>
             </Section>
             <Experience data={data} />
-            <Projects data={data} />
-            <CustomSections data={data} />
+            {isMain("education") ? <Education data={data} /> : null}
+            {isMain("projects") ? <Projects data={data} /> : null}
+            {isMain("certifications") ? <Certifications data={data} /> : null}
+            {isMain("customSections") ? <CustomSections data={data} /> : null}
           </View>
           <View style={styles.executiveSide}>
-            <Skills data={data} />
-            <Hobbies data={data} />
-            <Education data={data} />
-            <Certifications data={data} />
-            <Languages data={data} />
-            <PersonalDetails data={data} />
-            <Signature data={data} />
+            {isSidebar("skills") ? <Skills data={data} /> : null}
+            {isSidebar("hobbies") ? <Hobbies data={data} /> : null}
+            {isSidebar("education") ? <Education data={data} /> : null}
+            {isSidebar("certifications") ? <Certifications data={data} /> : null}
+            {isSidebar("languages") ? <Languages data={data} /> : null}
+            {isSidebar("personalDetails") ? <PersonalDetails data={data} /> : null}
+            {isSidebar("signature") ? <Signature data={data} /> : null}
           </View>
         </View>
       </Page>
@@ -1444,6 +1475,11 @@ export function ResumePdfDocument({
   }
 
   if (layout === "compact") {
+    const isMain = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+      isResumeSectionInPlacement(layout, section, "main");
+    const isSidebar = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+      isResumeSectionInPlacement(layout, section, "sidebar");
+
     return (
       <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
         <Page size="A4" style={[styles.compactPage, { color: getPdfTextColor(data), fontFamily: getPdfFont(data, layout), fontWeight: getPdfWeight(data) }]}>
@@ -1454,17 +1490,19 @@ export function ResumePdfDocument({
                 <Text style={{ color: getPdfTextColor(data) }}>{data.summary}</Text>
               </Section>
               <Experience data={data} />
-              <Projects data={data} />
-              <CustomSections data={data} />
+              {isMain("education") ? <Education data={data} /> : null}
+              {isMain("projects") ? <Projects data={data} /> : null}
+              {isMain("certifications") ? <Certifications data={data} /> : null}
+              {isMain("customSections") ? <CustomSections data={data} /> : null}
             </View>
             <View style={styles.sideColumn}>
-              <Skills data={data} />
-              <Hobbies data={data} />
-              <Education data={data} />
-              <Certifications data={data} />
-              <Languages data={data} />
-              <PersonalDetails data={data} />
-              <Signature data={data} />
+              {isSidebar("skills") ? <Skills data={data} /> : null}
+              {isSidebar("hobbies") ? <Hobbies data={data} /> : null}
+              {isSidebar("education") ? <Education data={data} /> : null}
+              {isSidebar("certifications") ? <Certifications data={data} /> : null}
+              {isSidebar("languages") ? <Languages data={data} /> : null}
+              {isSidebar("personalDetails") ? <PersonalDetails data={data} /> : null}
+              {isSidebar("signature") ? <Signature data={data} /> : null}
             </View>
           </View>
         </Page>

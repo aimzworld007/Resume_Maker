@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 import { cn } from "@/lib/utils";
+import { isResumeSectionInPlacement } from "@/lib/resume-section-placement";
 
 function getAccentColor(data: ResumeData) {
   return data.customization?.accentColor || "#0f766e";
@@ -480,12 +481,16 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
   const certifications = data.certifications.slice(0, compactMode ? 2 : 3);
   const languages = data.languages.slice(0, compactMode ? 3 : 4);
   const customSections = (data.customSections ?? []).slice(0, compactMode ? 1 : 2);
+  const isMain = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+    isResumeSectionInPlacement(layout, section, "main");
+  const isSidebar = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+    isResumeSectionInPlacement(layout, section, "sidebar");
   const personalDetails = [
     data.personalDetails?.nationality && `Nationality: ${data.personalDetails.nationality}`,
     data.personalDetails?.visaStatus && `Visa: ${data.personalDetails.visaStatus}`,
     data.personalDetails?.drivingLicense && `License: ${data.personalDetails.drivingLicense}`
   ].filter(Boolean);
-  const hasMainBody = Boolean(experience.length || projects.length || certifications.length || customSections.length);
+  const hasMainBody = Boolean(experience.length || (isMain("education") && education.length) || projects.length || certifications.length || customSections.length);
   const promoteSidebarSections = !hasMainBody && Boolean(skills.length || education.length);
   const onePageClassName = cn(
     "docx-one-page mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm",
@@ -562,29 +567,42 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
     </DocxOnePageSection>
   );
 
+  const CoreMainContent = (
+    <>
+      {isMain("education") ? Education : null}
+      {isMain("skills") ? Skills : null}
+    </>
+  );
+
+  const CoreSidebarContent = (
+    <>
+      {isSidebar("skills") ? Skills : null}
+      {isSidebar("education") ? Education : null}
+    </>
+  );
+
   const SideContent = (
     <>
       <DocxOnePageSection data={data} title="Contact" icon={MessageCircle} inverse={isDarkSidebar} tight>
         <ContactItems data={data} inverse={isDarkSidebar} compact />
       </DocxOnePageSection>
-      {isFresher ? Education : Skills}
-      {isFresher ? Skills : Education}
-      {languages.length ? (
+      {CoreSidebarContent}
+      {isSidebar("languages") && languages.length ? (
         <DocxOnePageSection data={data} title="Languages" icon={Languages} inverse={isDarkSidebar} tight>
           <p>{languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}</p>
         </DocxOnePageSection>
       ) : null}
-      {data.hobbies?.length ? (
+      {isSidebar("hobbies") && data.hobbies?.length ? (
         <DocxOnePageSection data={data} title="Hobbies" icon={Heart} inverse={isDarkSidebar} tight>
           <p>{data.hobbies.join(" | ")}</p>
         </DocxOnePageSection>
       ) : null}
-      {personalDetails.length ? (
+      {isSidebar("personalDetails") && personalDetails.length ? (
         <DocxOnePageSection data={data} title="Details" icon={UserRound} inverse={isDarkSidebar} tight>
           <p>{personalDetails.join(" | ")}</p>
         </DocxOnePageSection>
       ) : null}
-      <SignatureBlock data={data} inverse={isDarkSidebar} />
+      {isSidebar("signature") ? <SignatureBlock data={data} inverse={isDarkSidebar} /> : null}
     </>
   );
 
@@ -633,8 +651,8 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
           </div>
         </header>
         <div className="grid gap-5 pt-3 sm:grid-cols-[1fr_210px]">
-          <main>{Summary}{promoteSidebarSections ? <>{Skills}{Education}</> : null}{Experience}{MainExtras}</main>
-          <aside>{promoteSidebarSections ? null : <>{Skills}{Education}</>}{languages.length ? <DocxOnePageSection data={data} title="Languages" icon={Languages} tight><p>{languages.map((item) => item.name).join(" | ")}</p></DocxOnePageSection> : null}{data.hobbies?.length && !compactMode ? <DocxOnePageSection data={data} title="Hobbies" icon={Heart} tight><p>{data.hobbies.join(" | ")}</p></DocxOnePageSection> : null}<SignatureBlock data={data} /></aside>
+          <main>{Summary}{CoreMainContent}{promoteSidebarSections ? CoreSidebarContent : null}{Experience}{MainExtras}</main>
+          <aside>{promoteSidebarSections ? null : CoreSidebarContent}{isSidebar("languages") && languages.length ? <DocxOnePageSection data={data} title="Languages" icon={Languages} tight><p>{languages.map((item) => item.name).join(" | ")}</p></DocxOnePageSection> : null}{isSidebar("hobbies") && data.hobbies?.length && !compactMode ? <DocxOnePageSection data={data} title="Hobbies" icon={Heart} tight><p>{data.hobbies.join(" | ")}</p></DocxOnePageSection> : null}{isSidebar("signature") ? <SignatureBlock data={data} /> : null}</aside>
         </div>
       </article>
     );
@@ -674,14 +692,16 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
         {isFresher ? (
           <>
             {Summary}
-            {promoteSidebarSections ? <>{Skills}{Education}</> : null}
+            {CoreMainContent}
+            {promoteSidebarSections ? CoreSidebarContent : null}
             {MainExtras}
             {Experience}
           </>
         ) : (
           <>
             {Summary}
-            {promoteSidebarSections ? <>{Skills}{Education}</> : null}
+            {CoreMainContent}
+            {promoteSidebarSections ? CoreSidebarContent : null}
             {Experience}
             {MainExtras}
           </>
@@ -882,6 +902,10 @@ export function ResumePreview({
 }) {
   const accentColor = getAccentColor(data);
   const resumeStyle = getResumeStyle(data, layout);
+  const isMain = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+    isResumeSectionInPlacement(layout, section, "main");
+  const isSidebar = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>
+    isResumeSectionInPlacement(layout, section, "sidebar");
 
   if (isDocxOnePageLayout(layout)) {
     return <DocxOnePagePreview data={data} layout={layout} />;
@@ -931,16 +955,19 @@ export function ResumePreview({
                 ))}
               </div>
             </CorporateMainSection>
+            {isMain("education") ? <EducationBlock data={data} /> : null}
+            {isMain("certifications") ? <CertificationsBlock data={data} /> : null}
+            {isMain("customSections") ? <CustomSectionsBlock data={data} /> : null}
           </main>
           <aside className="space-y-5 border-slate-200 sm:border-l sm:pl-5">
-            <SkillsBlock data={data} />
-            <HobbiesBlock data={data} />
-            <EducationBlock data={data} />
-            <CertificationsBlock data={data} />
-            <PersonalDetailsBlock data={data} />
-            <CustomSectionsBlock data={data} />
-            <SignatureBlock data={data} />
-            {data.languages.length ? (
+            {isSidebar("skills") ? <SkillsBlock data={data} /> : null}
+            {isSidebar("hobbies") ? <HobbiesBlock data={data} /> : null}
+            {isSidebar("education") ? <EducationBlock data={data} /> : null}
+            {isSidebar("certifications") ? <CertificationsBlock data={data} /> : null}
+            {isSidebar("personalDetails") ? <PersonalDetailsBlock data={data} /> : null}
+            {isSidebar("customSections") ? <CustomSectionsBlock data={data} /> : null}
+            {isSidebar("signature") ? <SignatureBlock data={data} /> : null}
+            {isSidebar("languages") && data.languages.length ? (
               <div>
                 <SectionHeading data={data} title="Languages" icon={Languages} />
                 <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
@@ -955,6 +982,8 @@ export function ResumePreview({
   }
 
   if (layout === "corporate") {
+    const details = [data.personalDetails?.nationality, data.personalDetails?.visaStatus, data.personalDetails?.drivingLicense].filter(Boolean);
+
     return (
       <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]" style={resumeStyle}>
         <aside className="px-6 py-8 text-white" style={{ backgroundColor: accentColor }}>
@@ -981,7 +1010,7 @@ export function ResumePreview({
             </CorporateSidebarSection>
           ) : null}
 
-          {data.education.length ? (
+          {isSidebar("education") && data.education.length ? (
             <CorporateSidebarSection data={data} title="Education" icon={GraduationCap}>
               <div className="space-y-2">
                 {data.education.map((item) => (
@@ -994,30 +1023,32 @@ export function ResumePreview({
             </CorporateSidebarSection>
           ) : null}
 
-          {data.languages.length ? (
+          {isSidebar("languages") && data.languages.length ? (
             <CorporateSidebarSection data={data} title="Languages" icon={Languages}>
               <p>{data.languages.map((item) => item.name).join(" | ")}</p>
             </CorporateSidebarSection>
           ) : null}
 
-          {data.hobbies?.length ? (
+          {isSidebar("hobbies") && data.hobbies?.length ? (
             <CorporateSidebarSection data={data} title="Hobbies" icon={Heart}>
               <p>{data.hobbies.join(" | ")}</p>
             </CorporateSidebarSection>
           ) : null}
 
-          <CorporateSidebarSection data={data} title="Details" icon={UserRound}>
-            <p>{data.personalDetails?.nationality}</p>
-            <p>{data.personalDetails?.visaStatus}</p>
-            <p>{data.personalDetails?.drivingLicense}</p>
-          </CorporateSidebarSection>
-          <SignatureBlock data={data} inverse />
+          {isSidebar("personalDetails") && details.length ? (
+            <CorporateSidebarSection data={data} title="Details" icon={UserRound}>
+              {details.map((item) => <p key={item}>{item}</p>)}
+            </CorporateSidebarSection>
+          ) : null}
+          {isSidebar("signature") ? <SignatureBlock data={data} inverse /> : null}
         </aside>
 
         <main className="px-8 py-8">
           <CorporateMainSection title="Summary" data={data} icon={UserRound}>
             <p>{data.summary || "A concise professional summary will appear here."}</p>
           </CorporateMainSection>
+
+          {isMain("education") ? <EducationBlock data={data} /> : null}
 
           <CorporateMainSection title="Work Experience" data={data} icon={Briefcase}>
             <div className="space-y-4">
@@ -1059,7 +1090,7 @@ export function ResumePreview({
             </CorporateMainSection>
           ) : null}
 
-          {data.certifications.length ? (
+          {isMain("certifications") && data.certifications.length ? (
             <CorporateMainSection title="Certifications" data={data} icon={BadgeCheck}>
               <div className="space-y-2">
                 {data.certifications.map((item) => (
@@ -1072,7 +1103,7 @@ export function ResumePreview({
             </CorporateMainSection>
           ) : null}
 
-          {(data.customSections ?? []).map((section) => (
+          {isMain("customSections") ? (data.customSections ?? []).map((section) => (
             <CorporateMainSection key={section.id} title={section.title} data={data} icon={LinkIcon}>
               <div className="space-y-2">
                 {section.fields.map((field) => (
@@ -1082,7 +1113,7 @@ export function ResumePreview({
                 ))}
               </div>
             </CorporateMainSection>
-          ))}
+          )) : null}
 
           <CorporateMainSection title="Declaration" data={data} icon={BadgeCheck}>
             <p>
@@ -1153,15 +1184,18 @@ export function ResumePreview({
               </p>
             </section>
             <ExperienceSection data={data} compact />
+            {isMain("education") ? <EducationBlock data={data} /> : null}
+            {isMain("certifications") ? <CertificationsBlock data={data} /> : null}
+            {isMain("customSections") ? <CustomSectionsBlock data={data} /> : null}
           </main>
           <aside className="space-y-5 border-slate-200 sm:border-l sm:pl-4">
-            <SkillsBlock data={data} />
-            <HobbiesBlock data={data} />
-            <EducationBlock data={data} />
-            <CertificationsBlock data={data} />
-            <PersonalDetailsBlock data={data} />
-            <CustomSectionsBlock data={data} />
-            <SignatureBlock data={data} />
+            {isSidebar("skills") ? <SkillsBlock data={data} /> : null}
+            {isSidebar("hobbies") ? <HobbiesBlock data={data} /> : null}
+            {isSidebar("education") ? <EducationBlock data={data} /> : null}
+            {isSidebar("certifications") ? <CertificationsBlock data={data} /> : null}
+            {isSidebar("personalDetails") ? <PersonalDetailsBlock data={data} /> : null}
+            {isSidebar("customSections") ? <CustomSectionsBlock data={data} /> : null}
+            {isSidebar("signature") ? <SignatureBlock data={data} /> : null}
           </aside>
         </div>
       </article>
