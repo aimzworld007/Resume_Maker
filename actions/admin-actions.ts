@@ -109,7 +109,9 @@ export async function deleteUserAccount(formData: FormData) {
 }
 
 function getProvider(value: FormDataEntryValue | null) {
-  return value === AiProvider.GEMINI ? AiProvider.GEMINI : AiProvider.OPENAI;
+  if (value === AiProvider.GEMINI) return AiProvider.GEMINI;
+  if (value === AiProvider.OPENROUTER) return AiProvider.OPENROUTER;
+  return AiProvider.OPENAI;
 }
 
 export async function updateSystemAiSettings(formData: FormData) {

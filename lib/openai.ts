@@ -204,6 +204,30 @@ async function completeOpenAi(config: AiRuntimeConfig, messages: ChatMessage[], 
   return body?.choices?.[0]?.message?.content ?? "";
 }
 
+async function completeOpenRouter(config: AiRuntimeConfig, messages: ChatMessage[], json: boolean) {
+  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${config.apiKey}`,
+      "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXTAUTH_URL ?? "https://buildcv.online",
+      "X-OpenRouter-Title": "BuildCV.online"
+    },
+    body: JSON.stringify({
+      model: config.model,
+      ...(json ? { response_format: { type: "json_object" } } : {}),
+      messages
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error(`OpenRouter request failed: ${await parseProviderError(response)}`);
+  }
+
+  const body = await response.json();
+  return body?.choices?.[0]?.message?.content ?? "";
+}
+
 async function completeGemini(config: AiRuntimeConfig, messages: ChatMessage[], json: boolean) {
   const system = messages.filter((message) => message.role === "system").map((message) => message.content).join("\n\n");
   const user = messages.filter((message) => message.role === "user").map((message) => message.content).join("\n\n");
@@ -234,6 +258,10 @@ async function completeAi(userId: string | null | undefined, messages: ChatMessa
 
   if (config.provider === AiProvider.GEMINI) {
     return completeGemini(config, messages, Boolean(options?.json));
+  }
+
+  if (config.provider === AiProvider.OPENROUTER) {
+    return completeOpenRouter(config, messages, Boolean(options?.json));
   }
 
   return completeOpenAi(config, messages, Boolean(options?.json));

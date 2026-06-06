@@ -12,6 +12,8 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+const providerOptions = [AiProvider.OPENAI, AiProvider.GEMINI, AiProvider.OPENROUTER];
+
 export default async function UserAiSettingsPage() {
   const session = await auth();
   if (!session?.user?.id) {
@@ -53,8 +55,11 @@ export default async function UserAiSettingsPage() {
                 defaultValue={provider}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <option value={AiProvider.OPENAI}>{providerDefaults.OPENAI.label}</option>
-                <option value={AiProvider.GEMINI}>{providerDefaults.GEMINI.label}</option>
+                {providerOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {providerDefaults[option].label}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="grid gap-2">
@@ -77,6 +82,21 @@ export default async function UserAiSettingsPage() {
               <Button type="submit">Save AI Key</Button>
             </div>
           </form>
+          <div className="mt-6 grid gap-3 rounded-md border bg-muted/30 p-4 text-sm md:grid-cols-3">
+            {providerOptions.map((option) => (
+              <div key={option} className="space-y-1">
+                <a
+                  href={providerDefaults[option].keyUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Get {providerDefaults[option].label} API key
+                </a>
+                <p className="text-xs text-muted-foreground">{providerDefaults[option].tip}</p>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
     </DashboardShell>

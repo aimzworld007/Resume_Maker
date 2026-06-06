@@ -4,9 +4,25 @@ import { decryptSecret, encryptSecret } from "@/lib/secret-crypto";
 
 export const systemAiSettingId = "system";
 
-export const providerDefaults: Record<AiProvider, { label: string; model: string }> = {
-  OPENAI: { label: "OpenAI", model: "gpt-4o-mini" },
-  GEMINI: { label: "Gemini", model: "gemini-1.5-flash" }
+export const providerDefaults: Record<AiProvider, { label: string; model: string; keyUrl: string; tip: string }> = {
+  OPENAI: {
+    label: "OpenAI",
+    model: "gpt-4o-mini",
+    keyUrl: "https://platform.openai.com/api-keys",
+    tip: "Create a project API key in the OpenAI dashboard, then paste the secret key here."
+  },
+  GEMINI: {
+    label: "Gemini",
+    model: "gemini-1.5-flash",
+    keyUrl: "https://aistudio.google.com/app/apikey",
+    tip: "Create an API key in Google AI Studio and use a Gemini model name such as gemini-1.5-flash."
+  },
+  OPENROUTER: {
+    label: "OpenRouter",
+    model: "openai/gpt-4o-mini",
+    keyUrl: "https://openrouter.ai/keys",
+    tip: "Create an OpenRouter key, then choose any OpenRouter model slug. For free usage, pick a model marked free in OpenRouter."
+  }
 };
 
 export type AiRuntimeConfig = {

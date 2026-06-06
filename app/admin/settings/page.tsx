@@ -10,6 +10,8 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+const providerOptions = [AiProvider.OPENAI, AiProvider.GEMINI, AiProvider.OPENROUTER];
+
 export default async function AdminSettingsPage() {
   const [flags, aiSetting] = await Promise.all([
     prisma.featureFlag.findMany({ orderBy: { key: "asc" } }),
@@ -45,8 +47,11 @@ export default async function AdminSettingsPage() {
                 defaultValue={aiSetting.provider}
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <option value={AiProvider.OPENAI}>{providerDefaults.OPENAI.label}</option>
-                <option value={AiProvider.GEMINI}>{providerDefaults.GEMINI.label}</option>
+                {providerOptions.map((provider) => (
+                  <option key={provider} value={provider}>
+                    {providerDefaults[provider].label}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="grid gap-2">
@@ -68,6 +73,21 @@ export default async function AdminSettingsPage() {
               <Button type="submit">Save AI Settings</Button>
             </div>
           </form>
+          <div className="mt-6 grid gap-3 rounded-md border bg-muted/30 p-4 text-sm md:grid-cols-3">
+            {providerOptions.map((provider) => (
+              <div key={provider} className="space-y-1">
+                <a
+                  href={providerDefaults[provider].keyUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Get {providerDefaults[provider].label} API key
+                </a>
+                <p className="text-xs text-muted-foreground">{providerDefaults[provider].tip}</p>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
 
