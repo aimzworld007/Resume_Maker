@@ -9,7 +9,7 @@ Production-ready SaaS scaffold for generating, editing, saving, previewing, and 
 - Tailwind CSS and shadcn-style UI primitives
 - PostgreSQL with Prisma ORM
 - Auth.js credentials and Google OAuth
-- OpenAI or Gemini API
+- OpenAI, Gemini, or OpenRouter API
 - Stripe subscriptions
 - React Hook Form and Zod
 - React PDF export
@@ -23,7 +23,7 @@ Production-ready SaaS scaffold for generating, editing, saving, previewing, and 
 4. Seed templates with `npm run db:seed`.
 5. Run `npm run dev`.
 
-Admin access is controlled by environment variables. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then sign in through the normal login page with those credentials. The app will create or update that account as an admin automatically. The admin can configure shared OpenAI or Gemini API access from `/admin/settings`. Users can add their own OpenAI or Gemini key from `/settings/ai`; user keys are used before the shared system key.
+Admin access is controlled by environment variables. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then sign in through the normal login page with those credentials. The app will create or update that account as an admin automatically. The admin can configure shared OpenAI, Gemini, or OpenRouter API access from `/admin/settings`. Users can add their own provider key and model from `/settings/ai`; user keys are used before the shared system key.
 
 ## Deployment
 
@@ -78,7 +78,7 @@ Generate `AUTH_SECRET` with:
 openssl rand -base64 32
 ```
 
-Keep secrets such as `DATABASE_URL`, `AUTH_SECRET`, and `OPENAI_API_KEY` as runtime variables only. The app does not need database or API secrets during the Docker image build.
+Keep secrets such as `DATABASE_URL`, `AUTH_SECRET`, and `AI_API_KEY` as runtime variables only. The app does not need database or API secrets during the Docker image build.
 
 In Coolify, leave **Build Variable** disabled for runtime secrets. Enabling it causes Coolify to inject secrets as Docker build arguments and produces `SecretsUsedInArgOrEnv` warnings.
 

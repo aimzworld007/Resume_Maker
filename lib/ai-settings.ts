@@ -25,6 +25,25 @@ export const providerDefaults: Record<AiProvider, { label: string; model: string
   }
 };
 
+export const providerModelOptions: Record<AiProvider, { label: string; value: string }[]> = {
+  OPENAI: [
+    { label: "GPT-4o mini", value: "gpt-4o-mini" },
+    { label: "GPT-4.1 mini", value: "gpt-4.1-mini" },
+    { label: "GPT-4.1 nano", value: "gpt-4.1-nano" }
+  ],
+  GEMINI: [
+    { label: "Gemini 1.5 Flash", value: "gemini-1.5-flash" },
+    { label: "Gemini 2.0 Flash", value: "gemini-2.0-flash" },
+    { label: "Gemini 2.0 Flash Lite", value: "gemini-2.0-flash-lite" }
+  ],
+  OPENROUTER: [
+    { label: "DeepSeek Chat v3 free", value: "deepseek/deepseek-chat-v3-0324:free" },
+    { label: "Gemini Flash free", value: "google/gemini-2.0-flash-exp:free" },
+    { label: "Llama 3.1 8B free", value: "meta-llama/llama-3.1-8b-instruct:free" },
+    { label: "Qwen 2.5 72B free", value: "qwen/qwen-2.5-72b-instruct:free" }
+  ]
+};
+
 export type AiRuntimeConfig = {
   provider: AiProvider;
   model: string;
@@ -36,16 +55,50 @@ export function hasStoredSecret(value?: string | null) {
   return Boolean(value);
 }
 
+function envProvider(value?: string) {
+  const normalized = value?.trim().toUpperCase();
+  if (normalized === AiProvider.GEMINI) return AiProvider.GEMINI;
+  if (normalized === AiProvider.OPENROUTER) return AiProvider.OPENROUTER;
+  return AiProvider.OPENAI;
+}
+
+function getProviderEnvKey(provider: AiProvider) {
+  if (provider === AiProvider.GEMINI) return process.env.GEMINI_API_KEY;
+  if (provider === AiProvider.OPENROUTER) return process.env.OPENROUTER_API_KEY;
+  return process.env.OPENAI_API_KEY;
+}
+
+function getProviderEnvModel(provider: AiProvider) {
+  if (provider === AiProvider.GEMINI) return process.env.GEMINI_MODEL;
+  if (provider === AiProvider.OPENROUTER) return process.env.OPENROUTER_MODEL;
+  return process.env.OPENAI_MODEL;
+}
+
+export function getEnvAiRuntimeConfig() {
+  const provider = envProvider(process.env.AI_PROVIDER);
+  const apiKey = process.env.AI_API_KEY || getProviderEnvKey(provider);
+  if (!apiKey) return null;
+
+  return {
+    provider,
+    model: process.env.AI_MODEL || getProviderEnvModel(provider) || providerDefaults[provider].model,
+    apiKey,
+    source: "env"
+  } satisfies AiRuntimeConfig;
+}
+
 export async function getSystemAiSetting() {
+  const envConfig = getEnvAiRuntimeConfig();
+
   return prisma.systemAiSetting.upsert({
     where: { id: systemAiSettingId },
     update: {},
     create: {
       id: systemAiSettingId,
-      enabled: Boolean(process.env.OPENAI_API_KEY),
-      provider: AiProvider.OPENAI,
-      model: process.env.OPENAI_MODEL ?? providerDefaults.OPENAI.model,
-      encryptedKey: process.env.OPENAI_API_KEY ? encryptSecret(process.env.OPENAI_API_KEY) : null
+      enabled: Boolean(envConfig),
+      provider: envConfig?.provider ?? AiProvider.OPENAI,
+      model: envConfig?.model ?? providerDefaults.OPENAI.model,
+      encryptedKey: envConfig?.apiKey ? encryptSecret(envConfig.apiKey) : null
     }
   });
 }
@@ -73,14 +126,5 @@ export async function getAiRuntimeConfig(userId?: string | null) {
     } satisfies AiRuntimeConfig;
   }
 
-  if (process.env.OPENAI_API_KEY) {
-    return {
-      provider: AiProvider.OPENAI,
-      model: process.env.OPENAI_MODEL ?? providerDefaults.OPENAI.model,
-      apiKey: process.env.OPENAI_API_KEY,
-      source: "env"
-    } satisfies AiRuntimeConfig;
-  }
-
-  return null;
+  return getEnvAiRuntimeConfig();
 }

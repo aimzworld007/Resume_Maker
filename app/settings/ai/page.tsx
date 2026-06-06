@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { auth } from "@/lib/auth";
-import { getSystemAiSetting, hasStoredSecret, providerDefaults } from "@/lib/ai-settings";
+import { getSystemAiSetting, hasStoredSecret, providerDefaults, providerModelOptions } from "@/lib/ai-settings";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +64,23 @@ export default async function UserAiSettingsPage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="user-ai-model">Model</Label>
-              <Input id="user-ai-model" name="model" defaultValue={credential?.model ?? providerDefaults[provider].model} placeholder={providerDefaults[provider].model} />
+              <Input
+                id="user-ai-model"
+                name="model"
+                list="user-ai-model-options"
+                defaultValue={credential?.model ?? providerDefaults[provider].model}
+                placeholder={providerDefaults[provider].model}
+              />
+              <datalist id="user-ai-model-options">
+                {providerOptions.flatMap((option) =>
+                  providerModelOptions[option].map((model) => (
+                    <option key={`${option}-${model.value}`} value={model.value}>
+                      {providerDefaults[option].label}: {model.label}
+                    </option>
+                  ))
+                )}
+              </datalist>
+              <p className="text-xs text-muted-foreground">Pick a suggested free/low-cost model or paste any compatible model name.</p>
             </div>
             <div className="grid gap-2 md:col-span-2">
               <Label htmlFor="user-ai-key">API Key</Label>

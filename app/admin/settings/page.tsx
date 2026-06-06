@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getSystemAiSetting, hasStoredSecret, providerDefaults } from "@/lib/ai-settings";
+import { getSystemAiSetting, hasStoredSecret, providerDefaults, providerModelOptions } from "@/lib/ai-settings";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -56,7 +56,23 @@ export default async function AdminSettingsPage() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor="system-ai-model">Model</Label>
-              <Input id="system-ai-model" name="model" defaultValue={aiSetting.model} placeholder={providerDefaults[aiSetting.provider].model} />
+              <Input
+                id="system-ai-model"
+                name="model"
+                list="system-ai-model-options"
+                defaultValue={aiSetting.model}
+                placeholder={providerDefaults[aiSetting.provider].model}
+              />
+              <datalist id="system-ai-model-options">
+                {providerOptions.flatMap((provider) =>
+                  providerModelOptions[provider].map((model) => (
+                    <option key={`${provider}-${model.value}`} value={model.value}>
+                      {providerDefaults[provider].label}: {model.label}
+                    </option>
+                  ))
+                )}
+              </datalist>
+              <p className="text-xs text-muted-foreground">Use a suggested model or paste any provider model slug.</p>
             </div>
             <div className="grid gap-2 md:col-span-2">
               <Label htmlFor="system-ai-key">API Key</Label>
