@@ -16,3 +16,66 @@
  GET /pos 200 in 1717ms
  GET /tos 200 in 1897ms
  GET /tos 200 in 1721ms
+ ✓ Compiled in 461ms (261 modules)
+ ✓ Compiled in 170ms (261 modules)
+ ✓ Compiled in 147ms (261 modules)
+ ✓ Compiled in 85ms (247 modules)
+ ✓ Compiled in 251ms (261 modules)
+ ✓ Compiled in 184ms (261 modules)
+ ✓ Compiled in 142ms (261 modules)
+ ✓ Compiled in 345ms (261 modules)
+ ✓ Compiled in 152ms (261 modules)
+ ✓ Compiled in 137ms (261 modules)
+ ✓ Compiled in 283ms (261 modules)
+ ✓ Compiled in 171ms (261 modules)
+ ✓ Compiled in 138ms (261 modules)
+ ✓ Compiled in 210ms (261 modules)
+ ✓ Compiled in 171ms (261 modules)
+ ✓ Compiled in 137ms (261 modules)
+ ✓ Compiled in 135ms (261 modules)
+ ✓ Compiled in 134ms (261 modules)
+ ✓ Compiled in 2.8s (261 modules)
+ ✓ Compiled in 462ms (261 modules)
+ ✓ Compiled in 202ms (261 modules)
+ ✓ Compiled in 467ms (261 modules)
+ ✓ Compiled in 347ms (261 modules)
+ ✓ Compiled in 212ms (261 modules)
+ ✓ Compiled in 179ms (261 modules)
+ ✓ Compiled in 386ms (261 modules)
+ ✓ Compiled in 252ms (261 modules)
+ ✓ Compiled in 222ms (261 modules)
+ ✓ Compiled in 321ms (261 modules)
+ ✓ Compiled in 208ms (261 modules)
+ ✓ Compiled in 297ms (261 modules)
+ ✓ Compiled in 236ms (261 modules)
+ ✓ Compiled in 193ms (261 modules)
+ ✓ Compiled in 255ms (261 modules)
+ ✓ Compiled in 313ms (261 modules)
+ ✓ Compiled in 351ms (261 modules)
+ ✓ Compiled in 335ms (261 modules)
+ ✓ Compiled in 306ms (261 modules)
+ ✓ Compiled in 277ms (261 modules)
+ ✓ Compiled in 189ms (261 modules)
+ ○ Compiling / ...
+ ✓ Compiled / in 2.6s (990 modules)
+ GET / 200 in 4669ms
+prisma:error 
+Invalid `prisma.template.findMany()` invocation:
+
+
+Authentication failed against database server, the provided database credentials for `postgres` are not valid.
+
+Please make sure to provide valid database credentials for the database server at the configured address.
+ ○ Compiling /api/health ...
+ ✓ Compiled /api/health in 3.6s (1604 modules)
+prisma:error 
+Invalid `prisma.$queryRaw()` invocation:
+
+
+Authentication failed against database server, the provided database credentials for `postgres` are not valid.
+
+Please make sure to provide valid database credentials for the database server at the configured address.
+ GET /api/health 503 in 4419ms
+ GET /builder 200 in 4700ms
+   Reload env: .env
+ ✓ Compiled in 7s (414 modules)

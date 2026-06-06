@@ -1,0 +1,19 @@
+Unable to load templates from database. Falling back to bundled templates. Error [PrismaClientInitializationError]: 
+Invalid `prisma.template.findMany()` invocation:
+
+
+Authentication failed against database server, the provided database credentials for `postgres` are not valid.
+
+Please make sure to provide valid database credentials for the database server at the configured address.
+    at async getActiveTemplates.revalidate (lib\template-service.ts:7:23)
+   5 | export const getActiveTemplates = unstable_cache(async () => {
+   6 |   try {
+>  7 |     const templates = await prisma.template.findMany({
+     |                       ^
+   8 |       where: { isActive: true },
+   9 |       orderBy: [{ tier: "asc" }, { name: "asc" }]
+  10 |     }); {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}

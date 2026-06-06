@@ -170,6 +170,61 @@ function normalizeResumeData(data: ResumeData): ResumeData {
   };
 }
 
+function hasText(value?: string | null) {
+  return Boolean(value?.trim());
+}
+
+function hasMeaningfulResumeData(data: ResumeData) {
+  const personalInfo = data.personalInfo ?? emptyResumeData.personalInfo;
+  const personalDetails = data.personalDetails ?? {};
+  const hasPersonalInfo = [
+    personalInfo.fullName,
+    personalInfo.headline,
+    personalInfo.email,
+    personalInfo.phone,
+    personalInfo.location,
+    personalInfo.website,
+    personalInfo.linkedin,
+    personalInfo.github,
+    personalInfo.photo
+  ].some(hasText);
+  const hasPersonalDetails = [
+    personalDetails.nationality,
+    personalDetails.dateOfBirth,
+    personalDetails.visaStatus,
+    personalDetails.drivingLicense,
+    personalDetails.passportNo
+  ].some(hasText);
+  const hasExperience = (data.experience ?? []).some((item) =>
+    [item.role, item.company, item.location, item.startDate, item.endDate, ...(item.bullets ?? [])].some(hasText)
+  );
+  const hasEducation = (data.education ?? []).some((item) =>
+    [item.school, item.degree, item.location, item.startDate, item.endDate].some(hasText)
+  );
+  const hasProjects = (data.projects ?? []).some((item) => [item.name, item.url, item.description, ...(item.highlights ?? [])].some(hasText));
+  const hasCertifications = (data.certifications ?? []).some((item) => [item.name, item.issuer, item.issuedAt].some(hasText));
+  const hasLanguages = (data.languages ?? []).some((item) => [item.name, item.proficiency].some(hasText));
+  const hasReferences = (data.references ?? []).some((item) => [item.name, item.relation, item.contact].some(hasText));
+  const hasCustomSections = (data.customSections ?? []).some((section) =>
+    [section.title, ...(section.fields ?? []).flatMap((field) => [field.label, field.value])].some(hasText)
+  );
+
+  return [
+    hasPersonalInfo,
+    hasPersonalDetails,
+    hasText(data.summary),
+    (data.skills ?? []).some(hasText),
+    (data.hobbies ?? []).some(hasText),
+    hasExperience,
+    hasEducation,
+    hasProjects,
+    hasCertifications,
+    hasLanguages,
+    hasReferences,
+    hasCustomSections
+  ].some(Boolean);
+}
+
 const professionOptions = professionPresets.professions as ProfessionPreset[];
 
 const fontOptions = [
@@ -319,13 +374,11 @@ export function ResumeBuilder({
   runtimeConfig?: BuilderRuntimeConfig;
 }) {
   const router = useRouter();
+  const normalizedInitialData = normalizeResumeData(initialValues.data as ResumeData);
   const [message, setMessage] = useState("");
   const [mode, setMode] = useState<"ai" | "manual">(resumeId || saveMode === "profile" ? "manual" : "ai");
   const [currentStep, setCurrentStep] = useState<BuilderStepId>(() => (isBuilderStepId(initialStep) ? initialStep : "start"));
   const [showTips, setShowTips] = useState(true);
-  const [showSamplePreview, setShowSamplePreview] = useState(
-    () => !resumeId && saveMode === "resume" && !initialValues.data.personalInfo.fullName && !initialValues.data.summary
-  );
   const [selectedProfessionId, setSelectedProfessionId] = useState("");
   const [photoCropSource, setPhotoCropSource] = useState("");
   const [isPhotoCropOpen, setIsPhotoCropOpen] = useState(false);
@@ -337,7 +390,6 @@ export function ResumeBuilder({
   const localDraftIdRef = useRef<string | null>(null);
   const localDraftServerIdRef = useRef<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const normalizedInitialData = normalizeResumeData(initialValues.data as ResumeData);
   const defaultValues = {
     ...initialValues,
     templateId: initialTemplateId ?? initialValues.templateId,
@@ -401,18 +453,20 @@ export function ResumeBuilder({
     const draft = getActiveDraft();
     if (!draft) return;
 
+    const draftData = normalizeResumeData(draft.data);
+    if (!hasMeaningfulResumeData(draftData)) return;
+
     localDraftIdRef.current = draft.localId;
     localDraftServerIdRef.current = draft.serverId ?? null;
     form.reset({
       title: draft.title,
       templateId: draft.templateId,
       layout: draft.layout,
-      data: normalizeResumeData(draft.data)
+      data: draftData
     });
     setLayout(draft.layout);
-    setPreviewData(normalizeResumeData(draft.data));
+    setPreviewData(draftData);
     setMode("manual");
-    setShowSamplePreview(false);
     setMessage(draft.serverId ? "Synced draft restored." : "Local draft restored.");
   }, [form, resumeId, runtimeConfig.features.guestDrafts, saveMode]);
 
@@ -427,6 +481,7 @@ export function ResumeBuilder({
 
   useEffect(() => {
     if (resumeId || saveMode === "profile" || !runtimeConfig.features.guestDrafts) return;
+    if (!hasMeaningfulResumeData(data as ResumeData)) return;
 
     const timeout = window.setTimeout(() => {
       const values = form.getValues();
@@ -455,7 +510,6 @@ export function ResumeBuilder({
     const normalizedData = normalizeResumeData(aiData);
     form.setValue("data", normalizedData, { shouldValidate: true, shouldDirty: true });
     form.setValue("title", buildResumeTitle(normalizedData));
-    setShowSamplePreview(false);
     setMessage("AI draft generated. Review it, pick a layout, then download or save.");
   }
 
@@ -482,7 +536,6 @@ export function ResumeBuilder({
     const preset = professionOptions.find((item) => item.id === professionId);
     if (!preset) return;
 
-    setShowSamplePreview(false);
     form.setValue("data.personalInfo.headline", preset.title, {
       shouldDirty: true,
       shouldValidate: true
@@ -948,6 +1001,7 @@ export function ResumeBuilder({
   const activeStep = builderSteps[currentStepIndex];
   const nextStep = builderSteps[currentStepIndex + 1];
   const progressPercentage = Math.round((currentStepIndex / (builderSteps.length - 1)) * 100);
+  const showSamplePreview = !resumeId && saveMode === "resume" && !hasMeaningfulResumeData(data as ResumeData);
   const displayPreviewData = showSamplePreview ? johnDoeResumeData : previewData;
 
   return (
@@ -961,15 +1015,6 @@ export function ResumeBuilder({
       <PdfThankYouDialog open={isPdfThankYouOpen} onOpenChange={setIsPdfThankYouOpen} />
       <form
         onSubmit={form.handleSubmit(save)}
-        onFocusCapture={(event) => {
-          if (
-            event.target instanceof HTMLInputElement ||
-            event.target instanceof HTMLTextAreaElement ||
-            event.target instanceof HTMLSelectElement
-          ) {
-            setShowSamplePreview(false);
-          }
-        }}
         className="space-y-4"
       >
         <div className="rounded-xl border bg-card p-4 shadow-sm">
