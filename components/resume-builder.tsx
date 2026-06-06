@@ -167,7 +167,7 @@ const builderSteps = [
   { id: "start", title: "Profession", icon: Briefcase, optional: false },
   { id: "profile", title: "Details", icon: PencilLine, optional: false },
   { id: "experience", title: "Experience", icon: FileText, optional: true },
-  { id: "education", title: "Education", icon: FileText, optional: true },
+  { id: "education", title: "Education & Extras", icon: ListPlus, optional: true },
   { id: "template", title: "Template", icon: LayoutTemplate, optional: false },
   { id: "customize", title: "Customize", icon: Palette, optional: true },
   { id: "review", title: "Review", icon: BarChart3, optional: false }
@@ -355,7 +355,8 @@ const builderTips: Record<BuilderStepId, string[]> = {
   ],
   review: [
     "Check your contact details and remove any example or unfinished text.",
-    "Download the PDF when the preview looks complete."
+    "Download the PDF when the preview looks complete.",
+    "Create an account only if you want to keep this CV online for later edits."
   ]
 };
 
@@ -1077,6 +1078,12 @@ export function ResumeBuilder({
     window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   }
 
+  function openAccountReminder() {
+    saveCurrentLocalDraft();
+    setHasShownAccountReminder(true);
+    setIsAccountReminderOpen(true);
+  }
+
   async function downloadPdf() {
     const valid = await form.trigger("data");
     if (!valid) {
@@ -1108,9 +1115,7 @@ export function ResumeBuilder({
       if (canSave) {
         setIsPdfThankYouOpen(true);
       } else {
-        saveCurrentLocalDraft();
-        setHasShownAccountReminder(true);
-        setIsAccountReminderOpen(true);
+        openAccountReminder();
       }
     } catch {
       setMessage("Unable to generate the PDF. Please check your connection and try again.");
@@ -1175,7 +1180,7 @@ export function ResumeBuilder({
               <p className="text-sm font-semibold">
                 Step {currentStepIndex + 1} of {builderSteps.length}: {activeStep.title}
               </p>
-              <p className="text-xs text-muted-foreground">Complete each section to build your resume.</p>
+              <p className="text-xs text-muted-foreground">Profession/import, details/photo, experience, education/extras, template, customize, review/download.</p>
             </div>
             <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
               {progressPercentage}% complete
@@ -2471,16 +2476,17 @@ export function ResumeBuilder({
             <Download className="h-4 w-4" />
             Download PDF
           </Button>
-          <Button type="submit" disabled={!canSave || isPending}>
-            <Save className="h-4 w-4" />
-            {canSave
-              ? saveMode === "profile"
-                ? "Save Profile"
-                : resumeId
-                  ? "Update Resume"
-                  : "Save Resume"
-              : "Login to Save"}
-          </Button>
+          {canSave ? (
+            <Button type="submit" disabled={isPending}>
+              <Save className="h-4 w-4" />
+              {saveMode === "profile" ? "Save Profile" : resumeId ? "Update Resume" : "Save Resume"}
+            </Button>
+          ) : currentStep === "review" && saveMode === "resume" ? (
+            <Button type="button" onClick={openAccountReminder}>
+              <Save className="h-4 w-4" />
+              Save Online
+            </Button>
+          ) : null}
         </div>
       </form>
 

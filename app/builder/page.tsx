@@ -45,7 +45,7 @@ export default async function BuilderPage({
           <div>
             <h1 className="text-3xl font-bold">Resume Builder</h1>
             <p className="mt-2 text-muted-foreground">
-              Guests can generate, preview, and download. Login unlocks saving and later edits.
+              Choose a profession or import a CV, add details, pick a template, customize, then review and download. Guests can build friction-free.
             </p>
           </div>
         </div>
