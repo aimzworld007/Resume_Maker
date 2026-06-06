@@ -3,9 +3,11 @@ import { getOptionalSession } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { donateUrl } from "@/lib/donate";
+import { AccountMenu } from "@/components/auth/account-menu";
 
 export async function SiteHeader() {
   const session = await getOptionalSession();
+  const isLoggedIn = Boolean(session?.user?.id);
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
@@ -23,16 +25,28 @@ export async function SiteHeader() {
           <Link href="/builder">Builder</Link>
           <Link href="/resume-tools#ats-score">ATS Score</Link>
           <Link href="/resume-tools#cover-letter">Cover Letter</Link>
+          {isLoggedIn ? <Link href="/dashboard">Dashboard</Link> : null}
           <a href={donateUrl} target="_blank" rel="noreferrer">Donate</a>
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button asChild variant="outline" size="sm">
-            <Link href={session ? "/dashboard" : "/login"}>{session ? "Dashboard" : "Login"}</Link>
-          </Button>
-          <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link href="/builder">Build Resume</Link>
-          </Button>
+          {isLoggedIn ? (
+            <AccountMenu
+              name={session?.user?.name}
+              email={session?.user?.email}
+              image={session?.user?.image}
+              isAdmin={session?.user?.role === "ADMIN"}
+            />
+          ) : (
+            <>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/login">Login</Link>
+              </Button>
+              <Button asChild size="sm" className="hidden sm:inline-flex">
+                <Link href="/register">Register</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </header>
