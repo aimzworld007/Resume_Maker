@@ -21,7 +21,8 @@ export const defaultTemplates = [
   ["elon-musk-resume", "Elon Musk Resume", "A4 one-page bold achievement-focused layout.", "FREE"],
   ["freshers-resume-template", "Freshers Resume Template", "A4 one-page fresher-friendly layout.", "FREE"],
   ["modern-resume-template", "Modern Resume Template", "A4 one-page modern DOCX-inspired layout.", "FREE"],
-  ["pro-resume-template", "Pro Resume Template", "A4 one-page pro software resume layout.", "FREE"]
+  ["pro-resume-template", "Pro Resume Template", "A4 one-page pro software resume layout.", "FREE"],
+  ["3d-template", "3D Template", "A4 one-page 3D ribbon CV inspired by the supplied reference.", "FREE"]
 ] as const;
 
 export const defaultTemplateSummaries: TemplateSummary[] = defaultTemplates.map(

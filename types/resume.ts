@@ -106,7 +106,8 @@ export const resumeLayoutValues = [
   "docx-elon",
   "docx-fresher",
   "docx-modern",
-  "docx-pro"
+  "docx-pro",
+  "3d-template"
 ] as const;
 
 export type ResumeLayout = (typeof resumeLayoutValues)[number];

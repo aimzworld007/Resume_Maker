@@ -107,7 +107,8 @@ const templateRecommendationSchema = z.object({
     "docx-elon",
     "docx-fresher",
     "docx-modern",
-    "docx-pro"
+    "docx-pro",
+    "3d-template"
   ]),
   rationale: z.string(),
   alternatives: z.array(z.string()).optional()

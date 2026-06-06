@@ -31,6 +31,8 @@ export function getLayoutForTemplate(slug?: string | null): ResumeLayout {
       return "docx-modern";
     case "pro-resume-template":
       return "docx-pro";
+    case "3d-template":
+      return "3d-template";
     default:
       return "modern";
   }

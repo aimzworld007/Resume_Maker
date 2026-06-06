@@ -348,6 +348,151 @@ const styles = StyleSheet.create({
   },
   onePageSkill: {
     marginBottom: 2
+  },
+  threeDPage: {
+    padding: 24,
+    fontSize: 7.6,
+    fontFamily: "Helvetica",
+    color: "#2e3438",
+    lineHeight: 1.25,
+    backgroundColor: "#f4f4f2"
+  },
+  threeDWrap: {
+    flexDirection: "row",
+    gap: 22
+  },
+  threeDSidebar: {
+    width: 150,
+    paddingTop: 6
+  },
+  threeDMain: {
+    flex: 1,
+    paddingTop: 26
+  },
+  threeDPhotoWrap: {
+    width: 108,
+    height: 108,
+    borderRadius: 54,
+    border: "1px solid #b7bcc0",
+    backgroundColor: "#e9e9e7",
+    marginHorizontal: "auto",
+    marginBottom: 18,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  threeDPhotoInner: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    border: "2px solid #ffffff",
+    backgroundColor: "#cbd1d4",
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  threeDPhoto: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    objectFit: "cover"
+  },
+  threeDHeading: {
+    fontSize: 8.2,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    letterSpacing: 1.8,
+    color: "#24292d",
+    borderTop: "1px solid #24292d",
+    borderBottom: "1px solid #24292d",
+    paddingTop: 4,
+    paddingBottom: 4,
+    marginBottom: 7
+  },
+  threeDMuted: {
+    color: "#6f767c",
+    lineHeight: 1.35
+  },
+  threeDSection: {
+    marginTop: 16
+  },
+  threeDContactRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginBottom: 5
+  },
+  threeDContactIcon: {
+    width: 11,
+    height: 11,
+    borderRadius: 6,
+    backgroundColor: "#2b3136",
+    color: "#ffffff",
+    fontSize: 5,
+    textAlign: "center",
+    paddingTop: 2
+  },
+  threeDSkillTrack: {
+    height: 2,
+    backgroundColor: "#c3c6c8",
+    marginTop: 2,
+    marginBottom: 5
+  },
+  threeDSkillFill: {
+    height: 2,
+    backgroundColor: "#24292d"
+  },
+  threeDNameRibbon: {
+    backgroundColor: "#222b31",
+    color: "#ffffff",
+    paddingVertical: 14,
+    paddingHorizontal: 26,
+    marginBottom: 22
+  },
+  threeDName: {
+    fontSize: 23,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    lineHeight: 1
+  },
+  threeDHeadline: {
+    marginTop: 3,
+    fontSize: 8,
+    color: "#cbd5d9",
+    textTransform: "uppercase",
+    letterSpacing: 1.4
+  },
+  threeDTimelineItem: {
+    borderLeft: "1px solid #b9bdc0",
+    paddingLeft: 12,
+    marginBottom: 10,
+    position: "relative"
+  },
+  threeDDot: {
+    position: "absolute",
+    left: -3,
+    top: 2,
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: "#2c3338"
+  },
+  threeDDate: {
+    fontSize: 7,
+    fontWeight: 700,
+    color: "#5b6268",
+    marginBottom: 3
+  },
+  threeDItemTitle: {
+    fontSize: 8,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    color: "#24292d"
+  },
+  threeDItemSubtitle: {
+    fontSize: 6.7,
+    fontWeight: 700,
+    textTransform: "uppercase",
+    color: "#697179",
+    marginTop: 1
   }
 });
 
@@ -800,6 +945,197 @@ function DocxOnePageResume({ data, layout }: { data: ResumeData; layout: DocxOne
   );
 }
 
+function ThreeDHeading({ children }: { children: React.ReactNode }) {
+  return <Text style={styles.threeDHeading}>{children}</Text>;
+}
+
+function ThreeDTimelineItem({
+  date,
+  title,
+  subtitle,
+  body,
+  data
+}: {
+  date: string;
+  title: string;
+  subtitle?: string;
+  body: string;
+  data: ResumeData;
+}) {
+  return (
+    <View style={styles.threeDTimelineItem}>
+      <View style={styles.threeDDot} />
+      <Text style={styles.threeDDate}>{date || "2014 - 2016"}</Text>
+      <Text style={[styles.threeDItemTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{title}</Text>
+      {subtitle ? <Text style={styles.threeDItemSubtitle}>{subtitle}</Text> : null}
+      <Text style={[styles.threeDMuted, { marginTop: 4, color: getPdfTextColor(data) }]}>{body}</Text>
+    </View>
+  );
+}
+
+function ThreeDTemplatePdf({ data }: { data: ResumeData }) {
+  const contact = [
+    { marker: "P", value: data.personalInfo.phone || "000.1234.5678" },
+    { marker: "E", value: data.personalInfo.email || "info@example.com" },
+    { marker: "W", value: data.personalInfo.website || data.personalInfo.linkedin || "www.yourwebsite.com" }
+  ];
+  const skills = (data.skills.length ? data.skills : ["Photoshop", "Illustrator", "Microsoft Word", "Microsoft Excel"]).slice(0, 6);
+  const skillWidths = ["91%", "79%", "86%", "73%", "82%", "68%"];
+  const references = (data.references ?? []).slice(0, 2);
+  const fallbackReferences = references.length
+    ? references
+    : [{ id: "ref", name: "Michael Smith", relation: "CEO", contact: "P: 000.1234.5678" }];
+  const experiences = data.experience.slice(0, 4);
+  const education = data.education.slice(0, 3);
+  const nameParts = (data.personalInfo.fullName || "Robert Smith").trim().split(/\s+/);
+  const firstName = nameParts.slice(0, -1).join(" ") || nameParts[0] || "Robert";
+  const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : "Smith";
+
+  const fallbackExperiences = [
+    {
+      id: "exp-1",
+      role: "Enter Your Job Position / Title",
+      company: "Company Name Here",
+      startDate: "2014",
+      endDate: "2016",
+      bullets: ["Lorem ipsum dolor sit amet, consectetur adipiscing elit. Add concise achievement bullets that describe your impact."]
+    },
+    {
+      id: "exp-2",
+      role: "Enter Your Job Position / Title",
+      company: "Company Name Here",
+      startDate: "2014",
+      endDate: "2016",
+      bullets: ["Lorem ipsum dolor sit amet, consectetur adipiscing elit. Add concise achievement bullets that describe your impact."]
+    },
+    {
+      id: "exp-3",
+      role: "Enter Your Job Position / Title",
+      company: "Company Name Here",
+      startDate: "2014",
+      endDate: "2016",
+      bullets: ["Lorem ipsum dolor sit amet, consectetur adipiscing elit. Add concise achievement bullets that describe your impact."]
+    }
+  ];
+  const fallbackEducation = [
+    {
+      id: "edu-1",
+      degree: "University / Institution Name",
+      school: "Lorem ipsum dolor sit amet",
+      startDate: "2014",
+      endDate: "2016",
+      location: ""
+    },
+    {
+      id: "edu-2",
+      degree: "University / Institution Name",
+      school: "Lorem ipsum dolor sit amet",
+      startDate: "2014",
+      endDate: "2016",
+      location: ""
+    }
+  ];
+
+  return (
+    <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
+      <Page size="A4" wrap={false} style={[styles.threeDPage, { fontFamily: getPdfFont(data, "3d-template"), fontWeight: getPdfWeight(data), color: getPdfTextColor(data) }]}>
+        <View style={styles.threeDWrap}>
+          <View style={styles.threeDSidebar}>
+            <View style={styles.threeDPhotoWrap}>
+              <View style={styles.threeDPhotoInner}>
+                {data.personalInfo.photo ? (
+                  <Image src={data.personalInfo.photo} style={styles.threeDPhoto} />
+                ) : (
+                  <Text style={{ color: "#ffffff", fontSize: 30, fontWeight: 700 }}>{(firstName[0] || "R").toUpperCase()}</Text>
+                )}
+              </View>
+            </View>
+
+            <View>
+              <ThreeDHeading>About Me</ThreeDHeading>
+              <Text style={[styles.threeDMuted, { color: getPdfTextColor(data) }]}>
+                {data.summary || "Lorem ipsum is simply dummy text of the printing and typesetting industry. Build a short profile here to introduce your strengths and career focus."}
+              </Text>
+            </View>
+
+            <View style={styles.threeDSection}>
+              <ThreeDHeading>Contact Info</ThreeDHeading>
+              {contact.map((item) => (
+                <View key={item.marker} style={styles.threeDContactRow}>
+                  <Text style={styles.threeDContactIcon}>{item.marker}</Text>
+                  <Text style={{ color: getPdfTextColor(data), fontSize: 7 }}>{item.value}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.threeDSection}>
+              <ThreeDHeading>Pro Skill</ThreeDHeading>
+              {skills.map((skill, index) => (
+                <View key={skill}>
+                  <Text style={{ fontSize: 6.8, fontWeight: 700, textTransform: "uppercase", color: "#5c646a" }}>{skill}</Text>
+                  <View style={styles.threeDSkillTrack}>
+                    <View style={[styles.threeDSkillFill, { width: skillWidths[index] ?? "76%" }]} />
+                  </View>
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.threeDSection}>
+              <ThreeDHeading>References</ThreeDHeading>
+              {fallbackReferences.map((item) => (
+                <View key={item.id} style={{ marginBottom: 6 }}>
+                  <Text style={{ fontSize: 7, fontWeight: 700, textTransform: "uppercase", color: "#24292d" }}>
+                    {item.name || "Reference Name"}
+                  </Text>
+                  <Text style={[styles.threeDMuted, { fontSize: 7 }]}>{item.relation || "Company Name"}</Text>
+                  <Text style={[styles.threeDMuted, { fontSize: 7 }]}>{item.contact || "P: 000.1234.5678"}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.threeDMain}>
+            <View style={styles.threeDNameRibbon}>
+              <Text style={styles.threeDName}>
+                {firstName} <Text style={{ fontWeight: 400, color: "#cbd5d9" }}>{lastName}</Text>
+              </Text>
+              <Text style={styles.threeDHeadline}>{data.personalInfo.headline || "Graphics Designer"}</Text>
+            </View>
+
+            <View>
+              <ThreeDHeading>Work Experience</ThreeDHeading>
+              {(experiences.length ? experiences : fallbackExperiences).map((item) => (
+                <ThreeDTimelineItem
+                  key={item.id}
+                  date={[item.startDate, "current" in item && item.current ? "Present" : item.endDate].filter(Boolean).join(" - ")}
+                  title={item.role || "Enter Your Job Position / Title"}
+                  subtitle={item.company || "Company Name Here"}
+                  body={item.bullets.filter(Boolean).slice(0, 2).join(" ") || "Add impact-focused achievement bullets."}
+                  data={data}
+                />
+              ))}
+            </View>
+
+            <View style={{ marginTop: 12 }}>
+              <ThreeDHeading>Education</ThreeDHeading>
+              {(education.length ? education : fallbackEducation).map((item) => (
+                <ThreeDTimelineItem
+                  key={item.id}
+                  date={[item.startDate, item.endDate].filter(Boolean).join(" - ")}
+                  title={item.degree || "University / Institution Name"}
+                  subtitle={item.school || "Lorem ipsum dolor sit amet"}
+                  body={[item.location, item.endDate].filter(Boolean).join(" | ") || "Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."}
+                  data={data}
+                />
+              ))}
+            </View>
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
 function CorporateSideSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={styles.corporateSideSection}>
@@ -996,6 +1332,10 @@ export function ResumePdfDocument({
 }) {
   if (isDocxOnePageLayout(layout)) {
     return <DocxOnePageResume data={data} layout={layout} />;
+  }
+
+  if (layout === "3d-template") {
+    return <ThreeDTemplatePdf data={data} />;
   }
 
   if (layout === "executive") {

@@ -657,6 +657,188 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
   );
 }
 
+function ThreeDTemplateHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="border-y border-[#24292d] py-1.5 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#24292d]">
+      {children}
+    </h2>
+  );
+}
+
+function ThreeDTemplateTimelineItem({
+  date,
+  title,
+  subtitle,
+  children
+}: {
+  date: string;
+  title: string;
+  subtitle?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="relative border-l border-[#b9bdc0] pl-5">
+      <span className="absolute -left-[4.5px] top-1.5 h-2 w-2 rounded-full bg-[#2c3338] shadow-[0_0_0_2px_white,0_0_0_3px_#b9bdc0]" />
+      <p className="text-[9px] font-bold text-[#5b6268]">{date || "2014 - 2016"}</p>
+      <p className="mt-1 text-[10px] font-extrabold uppercase leading-tight text-[#24292d]">{title}</p>
+      {subtitle ? <p className="text-[8px] font-bold uppercase text-[#697179]">{subtitle}</p> : null}
+      <div className="mt-1.5 text-[9.5px] leading-4 text-[#6f767c]">{children}</div>
+    </div>
+  );
+}
+
+function ThreeDTemplatePreview({ data }: { data: ResumeData }) {
+  const contact = [
+    data.personalInfo.phone || "000.1234.5678",
+    data.personalInfo.email || "info@example.com",
+    data.personalInfo.website || data.personalInfo.linkedin || "www.yourwebsite.com"
+  ];
+  const skills = (data.skills.length ? data.skills : ["Photoshop", "Illustrator", "Microsoft Word", "Microsoft Excel"]).slice(0, 6);
+  const skillWidths = ["91%", "79%", "86%", "73%", "82%", "68%"];
+  const references = (data.references ?? []).slice(0, 2);
+  const fallbackReferences = references.length
+    ? references
+    : [{ id: "ref", name: "Michael Smith", relation: "CEO", contact: "P: 000.1234.5678" }];
+  const experiences = data.experience.slice(0, 4);
+  const education = data.education.slice(0, 3);
+  const nameParts = (data.personalInfo.fullName || "Robert Smith").trim().split(/\s+/);
+  const firstName = nameParts.slice(0, -1).join(" ") || nameParts[0] || "Robert";
+  const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : "Smith";
+
+  return (
+    <article
+      className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-sm border border-[#d7d8d8] bg-[#f4f4f2] p-8 text-[#2e3438]"
+      style={{
+        ...getResumeStyle(data, "3d-template"),
+        boxShadow: "0 22px 38px rgba(30, 34, 38, 0.22), inset 0 0 0 1px rgba(255,255,255,0.75)"
+      }}
+    >
+      <div className="grid h-full grid-cols-[215px_1fr] gap-8">
+        <aside className="relative pt-3">
+          <div className="relative mx-auto mb-7 h-[150px] w-[150px]">
+            <span className="absolute -left-5 top-7 h-[88px] w-12 rounded-l-full border border-[#b7bcc0]" />
+            <span className="absolute -right-5 top-7 h-[88px] w-12 rounded-r-full border border-[#b7bcc0]" />
+            <span className="absolute inset-0 rounded-full border border-[#b7bcc0] bg-[#e9e9e7] shadow-[10px_10px_0_rgba(36,41,45,0.08)]" />
+            <span className="absolute inset-[10px] rounded-full border border-white bg-[#dfe2e3]" />
+            <ProfilePhoto src={data.personalInfo.photo} className="absolute inset-[20px] h-[110px] w-[110px] rounded-full border-2 border-white shadow-md" />
+            {!data.personalInfo.photo ? (
+              <span className="absolute inset-[20px] flex items-center justify-center rounded-full border-2 border-white bg-[#cbd1d4] text-4xl font-bold text-white shadow-md">
+                {(firstName[0] || "R").toUpperCase()}
+              </span>
+            ) : null}
+          </div>
+
+          <section className="mt-2">
+            <ThreeDTemplateHeading>About Me</ThreeDTemplateHeading>
+            <p className="mt-3 text-[9.5px] leading-4 text-[#6f767c]">
+              {data.summary || "Lorem ipsum is simply dummy text of the printing and typesetting industry. Build a short profile here to introduce your strengths and career focus."}
+            </p>
+          </section>
+
+          <section className="mt-7">
+            <ThreeDTemplateHeading>Contact Info</ThreeDTemplateHeading>
+            <div className="mt-3 space-y-2.5">
+              {contact.map((item, index) => {
+                const Icon = index === 0 ? MessageCircle : index === 1 ? Mail : Globe;
+                return (
+                  <p key={item} className="flex min-w-0 items-center gap-2 text-[9px] text-[#5f676d]">
+                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2b3136] text-white shadow-sm">
+                      <Icon className="h-2.5 w-2.5" />
+                    </span>
+                    <span className="truncate">{item}</span>
+                  </p>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="mt-7">
+            <ThreeDTemplateHeading>Pro Skill</ThreeDTemplateHeading>
+            <div className="mt-3 space-y-2.5">
+              {skills.map((skill, index) => (
+                <div key={skill}>
+                  <p className="text-[8.5px] font-bold uppercase text-[#5c646a]">{skill}</p>
+                  <div className="mt-1 h-[3px] bg-[#c3c6c8] shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+                    <span className="block h-full bg-[#24292d]" style={{ width: skillWidths[index] ?? "76%" }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-7">
+            <ThreeDTemplateHeading>References</ThreeDTemplateHeading>
+            <div className="mt-3 space-y-2 text-[9px] leading-4 text-[#5f676d]">
+              {fallbackReferences.map((item) => (
+                <div key={item.id}>
+                  <p className="font-extrabold uppercase text-[#24292d]">{item.name || "Reference Name"}</p>
+                  <p>{item.relation || "Company Name"}</p>
+                  <p>{item.contact || "P: 000.1234.5678"}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </aside>
+
+        <main className="pt-9">
+          <header className="relative mb-9 ml-1 h-[82px]">
+            <span className="absolute -left-8 top-4 h-12 w-8 border-y border-l border-[#b8bdc1]" />
+            <span className="absolute -left-4 top-4 h-12 w-8 border-y border-l border-[#b8bdc1]" />
+            <div className="absolute inset-y-0 left-2 right-0 flex flex-col justify-center bg-[#222b31] px-10 text-white shadow-[8px_8px_0_rgba(36,41,45,0.10)]">
+              <h1 className="text-[30px] font-extrabold uppercase leading-none tracking-[0.06em]">
+                {firstName} <span className="font-light text-white/75">{lastName}</span>
+              </h1>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em] text-white/65">
+                {data.personalInfo.headline || "Graphics Designer"}
+              </p>
+              <span className="absolute right-5 top-1/2 h-px w-12 bg-white/25" />
+            </div>
+          </header>
+
+          <section>
+            <ThreeDTemplateHeading>Work Experience</ThreeDTemplateHeading>
+            <div className="mt-4 space-y-4">
+              {(experiences.length ? experiences : [
+                { id: "exp-1", role: "Enter Your Job Position / Title", company: "Company Name Here", startDate: "2014", endDate: "2016", bullets: ["Lorem ipsum dolor sit amet, consectetur adipiscing elit. Add concise achievement bullets that describe your impact."] },
+                { id: "exp-2", role: "Enter Your Job Position / Title", company: "Company Name Here", startDate: "2014", endDate: "2016", bullets: ["Lorem ipsum dolor sit amet, consectetur adipiscing elit. Add concise achievement bullets that describe your impact."] },
+                { id: "exp-3", role: "Enter Your Job Position / Title", company: "Company Name Here", startDate: "2014", endDate: "2016", bullets: ["Lorem ipsum dolor sit amet, consectetur adipiscing elit. Add concise achievement bullets that describe your impact."] }
+              ]).map((item) => (
+                <ThreeDTemplateTimelineItem
+                  key={item.id}
+                  date={[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" - ")}
+                  title={item.role || "Enter Your Job Position / Title"}
+                  subtitle={item.company || "Company Name Here"}
+                >
+                  <p>{item.bullets.filter(Boolean).slice(0, 2).join(" ") || "Add impact-focused achievement bullets."}</p>
+                </ThreeDTemplateTimelineItem>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-8">
+            <ThreeDTemplateHeading>Education</ThreeDTemplateHeading>
+            <div className="mt-4 space-y-4">
+              {(education.length ? education : [
+                { id: "edu-1", degree: "University / Institution Name", school: "Lorem ipsum dolor sit amet", startDate: "2014", endDate: "2016" },
+                { id: "edu-2", degree: "University / Institution Name", school: "Lorem ipsum dolor sit amet", startDate: "2014", endDate: "2016" }
+              ]).map((item) => (
+                <ThreeDTemplateTimelineItem
+                  key={item.id}
+                  date={[item.startDate, item.endDate].filter(Boolean).join(" - ")}
+                  title={item.degree || "University / Institution Name"}
+                  subtitle={item.school || "Lorem ipsum dolor sit amet"}
+                >
+                  <p>{[item.location, item.endDate].filter(Boolean).join(" | ") || "Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."}</p>
+                </ThreeDTemplateTimelineItem>
+              ))}
+            </div>
+          </section>
+        </main>
+      </div>
+    </article>
+  );
+}
+
 export function ResumePreview({
   data,
   layout = "modern"
@@ -669,6 +851,10 @@ export function ResumePreview({
 
   if (isDocxOnePageLayout(layout)) {
     return <DocxOnePagePreview data={data} layout={layout} />;
+  }
+
+  if (layout === "3d-template") {
+    return <ThreeDTemplatePreview data={data} />;
   }
 
   if (layout === "executive") {
