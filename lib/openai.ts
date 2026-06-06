@@ -431,7 +431,10 @@ export async function suggestResumeField(
       }
     ],
     { json: true }
-  );
+  ).catch((error) => {
+    console.warn("AI field suggestion provider request failed", error);
+    return null;
+  });
 
   if (!raw) return fallbackFieldSuggestion(input);
 

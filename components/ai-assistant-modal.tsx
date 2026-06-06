@@ -81,8 +81,8 @@ export function AiAssistantModal({
             {status.connected ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}
             <p>
               {status.connected
-                ? `AI API connected via ${status.source === "user" ? "your account key" : status.source === "system" ? "system key" : "environment key"} (${status.provider}, ${status.model}).`
-                : "AI API is not connected. Continue manually, or add an API key in settings."}
+                ? `AI API configured via ${status.source === "user" ? "your account key" : status.source === "system" ? "system key" : "environment key"} (${status.provider}, ${status.model}).`
+                : "AI API is not configured. Continue manually, or add an API key in settings."}
             </p>
           </div>
         ) : null}
