@@ -80,6 +80,11 @@ const rewriteSectionSchema = z.object({
   suggestions: z.array(z.string()).optional()
 });
 
+const fieldSuggestionSchema = z.object({
+  text: z.string(),
+  suggestions: z.array(z.string()).optional()
+});
+
 const bulletGeneratorSchema = z.object({
   bullets: z.array(z.string()).min(1).max(6)
 });
@@ -304,7 +309,137 @@ export async function generateResumeFromPrompt(prompt: string, targetRole?: stri
 
   if (!raw) return fallbackResume(targetRole);
 
-  return withIds(resumeAiSchema.parse(JSON.parse(raw)));
+  return withIds(resumeAiSchema.parse(parseJsonObject(raw)));
+}
+
+export async function getAiConnectionStatus(userId?: string | null) {
+  const config = await getAiRuntimeConfig(userId).catch(() => null);
+  if (!config) {
+    return {
+      connected: false,
+      source: null,
+      provider: null,
+      model: null
+    };
+  }
+
+  return {
+    connected: true,
+    source: config.source,
+    provider: config.provider,
+    model: config.model
+  };
+}
+
+function fallbackFieldSuggestion(input: {
+  fieldLabel: string;
+  currentValue?: string;
+  section?: string;
+  targetRole?: string;
+}) {
+  const value = input.currentValue?.trim();
+  if (value) {
+    return {
+      text: improveTextFallback(value, "professional"),
+      suggestions: ["AI provider is not configured, so this local suggestion only cleaned up the wording."]
+    };
+  }
+
+  const role = input.targetRole?.trim() || "the target role";
+  const label = input.fieldLabel.toLowerCase();
+  if (label.includes("summary") || input.section === "summary") {
+    return {
+      text: `Motivated professional focused on ${role}, with strong communication, problem-solving, and reliable delivery across daily responsibilities.`,
+      suggestions: ["Replace this with your exact experience, tools, and measurable achievements."]
+    };
+  }
+  if (label.includes("skill")) {
+    return {
+      text: "Communication, Teamwork, Problem Solving, Time Management",
+      suggestions: ["Adjust the skills to match the job description and your real strengths."]
+    };
+  }
+  if (label.includes("bullet") || label.includes("achievement")) {
+    return {
+      text: `Delivered ${role} responsibilities with attention to quality, deadlines, and stakeholder needs.`,
+      suggestions: ["Add a real metric if you can verify it."]
+    };
+  }
+
+  return {
+    text: "",
+    suggestions: ["AI provider is not configured. Continue manually or add an API key in AI settings."]
+  };
+}
+
+function normalizeFieldSuggestionResult(
+  result: z.infer<typeof fieldSuggestionSchema>,
+  input: {
+    fieldLabel: string;
+    currentValue?: string;
+    section?: string;
+    targetRole?: string;
+  }
+) {
+  const label = input.fieldLabel.trim().toLowerCase();
+  const currentValue = input.currentValue?.trim().toLowerCase();
+  const text = result.text.trim();
+  const firstSuggestion = result.suggestions?.find((item) => item.trim().length > 0)?.trim();
+
+  if ((!text || text.toLowerCase() === label || (currentValue && text.toLowerCase() === currentValue)) && firstSuggestion) {
+    return {
+      ...result,
+      text: firstSuggestion
+    };
+  }
+
+  if (!text) return fallbackFieldSuggestion(input);
+
+  return {
+    ...result,
+    text
+  };
+}
+
+export async function suggestResumeField(
+  input: {
+    fieldLabel: string;
+    currentValue?: string;
+    section?: string;
+    targetRole?: string;
+    resume?: ResumeData;
+  },
+  userId?: string | null
+) {
+  const raw = await completeAi(
+    userId,
+    [
+      {
+        role: "system",
+        content:
+          "Suggest one resume field value only. Preserve supplied facts, do not invent employers, dates, credentials, links, or metrics. Return JSON with text and suggestions."
+      },
+      {
+        role: "user",
+        content: JSON.stringify({
+          fieldLabel: input.fieldLabel,
+          currentValue: input.currentValue,
+          section: input.section,
+          targetRole: input.targetRole,
+          resume: input.resume
+        })
+      }
+    ],
+    { json: true }
+  );
+
+  if (!raw) return fallbackFieldSuggestion(input);
+
+  try {
+    return normalizeFieldSuggestionResult(fieldSuggestionSchema.parse(parseJsonObject(raw)), input);
+  } catch {
+    return fallbackFieldSuggestion(input);
+  }
 }
 
 export async function importResumeFromCvText(text: string, userId?: string | null) {

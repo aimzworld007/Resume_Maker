@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Sparkles } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,28 +19,52 @@ export function AiAssistantModal({
   const [prompt, setPrompt] = useState("");
   const [targetRole, setTargetRole] = useState("");
   const [error, setError] = useState("");
+  const [status, setStatus] = useState<{
+    connected: boolean;
+    source: "user" | "system" | "env" | null;
+    provider: string | null;
+    model: string | null;
+  } | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  async function refreshStatus() {
+    const response = await fetch("/api/ai/status", { cache: "no-store" }).catch(() => null);
+    const body = response ? await response.json().catch(() => null) : null;
+    setStatus(body?.connected !== undefined ? body : { connected: false, source: null, provider: null, model: null });
+  }
 
   function generate() {
     setError("");
     startTransition(async () => {
-      const response = await fetch("/api/ai/resume", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, targetRole })
-      });
-      const body = await response.json();
-      if (!response.ok) {
-        setError(body.error ?? "AI generation failed.");
-        return;
+      try {
+        const response = await fetch("/api/ai/resume", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, targetRole })
+        });
+        const body = await response.json().catch(() => null);
+        if (!response.ok) {
+          setError(body?.error ?? "AI generation failed. Continue with manual input and try again later.");
+          await refreshStatus();
+          return;
+        }
+        onGenerated(body.data);
+        setOpen(false);
+      } catch {
+        setError("AI generation failed. Continue with manual input and try again later.");
+        await refreshStatus();
       }
-      onGenerated(body.data);
-      setOpen(false);
     });
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (nextOpen) void refreshStatus();
+      }}
+    >
       <DialogTrigger asChild>
         <Button type="button" variant="secondary">
           <Sparkles className="h-4 w-4" />
@@ -52,6 +76,16 @@ export function AiAssistantModal({
         <DialogDescription>
           Paste career notes, LinkedIn-style experience, or a rough bio.
         </DialogDescription>
+        {status ? (
+          <div className={`flex items-start gap-2 rounded-md border p-3 text-sm ${status.connected ? "bg-secondary/40" : "border-destructive/30 bg-destructive/10 text-destructive"}`}>
+            {status.connected ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />}
+            <p>
+              {status.connected
+                ? `AI API connected via ${status.source === "user" ? "your account key" : status.source === "system" ? "system key" : "environment key"} (${status.provider}, ${status.model}).`
+                : "AI API is not connected. Continue manually, or add an API key in settings."}
+            </p>
+          </div>
+        ) : null}
         <Input
           placeholder="Target role"
           value={targetRole}
@@ -63,7 +97,11 @@ export function AiAssistantModal({
           onChange={(event) => setPrompt(event.target.value)}
           className="min-h-44"
         />
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {error ? (
+          <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+            {error}
+          </p>
+        ) : null}
         <Button type="button" onClick={generate} disabled={isPending || prompt.length < 20}>
           <Sparkles className="h-4 w-4" />
           {isPending ? "Generating..." : "Generate"}
