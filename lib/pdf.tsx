@@ -2,6 +2,69 @@ import React from "react";
 import { Document, Image, Page, StyleSheet, Text, View, renderToStream } from "@react-pdf/renderer";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 
+type ReactClientInternals = {
+  A?: Record<string, unknown> | null;
+  H?: Record<string, unknown> | null;
+  __resumePdfOwnerPatchInstalled?: boolean;
+};
+
+type ReactWithClientInternals = typeof React & {
+  __CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE?: ReactClientInternals;
+};
+
+const reactClientInternals = (React as ReactWithClientInternals).__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+const originalCreateElement = React.createElement;
+
+function patchPdfDispatcher(dispatcher: ReactClientInternals["H"]) {
+  if (dispatcher && typeof dispatcher === "object" && typeof dispatcher.getOwner !== "function") {
+    dispatcher.getOwner = () => null;
+  }
+
+  return dispatcher;
+}
+
+function createElementWithPdfDevOwnerPatch(...args: Parameters<typeof React.createElement>) {
+  patchPdfDispatcher(reactClientInternals?.H);
+  patchPdfDispatcher(reactClientInternals?.A);
+
+  return originalCreateElement(...args);
+}
+
+function ensureReactPdfDevCompatibility() {
+  if (!reactClientInternals) return;
+
+  if (!reactClientInternals.__resumePdfOwnerPatchInstalled) {
+    let currentAsyncDispatcher = patchPdfDispatcher(reactClientInternals.A);
+    let currentHookDispatcher = patchPdfDispatcher(reactClientInternals.H);
+
+    Object.defineProperty(reactClientInternals, "A", {
+      configurable: true,
+      get() {
+        return currentAsyncDispatcher;
+      },
+      set(nextDispatcher) {
+        currentAsyncDispatcher = patchPdfDispatcher(nextDispatcher);
+      }
+    });
+
+    Object.defineProperty(reactClientInternals, "H", {
+      configurable: true,
+      get() {
+        return currentHookDispatcher;
+      },
+      set(nextDispatcher) {
+        currentHookDispatcher = patchPdfDispatcher(nextDispatcher);
+      }
+    });
+
+    reactClientInternals.__resumePdfOwnerPatchInstalled = true;
+  }
+
+  if (React.createElement === createElementWithPdfDevOwnerPatch) return;
+
+  React.createElement = createElementWithPdfDevOwnerPatch as typeof React.createElement;
+}
+
 function getPdfAccent(data: ResumeData) {
   return data.customization?.accentColor || "#0f766e";
 }
@@ -1400,5 +1463,7 @@ export function ResumePdfDocument({
 }
 
 export async function renderResumePdf(data: ResumeData, layout: ResumeLayout = "modern") {
+  ensureReactPdfDevCompatibility();
+
   return renderToStream(<ResumePdfDocument data={data} layout={layout} />);
 }

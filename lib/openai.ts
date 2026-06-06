@@ -73,7 +73,7 @@ const atsFindingsSchema = z.object({
   keywords: z.array(z.string()).optional()
 });
 
-const toneSchema = z.enum(["professional", "concise", "executive", "technical", "fresher"]);
+type RewriteTone = "professional" | "concise" | "executive" | "technical" | "fresher";
 
 const rewriteSectionSchema = z.object({
   text: z.string(),
@@ -253,7 +253,7 @@ async function completeGemini(config: AiRuntimeConfig, messages: ChatMessage[], 
 }
 
 async function completeAi(userId: string | null | undefined, messages: ChatMessage[], options?: { json?: boolean }) {
-  const config = await getAiRuntimeConfig(userId);
+  const config = await getAiRuntimeConfig(userId).catch(() => null);
   if (!config) return null;
 
   if (config.provider === AiProvider.GEMINI) {
@@ -290,21 +290,35 @@ export async function generateResumeFromPrompt(prompt: string, targetRole?: stri
 }
 
 export async function importResumeFromCvText(text: string, userId?: string | null) {
-  const config = await getAiRuntimeConfig(userId);
+  const config = await getAiRuntimeConfig(userId).catch(() => null);
   if (config) {
-    return generateResumeFromPrompt(
-      `Import this existing CV faithfully. Do not invent employers, dates, qualifications, or achievements. Preserve the candidate's facts and organize them into the resume structure.\n\n${text}`,
-      undefined,
-      userId
-    );
+    try {
+      return await generateResumeFromPrompt(
+        `Import this existing CV faithfully. It may be a LinkedIn-exported PDF, Word DOCX, PDF, or plain text CV. Do not invent employers, dates, qualifications, or achievements. Preserve the candidate's facts, extract contact links, skills, experience, education, certifications, languages, and projects where present, and organize them into the resume structure.\n\n${text}`,
+        undefined,
+        userId
+      );
+    } catch {
+      // Continue with the deterministic parser when AI or provider configuration is unavailable.
+    }
   }
 
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const email = text.match(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/i)?.[0] ?? "candidate@example.com";
   const phone = text.match(/(?:\+?\d[\d\s().-]{7,}\d)/)?.[0]?.trim();
-  const fullName = lines.find((line) => !line.includes("@") && !/\d{3}/.test(line) && line.length >= 2 && line.length <= 80) ?? "Candidate";
-  const headline = lines.find((line) => line !== fullName && !line.includes("@") && line.length >= 3 && line.length <= 120);
-  const summaryText = lines.filter((line) => line !== fullName && line !== headline && !line.includes(email)).slice(0, 5).join(" ");
+  const urls = [...text.matchAll(/https?:\/\/[^\s)>,]+/gi)].map((match) => match[0].replace(/[.,;]+$/, ""));
+  const linkedin = urls.find((url) => /linkedin\.com/i.test(url));
+  const github = urls.find((url) => /github\.com/i.test(url));
+  const website = urls.find((url) => !/linkedin\.com|github\.com/i.test(url));
+  const sectionMap = collectCvSections(lines);
+  const fullName = guessFullName(lines, email);
+  const headline = guessHeadline(lines, fullName, email);
+  const summaryText = guessSummary(lines, sectionMap, fullName, headline, email);
+  const skills = extractSkillList(sectionMap);
+  const experience = extractExperience(sectionMap);
+  const education = extractEducation(sectionMap);
+  const certifications = extractCertifications(sectionMap);
+  const languages = extractLanguages(sectionMap);
 
   return {
     ...emptyResumeData,
@@ -312,14 +326,197 @@ export async function importResumeFromCvText(text: string, userId?: string | nul
       fullName,
       headline: headline ?? "Professional Candidate",
       email,
-      phone
+      phone,
+      website,
+      linkedin,
+      github
     },
     summary:
       summaryText.length >= 20
         ? summaryText.slice(0, 1200)
         : "Professional candidate with experience and qualifications imported from an existing CV.",
-    skills: []
+    experience,
+    education,
+    skills,
+    certifications,
+    languages
   };
+}
+
+function collectCvSections(lines: string[]) {
+  const headings: Record<string, RegExp> = {
+    summary: /^(summary|profile|professional profile|about|objective)$/i,
+    experience: /^(experience|work experience|employment|employment history|professional experience|career history)$/i,
+    education: /^(education|academic background|qualifications)$/i,
+    skills: /^(skills|core skills|technical skills|competencies|expertise)$/i,
+    certifications: /^(certifications|certificates|licenses|licences|training)$/i,
+    languages: /^(languages)$/i,
+    projects: /^(projects|portfolio)$/i
+  };
+  const sections: Record<string, string[]> = {};
+  let active = "intro";
+
+  for (const line of lines) {
+    const key = Object.entries(headings).find(([, pattern]) => pattern.test(line))?.[0];
+    if (key) {
+      active = key;
+      sections[active] ??= [];
+      continue;
+    }
+    sections[active] ??= [];
+    sections[active].push(line);
+  }
+
+  return sections;
+}
+
+function guessFullName(lines: string[], email: string) {
+  return (
+    lines.find(
+      (line) =>
+        line.length >= 2 &&
+        line.length <= 80 &&
+        !line.includes("@") &&
+        !line.includes(email) &&
+        !/^https?:/i.test(line) &&
+        !/(resume|curriculum vitae|cv|linkedin|profile)/i.test(line) &&
+        !/\d{3}/.test(line)
+    ) ?? "Candidate"
+  );
+}
+
+function guessHeadline(lines: string[], fullName: string, email: string) {
+  return lines.find(
+    (line) =>
+      line !== fullName &&
+      !line.includes("@") &&
+      !line.includes(email) &&
+      !/^https?:/i.test(line) &&
+      line.length >= 3 &&
+      line.length <= 120 &&
+      !/^(summary|profile|experience|education|skills)$/i.test(line)
+  );
+}
+
+function guessSummary(lines: string[], sections: Record<string, string[]>, fullName: string, headline: string | undefined, email: string) {
+  const summary = sections.summary?.join(" ").trim();
+  if (summary && summary.length >= 20) return summary;
+
+  return lines
+    .filter((line) => line !== fullName && line !== headline && !line.includes(email) && !/^https?:/i.test(line))
+    .filter((line) => !/^(summary|profile|experience|education|skills|languages|certifications)$/i.test(line))
+    .slice(0, 5)
+    .join(" ");
+}
+
+function cleanListItem(value: string) {
+  return value.replace(/^[-•*]\s*/, "").trim();
+}
+
+function extractSkillList(sections: Record<string, string[]>) {
+  const skillText = (sections.skills ?? []).join("\n");
+  return skillText
+    .split(/[\n,;|]/)
+    .map(cleanListItem)
+    .filter((item) => item.length >= 2 && item.length <= 80)
+    .slice(0, 40);
+}
+
+function extractExperience(sections: Record<string, string[]>) {
+  const lines = sections.experience ?? [];
+  if (!lines.length) return [];
+
+  const entries: ResumeData["experience"] = [];
+  let current: ResumeData["experience"][number] | null = null;
+
+  for (const rawLine of lines) {
+    const line = cleanListItem(rawLine);
+    if (!line) continue;
+    const looksLikeBullet = /^[-•*]/.test(rawLine) || line.length > 90;
+    const hasDate = /\b(19|20)\d{2}\b|present|current/i.test(line);
+
+    if (!looksLikeBullet && (hasDate || / at | - | \| /.test(line)) && entries.length < 8) {
+      if (current) entries.push(current);
+      const parts = line.split(/\s+\|\s+|\s+-\s+|\s+ at \s+/i).map((part) => part.trim()).filter(Boolean);
+      current = {
+        id: `exp-${entries.length + 1}`,
+        role: parts[0] || "Professional Experience",
+        company: parts[1] || "Company not specified",
+        startDate: line.match(/\b(?:19|20)\d{2}\b/)?.[0] ?? "Not specified",
+        endDate: /present|current/i.test(line) ? "Present" : "",
+        current: /present|current/i.test(line),
+        bullets: []
+      };
+      continue;
+    }
+
+    if (!current) {
+      current = {
+        id: "exp-1",
+        role: "Professional Experience",
+        company: "Company not specified",
+        startDate: "Not specified",
+        endDate: "",
+        current: false,
+        bullets: []
+      };
+    }
+    if (current.bullets.length < 6) current.bullets.push(line.slice(0, 240));
+  }
+
+  if (current) entries.push(current);
+  return entries
+    .map((entry) => ({
+      ...entry,
+      bullets: entry.bullets.length ? entry.bullets : ["Responsibilities and achievements imported from the original CV."]
+    }))
+    .slice(0, 8);
+}
+
+function extractEducation(sections: Record<string, string[]>) {
+  return (sections.education ?? [])
+    .map(cleanListItem)
+    .filter((line) => line.length >= 3)
+    .slice(0, 6)
+    .map((line, index) => {
+      const parts = line.split(/\s+\|\s+|\s+-\s+|,\s+/).map((part) => part.trim()).filter(Boolean);
+      return {
+        id: `edu-${index + 1}`,
+        degree: parts[0] || "Qualification",
+        school: parts[1] || "Institution not specified",
+        startDate: line.match(/\b(?:19|20)\d{2}\b/)?.[0] ?? "",
+        endDate: ""
+      };
+    });
+}
+
+function extractCertifications(sections: Record<string, string[]>) {
+  return (sections.certifications ?? [])
+    .map(cleanListItem)
+    .filter((line) => line.length >= 3)
+    .slice(0, 8)
+    .map((line, index) => ({
+      id: `cert-${index + 1}`,
+      name: line,
+      issuer: "Issuer not specified",
+      issuedAt: line.match(/\b(?:19|20)\d{2}\b/)?.[0] ?? ""
+    }));
+}
+
+function extractLanguages(sections: Record<string, string[]>) {
+  return (sections.languages ?? [])
+    .flatMap((line) => line.split(/[,;|]/))
+    .map(cleanListItem)
+    .filter((line) => line.length >= 2)
+    .slice(0, 10)
+    .map((line, index) => {
+      const [name, proficiency] = line.split(/\s+-\s+|:\s*/).map((part) => part.trim());
+      return {
+        id: `lang-${index + 1}`,
+        name,
+        proficiency: proficiency || "Professional"
+      };
+    });
 }
 
 export async function analyzeAts(data: ResumeData, jobDescription: string, userId?: string | null) {
@@ -495,7 +692,7 @@ export async function rewriteResumeSection(
   input: {
     text: string;
     targetRole?: string;
-    tone?: z.infer<typeof toneSchema>;
+    tone?: RewriteTone;
     section?: "summary" | "experience" | "skills" | "education" | "projects" | "certifications" | "other";
   },
   userId?: string | null
@@ -523,7 +720,7 @@ export async function rewriteStructuredSection(
   input: {
     text: string;
     targetRole?: string;
-    tone?: z.infer<typeof toneSchema>;
+    tone?: RewriteTone;
     section?: "summary" | "experience" | "skills" | "education" | "projects" | "certifications" | "other";
   },
   userId?: string | null
@@ -592,7 +789,7 @@ export async function generateExperienceBullets(
     achievements?: string;
     metrics?: string;
     targetRole?: string;
-    tone?: z.infer<typeof toneSchema>;
+    tone?: RewriteTone;
   },
   userId?: string | null
 ) {
@@ -630,7 +827,7 @@ export async function translateResume(
   input: {
     data: ResumeData;
     locale: string;
-    tone?: z.infer<typeof toneSchema>;
+    tone?: RewriteTone;
   },
   userId?: string | null
 ) {
@@ -691,7 +888,7 @@ export async function recommendResumeTemplate(
   return templateRecommendationSchema.parse(JSON.parse(raw));
 }
 
-function improveTextFallback(text: string, tone: z.infer<typeof toneSchema> = "professional") {
+function improveTextFallback(text: string, tone: RewriteTone = "professional") {
   const trimmed = text.trim().replace(/\s+/g, " ");
   if (tone === "concise") return trimmed.length > 260 ? `${trimmed.slice(0, 257).trim()}...` : trimmed;
   if (tone === "fresher") return `${trimmed} Eager to learn, contribute, and build practical experience in a professional environment.`;

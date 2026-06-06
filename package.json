@@ -8,7 +8,7 @@
     "build": "prisma generate && next build",
     "vercel-build": "node scripts/vercel-build.mjs",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:pdf": "tsx scripts/test-pdf-render.ts",
     "test:photo": "tsx scripts/test-profile-photo.ts",

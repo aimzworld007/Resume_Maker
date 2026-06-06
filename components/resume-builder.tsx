@@ -12,9 +12,13 @@ import {
   Download,
   FileSignature,
   FileText,
+  FileUp,
+  HelpCircle,
   ImagePlus,
   LayoutTemplate,
   Lightbulb,
+  Linkedin,
+  Loader2,
   ListPlus,
   Palette,
   PencilLine,
@@ -27,6 +31,7 @@ import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -128,6 +133,32 @@ const builderModes = [
     icon: PencilLine
   }
 ] as const;
+
+const importOptions = [
+  {
+    id: "linkedin",
+    title: "Import LinkedIn CV",
+    description: "Upload the PDF resume exported from your LinkedIn profile.",
+    accept: ".pdf,application/pdf",
+    icon: Linkedin
+  },
+  {
+    id: "word",
+    title: "Import Word CV",
+    description: "Upload a DOCX resume and we will map the text into editable fields.",
+    accept: ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    icon: FileUp
+  },
+  {
+    id: "file",
+    title: "Import PDF or Text",
+    description: "Use an existing PDF, TXT, or Markdown CV as your starting point.",
+    accept: ".pdf,.txt,.md,application/pdf,text/plain,text/markdown",
+    icon: FileText
+  }
+] as const;
+
+type ImportSource = (typeof importOptions)[number]["id"];
 
 const builderSteps = [
   { id: "start", title: "Profession", icon: Briefcase, optional: false },
@@ -383,6 +414,9 @@ export function ResumeBuilder({
   const [photoCropSource, setPhotoCropSource] = useState("");
   const [isPhotoCropOpen, setIsPhotoCropOpen] = useState(false);
   const [isPdfThankYouOpen, setIsPdfThankYouOpen] = useState(false);
+  const [isLinkedinHelpOpen, setIsLinkedinHelpOpen] = useState(false);
+  const [importSource, setImportSource] = useState<ImportSource | null>(null);
+  const [importError, setImportError] = useState("");
   const [layout, setLayout] = useState<ResumeLayout>(() => {
     const template = templates.find((item) => item.id === (initialTemplateId ?? initialValues.templateId));
     return initialValues.layout ?? getLayoutForTemplate(template?.slug);
@@ -477,7 +511,7 @@ export function ResumeBuilder({
     }, runtimeConfig.limits.autosaveDebounceMs);
 
     return () => window.clearTimeout(timeout);
-  }, [data, runtimeConfig.limits.autosaveDebounceMs]);
+  }, [data, form, runtimeConfig.limits.autosaveDebounceMs]);
 
   useEffect(() => {
     if (resumeId || saveMode === "profile" || !runtimeConfig.features.guestDrafts) return;
@@ -511,6 +545,43 @@ export function ResumeBuilder({
     form.setValue("data", normalizedData, { shouldValidate: true, shouldDirty: true });
     form.setValue("title", buildResumeTitle(normalizedData));
     setMessage("AI draft generated. Review it, pick a layout, then download or save.");
+  }
+
+  function applyImportedData(importedData: ResumeData, source: ImportSource, extractedCharacters?: number) {
+    const normalizedData = normalizeResumeData(importedData);
+    form.setValue("data", normalizedData, { shouldValidate: true, shouldDirty: true });
+    form.setValue("title", buildResumeTitle(normalizedData), { shouldDirty: true });
+    setPreviewData(normalizedData);
+    setMode("manual");
+    setSelectedProfessionId("");
+    setImportError("");
+    const sourceLabel = source === "linkedin" ? "LinkedIn PDF" : source === "word" ? "Word CV" : "CV file";
+    const detail = extractedCharacters ? ` ${extractedCharacters.toLocaleString()} characters were read.` : "";
+    setMessage(`${sourceLabel} imported into editable fields.${detail} Review each section before downloading.`);
+    goToStep("profile");
+  }
+
+  async function importCvFile(file: File | undefined, source: ImportSource) {
+    if (!file || importSource) return;
+
+    setImportError("");
+    setImportSource(source);
+    try {
+      const formData = new FormData();
+      formData.set("file", file);
+      const response = await fetch("/api/cv-analyze", { method: "POST", body: formData });
+      const body = await response.json();
+
+      if (!response.ok) {
+        throw new Error(body.error ?? "Unable to import this CV.");
+      }
+
+      applyImportedData(body.data as ResumeData, source, body.extractedCharacters);
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : "Unable to import this CV.");
+    } finally {
+      setImportSource(null);
+    }
   }
 
   function uid(prefix: string) {
@@ -1142,6 +1213,94 @@ export function ResumeBuilder({
             );
           })}
         </div>
+
+        <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-card via-card to-secondary/40">
+          <CardHeader>
+            <CardTitle className="flex flex-wrap items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <FileUp className="h-5 w-5" />
+                Import Existing CV
+              </span>
+              <span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                Premium quick start
+              </span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm leading-6 text-muted-foreground">
+              Bring in an existing CV and convert it into editable builder fields. Word DOCX, LinkedIn PDF, PDF, TXT, and Markdown files are supported.
+            </p>
+            <div className="grid gap-3 lg:grid-cols-3">
+              {importOptions.map((option) => {
+                const Icon = option.icon;
+                const loading = importSource === option.id;
+
+                return (
+                  <div key={option.id} className="flex min-h-[190px] flex-col justify-between rounded-lg border bg-background p-4 shadow-sm">
+                    <div className="space-y-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-md border bg-secondary">
+                        <Icon className="h-5 w-5 text-primary" />
+                      </span>
+                      <div>
+                        <p className="font-semibold">{option.title}</p>
+                        <p className="mt-1 text-sm leading-5 text-muted-foreground">{option.description}</p>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <Button asChild type="button" variant={option.id === "linkedin" ? "default" : "outline"} size="sm" disabled={Boolean(importSource)}>
+                        <label>
+                          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
+                          {loading ? "Importing..." : "Choose File"}
+                          <input
+                            type="file"
+                            accept={option.accept}
+                            className="sr-only"
+                            disabled={Boolean(importSource)}
+                            onChange={(event) => {
+                              importCvFile(event.target.files?.[0], option.id);
+                              event.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </Button>
+                      {option.id === "linkedin" ? (
+                        <Dialog open={isLinkedinHelpOpen} onOpenChange={setIsLinkedinHelpOpen}>
+                          <DialogTrigger asChild>
+                            <Button type="button" variant="ghost" size="sm">
+                              <HelpCircle className="h-4 w-4" />
+                              How to export
+                            </Button>
+                          </DialogTrigger>
+                          <DialogContent>
+                            <DialogTitle>Export Your LinkedIn CV</DialogTitle>
+                            <DialogDescription>
+                              LinkedIn does not provide a reliable direct profile import, so upload the PDF generated from your account.
+                            </DialogDescription>
+                            <div className="grid gap-3 text-sm leading-6">
+                              <div className="rounded-md border bg-secondary/40 p-3">
+                                <p className="font-semibold">Steps from LinkedIn</p>
+                                <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
+                                  <li>Open your LinkedIn profile while signed in.</li>
+                                  <li>Select More near your profile headline.</li>
+                                  <li>Choose Save to PDF.</li>
+                                  <li>Upload that PDF here using Import LinkedIn CV.</li>
+                                </ol>
+                              </div>
+                              <p className="text-muted-foreground">
+                                After import, review names, dates, bullets, skills, and contact details because LinkedIn PDFs can vary by language and profile layout.
+                              </p>
+                            </div>
+                          </DialogContent>
+                        </Dialog>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {importError ? <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{importError}</p> : null}
+          </CardContent>
+        </Card>
 
         {mode === "ai" ? (
           <Card>
