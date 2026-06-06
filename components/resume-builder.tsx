@@ -843,7 +843,8 @@ export function ResumeBuilder({
             fieldLabel: label,
             currentValue: value ?? "",
             section,
-            targetRole: form.getValues("data.personalInfo.headline")
+            targetRole: form.getValues("data.personalInfo.headline"),
+            resume: normalizeResumeData(form.getValues("data") as ResumeData)
           })
         });
         const body = await response.json().catch(() => null);
@@ -1648,21 +1649,12 @@ export function ResumeBuilder({
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="John Doe"
-                    aria-invalid={Boolean(getFieldMessage("data.personalInfo.fullName"))}
-                    className={invalidFieldClass("data.personalInfo.fullName")}
-                    {...form.register("data.personalInfo.fullName")}
-                  />
-                  <AiSuggestButton
-                    id="personal-full-name"
-                    label="Full name"
-                    value={form.watch("data.personalInfo.fullName")}
-                    section="other"
-                    onApply={(text) => form.setValue("data.personalInfo.fullName", text, { shouldDirty: true, shouldValidate: true })}
-                  />
-                </div>
+                <Input
+                  placeholder="John Doe"
+                  aria-invalid={Boolean(getFieldMessage("data.personalInfo.fullName"))}
+                  className={invalidFieldClass("data.personalInfo.fullName")}
+                  {...form.register("data.personalInfo.fullName")}
+                />
                 <FieldError path="data.personalInfo.fullName" />
               </div>
               <div className="flex gap-2">
@@ -1676,43 +1668,19 @@ export function ResumeBuilder({
                 />
               </div>
               <div className="grid gap-2">
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="john.doe@example.com"
-                    aria-invalid={Boolean(getFieldMessage("data.personalInfo.email"))}
-                    className={invalidFieldClass("data.personalInfo.email")}
-                    {...form.register("data.personalInfo.email")}
-                  />
-                  <AiSuggestButton
-                    id="personal-email"
-                    label="Email"
-                    value={form.watch("data.personalInfo.email")}
-                    section="other"
-                    onApply={(text) => form.setValue("data.personalInfo.email", text, { shouldDirty: true, shouldValidate: true })}
-                  />
-                </div>
+                <Input
+                  placeholder="john.doe@example.com"
+                  aria-invalid={Boolean(getFieldMessage("data.personalInfo.email"))}
+                  className={invalidFieldClass("data.personalInfo.email")}
+                  {...form.register("data.personalInfo.email")}
+                />
                 <FieldError path="data.personalInfo.email" />
               </div>
-              <div className="flex gap-2">
-                <Input placeholder="+1 555 014 2288" {...form.register("data.personalInfo.phone")} />
-                <AiSuggestButton id="personal-phone" label="Phone" value={form.watch("data.personalInfo.phone")} section="other" onApply={(text) => form.setValue("data.personalInfo.phone", text, { shouldDirty: true, shouldValidate: true })} />
-              </div>
-              <div className="flex gap-2">
-                <Input placeholder="Austin, TX" {...form.register("data.personalInfo.location")} />
-                <AiSuggestButton id="personal-location" label="Location" value={form.watch("data.personalInfo.location")} section="other" onApply={(text) => form.setValue("data.personalInfo.location", text, { shouldDirty: true, shouldValidate: true })} />
-              </div>
-              <div className="flex gap-2">
-                <Input placeholder="https://johndoe.example.com" {...form.register("data.personalInfo.website")} />
-                <AiSuggestButton id="personal-website" label="Website" value={form.watch("data.personalInfo.website")} section="other" onApply={(text) => form.setValue("data.personalInfo.website", text, { shouldDirty: true, shouldValidate: true })} />
-              </div>
-              <div className="flex gap-2">
-                <Input placeholder="https://linkedin.com/in/johndoe" {...form.register("data.personalInfo.linkedin")} />
-                <AiSuggestButton id="personal-linkedin" label="LinkedIn" value={form.watch("data.personalInfo.linkedin")} section="other" onApply={(text) => form.setValue("data.personalInfo.linkedin", text, { shouldDirty: true, shouldValidate: true })} />
-              </div>
-              <div className="flex gap-2">
-                <Input placeholder="https://github.com/johndoe" {...form.register("data.personalInfo.github")} />
-                <AiSuggestButton id="personal-github" label="GitHub" value={form.watch("data.personalInfo.github")} section="other" onApply={(text) => form.setValue("data.personalInfo.github", text, { shouldDirty: true, shouldValidate: true })} />
-              </div>
+              <Input placeholder="+1 555 014 2288" {...form.register("data.personalInfo.phone")} />
+              <Input placeholder="Austin, TX" {...form.register("data.personalInfo.location")} />
+              <Input placeholder="https://johndoe.example.com" {...form.register("data.personalInfo.website")} />
+              <Input placeholder="https://linkedin.com/in/johndoe" {...form.register("data.personalInfo.linkedin")} />
+              <Input placeholder="https://github.com/johndoe" {...form.register("data.personalInfo.github")} />
             </div>
           </CardContent>
         </Card>
@@ -1722,26 +1690,11 @@ export function ResumeBuilder({
             <CardTitle className="flex items-center gap-2">Additional Personal Details <OptionalBadge /></CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <div className="flex gap-2">
-              <Input placeholder="American" {...form.register("data.personalDetails.nationality")} />
-              <AiSuggestButton id="details-nationality" label="Nationality" value={form.watch("data.personalDetails.nationality")} section="other" onApply={(text) => form.setValue("data.personalDetails.nationality", text, { shouldDirty: true, shouldValidate: true })} />
-            </div>
-            <div className="flex gap-2">
-              <Input placeholder="15 January 1990" {...form.register("data.personalDetails.dateOfBirth")} />
-              <AiSuggestButton id="details-dob" label="Date of birth" value={form.watch("data.personalDetails.dateOfBirth")} section="other" onApply={(text) => form.setValue("data.personalDetails.dateOfBirth", text, { shouldDirty: true, shouldValidate: true })} />
-            </div>
-            <div className="flex gap-2">
-              <Input placeholder="Employment visa" {...form.register("data.personalDetails.visaStatus")} />
-              <AiSuggestButton id="details-visa" label="Visa status" value={form.watch("data.personalDetails.visaStatus")} section="other" onApply={(text) => form.setValue("data.personalDetails.visaStatus", text, { shouldDirty: true, shouldValidate: true })} />
-            </div>
-            <div className="flex gap-2">
-              <Input placeholder="Valid driver's license" {...form.register("data.personalDetails.drivingLicense")} />
-              <AiSuggestButton id="details-license" label="Driving license" value={form.watch("data.personalDetails.drivingLicense")} section="other" onApply={(text) => form.setValue("data.personalDetails.drivingLicense", text, { shouldDirty: true, shouldValidate: true })} />
-            </div>
-            <div className="flex gap-2">
-              <Input placeholder="Passport number" {...form.register("data.personalDetails.passportNo")} />
-              <AiSuggestButton id="details-passport" label="Passport number" value={form.watch("data.personalDetails.passportNo")} section="other" onApply={(text) => form.setValue("data.personalDetails.passportNo", text, { shouldDirty: true, shouldValidate: true })} />
-            </div>
+            <Input placeholder="American" {...form.register("data.personalDetails.nationality")} />
+            <Input placeholder="15 January 1990" {...form.register("data.personalDetails.dateOfBirth")} />
+            <Input placeholder="Employment visa" {...form.register("data.personalDetails.visaStatus")} />
+            <Input placeholder="Valid driver's license" {...form.register("data.personalDetails.drivingLicense")} />
+            <Input placeholder="Passport number" {...form.register("data.personalDetails.passportNo")} />
           </CardContent>
         </Card>
 
@@ -1909,50 +1862,35 @@ export function ResumeBuilder({
                   ) : null}
                 </div>
                 <div className="grid gap-2">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Senior Product Operations Manager"
-                      aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.role` as FieldPath<ResumeFormInput>))}
-                      className={invalidFieldClass(`data.experience.${index}.role` as FieldPath<ResumeFormInput>)}
-                      {...form.register(`data.experience.${index}.role`)}
-                    />
-                    <AiSuggestButton id={`experience-${index}-role`} label="Experience role" value={form.watch(`data.experience.${index}.role`)} section="experience" onApply={(text) => form.setValue(`data.experience.${index}.role`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input
+                    placeholder="Senior Product Operations Manager"
+                    aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.role` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.experience.${index}.role` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.experience.${index}.role`)}
+                  />
                   <FieldError path={`data.experience.${index}.role` as FieldPath<ResumeFormInput>} />
                 </div>
                 <div className="grid gap-2">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Northstar Labs"
-                      aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.company` as FieldPath<ResumeFormInput>))}
-                      className={invalidFieldClass(`data.experience.${index}.company` as FieldPath<ResumeFormInput>)}
-                      {...form.register(`data.experience.${index}.company`)}
-                    />
-                    <AiSuggestButton id={`experience-${index}-company`} label="Experience company" value={form.watch(`data.experience.${index}.company`)} section="experience" onApply={(text) => form.setValue(`data.experience.${index}.company`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input
+                    placeholder="Northstar Labs"
+                    aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.company` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.experience.${index}.company` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.experience.${index}.company`)}
+                  />
                   <FieldError path={`data.experience.${index}.company` as FieldPath<ResumeFormInput>} />
                 </div>
-                <div className="flex gap-2">
-                  <Input placeholder="Austin, TX" {...form.register(`data.experience.${index}.location`)} />
-                  <AiSuggestButton id={`experience-${index}-location`} label="Experience location" value={form.watch(`data.experience.${index}.location`)} section="experience" onApply={(text) => form.setValue(`data.experience.${index}.location`, text, { shouldDirty: true, shouldValidate: true })} />
-                </div>
+                <Input placeholder="Austin, TX" {...form.register(`data.experience.${index}.location`)} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="grid gap-2">
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="Mar 2022"
-                        aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.startDate` as FieldPath<ResumeFormInput>))}
-                        className={invalidFieldClass(`data.experience.${index}.startDate` as FieldPath<ResumeFormInput>)}
-                        {...form.register(`data.experience.${index}.startDate`)}
-                      />
-                      <AiSuggestButton id={`experience-${index}-start`} label="Experience start date" value={form.watch(`data.experience.${index}.startDate`)} section="experience" onApply={(text) => form.setValue(`data.experience.${index}.startDate`, text, { shouldDirty: true, shouldValidate: true })} />
-                    </div>
+                    <Input
+                      placeholder="Mar 2022"
+                      aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.startDate` as FieldPath<ResumeFormInput>))}
+                      className={invalidFieldClass(`data.experience.${index}.startDate` as FieldPath<ResumeFormInput>)}
+                      {...form.register(`data.experience.${index}.startDate`)}
+                    />
                     <FieldError path={`data.experience.${index}.startDate` as FieldPath<ResumeFormInput>} />
                   </div>
-                  <div className="flex gap-2">
-                    <Input placeholder="Present" {...form.register(`data.experience.${index}.endDate`)} />
-                    <AiSuggestButton id={`experience-${index}-end`} label="Experience end date" value={form.watch(`data.experience.${index}.endDate`)} section="experience" onApply={(text) => form.setValue(`data.experience.${index}.endDate`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input placeholder="Present" {...form.register(`data.experience.${index}.endDate`)} />
                 </div>
                 <div className="grid gap-2">
                   <div className="flex gap-2">
@@ -2023,42 +1961,27 @@ export function ResumeBuilder({
                   ) : null}
                 </div>
                 <div className="grid gap-2">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="B.B.A. in Business Administration"
-                      aria-invalid={Boolean(getFieldMessage(`data.education.${index}.degree` as FieldPath<ResumeFormInput>))}
-                      className={invalidFieldClass(`data.education.${index}.degree` as FieldPath<ResumeFormInput>)}
-                      {...form.register(`data.education.${index}.degree`)}
-                    />
-                    <AiSuggestButton id={`education-${index}-degree`} label="Education degree" value={form.watch(`data.education.${index}.degree`)} section="education" onApply={(text) => form.setValue(`data.education.${index}.degree`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input
+                    placeholder="B.B.A. in Business Administration"
+                    aria-invalid={Boolean(getFieldMessage(`data.education.${index}.degree` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.education.${index}.degree` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.education.${index}.degree`)}
+                  />
                   <FieldError path={`data.education.${index}.degree` as FieldPath<ResumeFormInput>} />
                 </div>
                 <div className="grid gap-2">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="University of Colorado"
-                      aria-invalid={Boolean(getFieldMessage(`data.education.${index}.school` as FieldPath<ResumeFormInput>))}
-                      className={invalidFieldClass(`data.education.${index}.school` as FieldPath<ResumeFormInput>)}
-                      {...form.register(`data.education.${index}.school`)}
-                    />
-                    <AiSuggestButton id={`education-${index}-school`} label="Education school" value={form.watch(`data.education.${index}.school`)} section="education" onApply={(text) => form.setValue(`data.education.${index}.school`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input
+                    placeholder="University of Colorado"
+                    aria-invalid={Boolean(getFieldMessage(`data.education.${index}.school` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.education.${index}.school` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.education.${index}.school`)}
+                  />
                   <FieldError path={`data.education.${index}.school` as FieldPath<ResumeFormInput>} />
                 </div>
-                <div className="flex gap-2">
-                  <Input placeholder="Denver, CO" {...form.register(`data.education.${index}.location`)} />
-                  <AiSuggestButton id={`education-${index}-location`} label="Education location" value={form.watch(`data.education.${index}.location`)} section="education" onApply={(text) => form.setValue(`data.education.${index}.location`, text, { shouldDirty: true, shouldValidate: true })} />
-                </div>
+                <Input placeholder="Denver, CO" {...form.register(`data.education.${index}.location`)} />
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="flex gap-2">
-                    <Input placeholder="2015" {...form.register(`data.education.${index}.startDate`)} />
-                    <AiSuggestButton id={`education-${index}-start`} label="Education start date" value={form.watch(`data.education.${index}.startDate`)} section="education" onApply={(text) => form.setValue(`data.education.${index}.startDate`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
-                  <div className="flex gap-2">
-                    <Input placeholder="2019" {...form.register(`data.education.${index}.endDate`)} />
-                    <AiSuggestButton id={`education-${index}-end`} label="Education end date" value={form.watch(`data.education.${index}.endDate`)} section="education" onApply={(text) => form.setValue(`data.education.${index}.endDate`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input placeholder="2015" {...form.register(`data.education.${index}.startDate`)} />
+                  <Input placeholder="2019" {...form.register(`data.education.${index}.endDate`)} />
                 </div>
               </div>
             ))}
@@ -2089,33 +2012,24 @@ export function ResumeBuilder({
                   </Button>
                 </div>
                 <div className="grid gap-2">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Certified Scrum Product Owner"
-                      aria-invalid={Boolean(getFieldMessage(`data.certifications.${index}.name` as FieldPath<ResumeFormInput>))}
-                      className={invalidFieldClass(`data.certifications.${index}.name` as FieldPath<ResumeFormInput>)}
-                      {...form.register(`data.certifications.${index}.name`)}
-                    />
-                    <AiSuggestButton id={`cert-${index}-name`} label="Certification name" value={form.watch(`data.certifications.${index}.name`)} section="certifications" onApply={(text) => form.setValue(`data.certifications.${index}.name`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input
+                    placeholder="Certified Scrum Product Owner"
+                    aria-invalid={Boolean(getFieldMessage(`data.certifications.${index}.name` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.certifications.${index}.name` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.certifications.${index}.name`)}
+                  />
                   <FieldError path={`data.certifications.${index}.name` as FieldPath<ResumeFormInput>} />
                 </div>
                 <div className="grid gap-2">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Scrum Alliance"
-                      aria-invalid={Boolean(getFieldMessage(`data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>))}
-                      className={invalidFieldClass(`data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>)}
-                      {...form.register(`data.certifications.${index}.issuer`)}
-                    />
-                    <AiSuggestButton id={`cert-${index}-issuer`} label="Certification issuer" value={form.watch(`data.certifications.${index}.issuer`)} section="certifications" onApply={(text) => form.setValue(`data.certifications.${index}.issuer`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input
+                    placeholder="Scrum Alliance"
+                    aria-invalid={Boolean(getFieldMessage(`data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.certifications.${index}.issuer`)}
+                  />
                   <FieldError path={`data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>} />
                 </div>
-                <div className="flex gap-2">
-                  <Input placeholder="2023" {...form.register(`data.certifications.${index}.issuedAt`)} />
-                  <AiSuggestButton id={`cert-${index}-issued`} label="Certification issued date" value={form.watch(`data.certifications.${index}.issuedAt`)} section="certifications" onApply={(text) => form.setValue(`data.certifications.${index}.issuedAt`, text, { shouldDirty: true, shouldValidate: true })} />
-                </div>
+                <Input placeholder="2023" {...form.register(`data.certifications.${index}.issuedAt`)} />
               </div>
             ))}
             {!certificationFields.fields.length ? <p className="text-sm text-muted-foreground">No certifications added.</p> : null}
@@ -2145,21 +2059,15 @@ export function ResumeBuilder({
                   </Button>
                 </div>
                 <div className="grid gap-2">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Customer Onboarding Redesign"
-                      aria-invalid={Boolean(getFieldMessage(`data.projects.${index}.name` as FieldPath<ResumeFormInput>))}
-                      className={invalidFieldClass(`data.projects.${index}.name` as FieldPath<ResumeFormInput>)}
-                      {...form.register(`data.projects.${index}.name`)}
-                    />
-                    <AiSuggestButton id={`project-${index}-name`} label="Project name" value={form.watch(`data.projects.${index}.name`)} section="projects" onApply={(text) => form.setValue(`data.projects.${index}.name`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input
+                    placeholder="Customer Onboarding Redesign"
+                    aria-invalid={Boolean(getFieldMessage(`data.projects.${index}.name` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.projects.${index}.name` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.projects.${index}.name`)}
+                  />
                   <FieldError path={`data.projects.${index}.name` as FieldPath<ResumeFormInput>} />
                 </div>
-                <div className="flex gap-2">
-                  <Input placeholder="https://johndoe.example.com/project" {...form.register(`data.projects.${index}.url`)} />
-                  <AiSuggestButton id={`project-${index}-url`} label="Project URL" value={form.watch(`data.projects.${index}.url`)} section="projects" onApply={(text) => form.setValue(`data.projects.${index}.url`, text, { shouldDirty: true, shouldValidate: true })} />
-                </div>
+                <Input placeholder="https://johndoe.example.com/project" {...form.register(`data.projects.${index}.url`)} />
                 <div className="grid gap-2">
                   <div className="flex gap-2">
                     <Textarea
@@ -2258,7 +2166,6 @@ export function ResumeBuilder({
                     className={invalidFieldClass(`data.languages.${index}.name` as FieldPath<ResumeFormInput>)}
                     {...form.register(`data.languages.${index}.name`)}
                   />
-                  <AiSuggestButton id={`language-${index}-name`} label="Language name" value={form.watch(`data.languages.${index}.name`)} section="other" onApply={(text) => form.setValue(`data.languages.${index}.name`, text, { shouldDirty: true, shouldValidate: true })} />
                   <FieldError path={`data.languages.${index}.name` as FieldPath<ResumeFormInput>} />
                 </div>
                 <div className="grid gap-2">
@@ -2278,7 +2185,6 @@ export function ResumeBuilder({
                     className={invalidFieldClass(`data.languages.${index}.proficiency` as FieldPath<ResumeFormInput>)}
                     {...form.register(`data.languages.${index}.proficiency`)}
                   />
-                  <AiSuggestButton id={`language-${index}-proficiency`} label="Language proficiency" value={form.watch(`data.languages.${index}.proficiency`)} section="other" onApply={(text) => form.setValue(`data.languages.${index}.proficiency`, text, { shouldDirty: true, shouldValidate: true })} />
                   <FieldError path={`data.languages.${index}.proficiency` as FieldPath<ResumeFormInput>} />
                 </div>
                 <Button type="button" variant="ghost" size="sm" onClick={() => languageFields.remove(index)}>
@@ -2313,39 +2219,30 @@ export function ResumeBuilder({
                   </Button>
                 </div>
                 <div className="grid gap-2">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Jane Smith"
-                      aria-invalid={Boolean(getFieldMessage(`data.references.${index}.name` as FieldPath<ResumeFormInput>))}
-                      className={invalidFieldClass(`data.references.${index}.name` as FieldPath<ResumeFormInput>)}
-                      {...form.register(`data.references.${index}.name`)}
-                    />
-                    <AiSuggestButton id={`reference-${index}-name`} label="Reference name" value={form.watch(`data.references.${index}.name`)} section="other" onApply={(text) => form.setValue(`data.references.${index}.name`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input
+                    placeholder="Jane Smith"
+                    aria-invalid={Boolean(getFieldMessage(`data.references.${index}.name` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.references.${index}.name` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.references.${index}.name`)}
+                  />
                   <FieldError path={`data.references.${index}.name` as FieldPath<ResumeFormInput>} />
                 </div>
                 <div className="grid gap-2">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="Manager, Northstar Labs"
-                      aria-invalid={Boolean(getFieldMessage(`data.references.${index}.relation` as FieldPath<ResumeFormInput>))}
-                      className={invalidFieldClass(`data.references.${index}.relation` as FieldPath<ResumeFormInput>)}
-                      {...form.register(`data.references.${index}.relation`)}
-                    />
-                    <AiSuggestButton id={`reference-${index}-relation`} label="Reference relation" value={form.watch(`data.references.${index}.relation`)} section="other" onApply={(text) => form.setValue(`data.references.${index}.relation`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input
+                    placeholder="Manager, Northstar Labs"
+                    aria-invalid={Boolean(getFieldMessage(`data.references.${index}.relation` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.references.${index}.relation` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.references.${index}.relation`)}
+                  />
                   <FieldError path={`data.references.${index}.relation` as FieldPath<ResumeFormInput>} />
                 </div>
                 <div className="grid gap-2">
-                  <div className="flex gap-2">
-                    <Input
-                      placeholder="jane.smith@example.com"
-                      aria-invalid={Boolean(getFieldMessage(`data.references.${index}.contact` as FieldPath<ResumeFormInput>))}
-                      className={invalidFieldClass(`data.references.${index}.contact` as FieldPath<ResumeFormInput>)}
-                      {...form.register(`data.references.${index}.contact`)}
-                    />
-                    <AiSuggestButton id={`reference-${index}-contact`} label="Reference contact" value={form.watch(`data.references.${index}.contact`)} section="other" onApply={(text) => form.setValue(`data.references.${index}.contact`, text, { shouldDirty: true, shouldValidate: true })} />
-                  </div>
+                  <Input
+                    placeholder="jane.smith@example.com"
+                    aria-invalid={Boolean(getFieldMessage(`data.references.${index}.contact` as FieldPath<ResumeFormInput>))}
+                    className={invalidFieldClass(`data.references.${index}.contact` as FieldPath<ResumeFormInput>)}
+                    {...form.register(`data.references.${index}.contact`)}
+                  />
                   <FieldError path={`data.references.${index}.contact` as FieldPath<ResumeFormInput>} />
                 </div>
               </div>
@@ -2386,15 +2283,12 @@ export function ResumeBuilder({
                 <div key={section.id} className="space-y-3 rounded-md border p-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-[220px] flex-1 grid gap-2">
-                      <div className="flex gap-2">
-                        <Input
-                          placeholder="Section title, e.g. Awards or Volunteer Work"
-                          aria-invalid={Boolean(getFieldMessage(`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>))}
-                          className={invalidFieldClass(`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>)}
-                          {...form.register(`data.customSections.${sectionIndex}.title`)}
-                        />
-                        <AiSuggestButton id={`custom-${sectionIndex}-title`} label="Custom section title" value={form.watch(`data.customSections.${sectionIndex}.title`)} section="other" onApply={(text) => form.setValue(`data.customSections.${sectionIndex}.title`, text, { shouldDirty: true, shouldValidate: true })} />
-                      </div>
+                      <Input
+                        placeholder="Section title, e.g. Awards or Volunteer Work"
+                        aria-invalid={Boolean(getFieldMessage(`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>))}
+                        className={invalidFieldClass(`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>)}
+                        {...form.register(`data.customSections.${sectionIndex}.title`)}
+                      />
                       <FieldError path={`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>} />
                     </div>
                     <Button type="button" variant="ghost" size="sm" onClick={() => customSectionFields.remove(sectionIndex)}>
@@ -2406,15 +2300,12 @@ export function ResumeBuilder({
                     {sectionFields.map((field, fieldIndex) => (
                       <div key={field.id} className="grid gap-3 rounded-md bg-secondary/40 p-3 sm:grid-cols-[0.8fr_1.2fr_auto]">
                         <div className="grid gap-2">
-                          <div className="flex gap-2">
-                            <Input
-                              placeholder="Field label"
-                              aria-invalid={Boolean(getFieldMessage(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label` as FieldPath<ResumeFormInput>))}
-                              className={invalidFieldClass(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label` as FieldPath<ResumeFormInput>)}
-                              {...form.register(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label`)}
-                            />
-                            <AiSuggestButton id={`custom-${sectionIndex}-${fieldIndex}-label`} label="Custom field label" value={form.watch(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label`)} section="other" onApply={(text) => form.setValue(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label`, text, { shouldDirty: true, shouldValidate: true })} />
-                          </div>
+                          <Input
+                            placeholder="Field label"
+                            aria-invalid={Boolean(getFieldMessage(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label` as FieldPath<ResumeFormInput>))}
+                            className={invalidFieldClass(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label` as FieldPath<ResumeFormInput>)}
+                            {...form.register(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label`)}
+                          />
                           <FieldError path={`data.customSections.${sectionIndex}.fields.${fieldIndex}.label` as FieldPath<ResumeFormInput>} />
                         </div>
                         <div className="grid gap-2">
