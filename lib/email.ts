@@ -212,6 +212,28 @@ export async function sendWelcomeEmail(input: { email: string; name: string }) {
   });
 }
 
+export async function sendAccountActivationEmail(input: { email: string; name: string; token: string }) {
+  const verificationUrl = new URL("/api/auth/verify-email", getAppUrl());
+  verificationUrl.searchParams.set("token", input.token);
+
+  await sendMail({
+    to: input.email,
+    subject: `Activate your ${brandName} account`,
+    text: `Hi ${input.name}, activate your ${brandName} account: ${verificationUrl.toString()}\n\nThis link expires in 24 hours. If you did not create this account, you can ignore this email.\n\n${brandLinkLabel}: ${getAppUrl()}`,
+    html: renderEmailTemplate({
+      preheader: `Activate your ${brandName} account.`,
+      eyebrow: "Account activation",
+      title: "Activate your account",
+      body: `<p style="margin: 0;">Hi ${escapeHtml(input.name)}, confirm this email address to activate your ${brandName} account.</p>`,
+      cta: {
+        label: "Activate account",
+        href: verificationUrl.toString()
+      },
+      footerNote: "This link expires in 24 hours. If you did not create this account, you can safely ignore this email."
+    })
+  });
+}
+
 export async function sendEmailChangeVerification(input: { email: string; token: string }) {
   const verificationUrl = new URL("/api/account/email/verify", getAppUrl());
   verificationUrl.searchParams.set("token", input.token);

@@ -2,6 +2,7 @@
 
 import { FormEvent, useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
+import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GoogleSmartLogin } from "@/components/auth/google-smart-login";
@@ -30,11 +31,14 @@ export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [showEmailForm, setShowEmailForm] = useState(!googleClientId);
   const [isPending, startTransition] = useTransition();
 
   function register(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setNotice("");
     startTransition(async () => {
       const response = await fetch("/api/auth/register", {
         method: "POST",
@@ -43,7 +47,27 @@ export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
       });
       const body = await response.json();
       if (!response.ok) {
+        if (response.status === 409 && body.userExists && !body.pendingVerification) {
+          const result = await signIn("credentials", {
+            email,
+            password,
+            redirect: false,
+            callbackUrl: "/dashboard"
+          }).catch(() => null);
+
+          if (result && !result.error) {
+            window.location.href = "/dashboard";
+            return;
+          }
+        }
+
         setError(getErrorMessage(body.error ?? body));
+        return;
+      }
+
+      if (body.requiresVerification) {
+        setNotice("Check your email to activate this account before logging in.");
+        setPassword("");
         return;
       }
 
@@ -71,22 +95,44 @@ export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
       <CardContent>
         <form className="space-y-4" onSubmit={register}>
           <GoogleSmartLogin clientId={googleClientId} mode="signup" />
-          <div className="grid gap-2">
-            <Label htmlFor="register-name">Name</Label>
-            <Input id="register-name" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" minLength={2} required />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="register-email">Email</Label>
-            <Input id="register-email" value={email} onChange={(event) => setEmail(event.target.value)} type="email" autoComplete="email" required />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="register-password">Password</Label>
-            <Input id="register-password" value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="new-password" minLength={8} required />
-          </div>
+          {googleClientId ? (
+            <div className="relative py-1">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-card px-2 text-muted-foreground">or</span>
+              </div>
+            </div>
+          ) : null}
+          {!showEmailForm ? (
+            <Button className="w-full" variant="outline" type="button" onClick={() => setShowEmailForm(true)}>
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              Continue with email
+            </Button>
+          ) : (
+            <>
+              <div className="grid gap-2">
+                <Label htmlFor="register-name">Name</Label>
+                <Input id="register-name" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" minLength={2} required />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="register-email">Email</Label>
+                <Input id="register-email" value={email} onChange={(event) => setEmail(event.target.value)} type="email" autoComplete="email" required />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="register-password">Password</Label>
+                <Input id="register-password" value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="new-password" minLength={8} required />
+              </div>
+            </>
+          )}
+          {notice ? <p className="rounded-md bg-secondary p-3 text-sm text-secondary-foreground">{notice}</p> : null}
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
-          <Button className="w-full" type="submit" disabled={isPending}>
-            {isPending ? "Creating account..." : "Register"}
-          </Button>
+          {showEmailForm ? (
+            <Button className="w-full" type="submit" disabled={isPending}>
+              {isPending ? "Continuing..." : "Continue with email"}
+            </Button>
+          ) : null}
         </form>
       </CardContent>
     </Card>

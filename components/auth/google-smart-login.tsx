@@ -130,7 +130,7 @@ export function GoogleSmartLogin({
       type: "standard",
       theme: "outline",
       size: "large",
-      text: mode === "signup" ? "signup_with" : "signin_with",
+      text: "continue_with",
       shape: "rectangular",
       logo_alignment: "left",
       width: buttonWidth

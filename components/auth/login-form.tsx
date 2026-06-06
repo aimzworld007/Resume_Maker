@@ -4,6 +4,7 @@ import { FormEvent, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GoogleSmartLogin } from "@/components/auth/google-smart-login";
@@ -27,15 +28,18 @@ function getInternalRedirect(url: string | null | undefined, fallback: string) {
 
 export function LoginForm({
   callbackUrl = "/dashboard",
-  googleClientId
+  googleClientId,
+  verificationStatus
 }: {
   callbackUrl?: string;
   googleClientId?: string;
+  verificationStatus?: "success" | "invalid";
 }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [showEmailForm, setShowEmailForm] = useState(!googleClientId);
   const [isPending, startTransition] = useTransition();
 
   function login(event: FormEvent<HTMLFormElement>) {
@@ -71,21 +75,48 @@ export function LoginForm({
       <CardContent>
         <form className="space-y-4" onSubmit={login}>
           <GoogleSmartLogin clientId={googleClientId} callbackUrl={callbackUrl} enableOneTap />
-          <div className="grid gap-2">
-            <Label htmlFor="login-email">Email</Label>
-            <Input id="login-email" value={email} onChange={(event) => setEmail(event.target.value)} type="email" autoComplete="email" required />
-          </div>
-          <div className="grid gap-2">
-            <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="login-password">Password</Label>
-              <Link className="text-sm text-primary" href="/forgot-password">Forgot password?</Link>
+          {verificationStatus === "success" ? (
+            <p className="rounded-md bg-secondary p-3 text-sm text-secondary-foreground">Email verified. You can log in now.</p>
+          ) : null}
+          {verificationStatus === "invalid" ? (
+            <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">Verification link is invalid or expired.</p>
+          ) : null}
+          {googleClientId ? (
+            <div className="relative py-1">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-card px-2 text-muted-foreground">or</span>
+              </div>
             </div>
-            <Input id="login-password" value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="current-password" required />
-          </div>
+          ) : null}
+          {!showEmailForm ? (
+            <Button className="w-full" variant="outline" type="button" onClick={() => setShowEmailForm(true)}>
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              Continue with email
+            </Button>
+          ) : (
+            <>
+              <div className="grid gap-2">
+                <Label htmlFor="login-email">Email</Label>
+                <Input id="login-email" value={email} onChange={(event) => setEmail(event.target.value)} type="email" autoComplete="email" required />
+              </div>
+              <div className="grid gap-2">
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="login-password">Password</Label>
+                  <Link className="text-sm text-primary" href="/forgot-password">Forgot password?</Link>
+                </div>
+                <Input id="login-password" value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="current-password" required />
+              </div>
+            </>
+          )}
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
-          <Button className="w-full" type="submit" disabled={isPending}>
-            {isPending ? "Logging in..." : "Login"}
-          </Button>
+          {showEmailForm ? (
+            <Button className="w-full" type="submit" disabled={isPending}>
+              {isPending ? "Logging in..." : "Continue with email"}
+            </Button>
+          ) : null}
         </form>
       </CardContent>
     </Card>

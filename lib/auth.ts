@@ -107,11 +107,23 @@ const providers: NextAuthConfig["providers"] = [
           image: true,
           role: true,
           passwordHash: true,
+          emailVerified: true,
           isRevoked: true
         }
       });
 
       if (!user?.passwordHash || user.isRevoked) return null;
+
+      if (!user.emailVerified) {
+        const pendingVerification = await prisma.verificationToken.findFirst({
+          where: {
+            identifier: `register:${email}`,
+            expires: { gt: new Date() }
+          },
+          select: { token: true }
+        });
+        if (pendingVerification) return null;
+      }
 
       const valid = await compare(parsed.data.password, user.passwordHash);
       if (!valid) return null;
