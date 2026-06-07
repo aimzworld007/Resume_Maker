@@ -16,7 +16,6 @@ import {
   HelpCircle,
   ImagePlus,
   LayoutTemplate,
-  Lightbulb,
   Linkedin,
   Loader2,
   LogIn,
@@ -168,6 +167,19 @@ function OptionalBadge() {
   return <span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-medium uppercase tracking-normal text-muted-foreground">Optional</span>;
 }
 
+function FieldHelp({ text }: { text: string }) {
+  return (
+    <span
+      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      title={text}
+      aria-label={text}
+      tabIndex={0}
+    >
+      <HelpCircle className="h-4 w-4" />
+    </span>
+  );
+}
+
 async function readJsonResponse(response: Response) {
   return response.json().catch(() => null);
 }
@@ -312,42 +324,6 @@ const hobbyOptions = [
 const quickSelectClass =
   "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-const builderTips: Record<BuilderStepId, string[]> = {
-  start: [
-    "Choose a profession preset to fill a suggested summary and skill set quickly.",
-    "The John Doe preview is only an example. It is never saved or exported.",
-    "You can build a basic CV with your name, email, summary, and a template."
-  ],
-  profile: [
-    "Use the John Doe placeholders as examples, then type your own information.",
-    "Photo, phone, links, personal details, skills, and hobbies are optional.",
-    "Keep your summary short: two to four sentences focused on your experience and strengths."
-  ],
-  experience: [
-    "Add only relevant jobs and use short achievement-focused bullet points.",
-    "If you have no experience, use Skip and continue with a basic or fresher CV.",
-    "Start bullets with action words such as Managed, Assisted, Improved, or Delivered."
-  ],
-  education: [
-    "Education, certificates, projects, languages, references, and extra sections are optional.",
-    "Use the quick language dropdown to avoid typing.",
-    "Skip this step if it does not add value to your CV."
-  ],
-  template: [
-    "Choose a clean template that fits your role and amount of experience.",
-    "The preview updates immediately, so you can compare layouts quickly."
-  ],
-  customize: [
-    "Colors, fonts, and signatures are optional.",
-    "Skip customization to keep the default professional style."
-  ],
-  review: [
-    "Check your contact details and remove any example or unfinished text.",
-    "Download the PDF when the preview looks complete.",
-    "Create an account only if you want to keep this CV online for later edits."
-  ]
-};
-
 const fontWeightOptions = [
   { id: "regular", title: "Regular" },
   { id: "medium", title: "Medium" },
@@ -402,7 +378,6 @@ export function ResumeBuilder({
   const [aiFieldError, setAiFieldError] = useState("");
   const [aiFieldPending, setAiFieldPending] = useState("");
   const [currentStep, setCurrentStep] = useState<BuilderStepId>(() => (isBuilderStepId(initialStep) ? initialStep : "start"));
-  const [showTips, setShowTips] = useState(true);
   const [selectedProfessionId, setSelectedProfessionId] = useState("");
   const [photoCropSource, setPhotoCropSource] = useState("");
   const [isPhotoCropOpen, setIsPhotoCropOpen] = useState(false);
@@ -1369,35 +1344,6 @@ export function ResumeBuilder({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-secondary/40 p-3">
-          <div>
-            <p className="text-sm font-semibold">{showSamplePreview ? "John Doe example preview" : `${activeStep.title} guidance`}</p>
-            <p className="text-xs text-muted-foreground">
-              {showSamplePreview
-                ? "The example is shown automatically for guidance only. It will not be saved or exported."
-                : "Use tips when you need help, or keep moving for a quick basic CV."}
-            </p>
-          </div>
-          <Button type="button" variant="outline" size="sm" onClick={() => setShowTips((value) => !value)}>
-            <Lightbulb className="h-4 w-4" />
-            {showTips ? "Hide tips" : "Show tips"}
-          </Button>
-        </div>
-
-        {showTips ? (
-          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-            <p className="flex items-center gap-2 text-sm font-semibold text-primary">
-              <Lightbulb className="h-4 w-4" />
-              Tips for {activeStep.title}
-            </p>
-            <ul className="mt-2 grid gap-1 text-sm text-muted-foreground">
-              {builderTips[currentStep].map((tip) => (
-                <li key={tip}>- {tip}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
         <div key={currentStep} className="space-y-4 animate-in fade-in slide-in-from-right-2 duration-300">
         {currentStep === "start" ? (
           <>
@@ -1498,7 +1444,10 @@ export function ResumeBuilder({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2">
-              <Label htmlFor="profession">Profession</Label>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="profession">Profession</Label>
+                <FieldHelp text="Choose a preset to quickly fill a suggested summary and skill set, or keep Manual for a custom CV." />
+              </div>
               <div className="relative">
                 <Briefcase className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <select
@@ -1634,7 +1583,11 @@ export function ResumeBuilder({
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">Professional Profile <span className="text-xs font-normal text-primary">Basic CV essential</span></CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              Professional Profile
+              <span className="text-xs font-normal text-primary">Basic CV essential</span>
+              <FieldHelp text="Keep your summary short: two to four sentences focused on experience, strengths, and target role." />
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2">
@@ -1656,7 +1609,10 @@ export function ResumeBuilder({
               <FieldError path="data.summary" />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="skill-preset">Quick add skill set</Label>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="skill-preset">Quick add skill set</Label>
+                <FieldHelp text="Choose a preset, type comma-separated skills, or leave skills blank if they do not strengthen this CV." />
+              </div>
               <select
                 id="skill-preset"
                 className={quickSelectClass}
@@ -1705,7 +1661,10 @@ export function ResumeBuilder({
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="hobby-preset">Quick add hobbies</Label>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="hobby-preset">Quick add hobbies</Label>
+                <FieldHelp text="Add hobbies only when they support the role or make the CV feel more relevant." />
+              </div>
               <select
                 id="hobby-preset"
                 className={quickSelectClass}
@@ -1764,7 +1723,11 @@ export function ResumeBuilder({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2">Experience <OptionalBadge /></span>
+              <span className="flex items-center gap-2">
+                Experience
+                <OptionalBadge />
+                <FieldHelp text="Add relevant jobs only. Use short achievement-focused bullets that start with action words." />
+              </span>
               <Button
                 type="button"
                 variant="outline"
@@ -2060,7 +2023,10 @@ export function ResumeBuilder({
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-2">
-              <Label htmlFor="quick-language">Quick add language</Label>
+              <div className="flex items-center gap-2">
+                <Label htmlFor="quick-language">Quick add language</Label>
+                <FieldHelp text="Use the dropdown to add common languages quickly, then adjust proficiency below." />
+              </div>
               <select
                 id="quick-language"
                 className={quickSelectClass}
@@ -2283,6 +2249,7 @@ export function ResumeBuilder({
               <CardTitle className="flex items-center gap-2">
                 <LayoutTemplate className="h-5 w-5" />
                 Choose Your Template
+                <FieldHelp text="Choose a clean template that fits your role and amount of experience. The preview updates immediately." />
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -2434,6 +2401,7 @@ export function ResumeBuilder({
                 <div className="flex items-center gap-2">
                   <Label>Signature</Label>
                   <OptionalBadge />
+                  <FieldHelp text="Leave this blank for a standard CV without a signature, or add a typed or uploaded signature if expected in your market." />
                 </div>
                 <p className="text-xs text-muted-foreground">Optional. Leave blank for a standard CV without a signature.</p>
                 <Input placeholder="Typed signature" {...form.register("data.customization.signatureText")} />
