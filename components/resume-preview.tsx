@@ -893,6 +893,290 @@ function ThreeDTemplatePreview({ data }: { data: ResumeData }) {
   );
 }
 
+function PremiumCircleIcon({
+  icon: Icon,
+  accent,
+  inverse = false
+}: {
+  icon: ResumeIcon;
+  accent: string;
+  inverse?: boolean;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
+        inverse ? "bg-white text-[#2f2f2f]" : "text-white"
+      )}
+      style={inverse ? undefined : { backgroundColor: accent }}
+    >
+      <Icon className="h-4 w-4" />
+    </span>
+  );
+}
+
+function PremiumSkillBars({ data, accent }: { data: ResumeData; accent: string }) {
+  const skills = (data.skills.length ? data.skills : ["Adobe Photoshop", "Microsoft Word", "HTML-S/CSS-3", "Adobe Illustrator", "Microsoft Powerpoint"]).slice(0, 6);
+  const widths = ["78%", "76%", "75%", "76%", "75%", "68%"];
+
+  return (
+    <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-[10px] font-bold">
+      {skills.map((skill, index) => (
+        <div key={skill} className="grid grid-cols-[1fr_78px] items-center gap-3">
+          <span className="text-[#2d2f32]">{skill}</span>
+          <span className="h-1.5 rounded-full bg-[#d7d7d7]">
+            <span className="block h-full rounded-full" style={{ width: widths[index] ?? "72%", backgroundColor: accent }} />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function PremiumBaxterPreview({ data }: { data: ResumeData }) {
+  const accent = "#f5b000";
+  const contact = [
+    data.personalInfo.phone || "+1-718-310-5588",
+    data.personalInfo.website || data.personalInfo.email || "www.yourwebsite.com",
+    data.personalInfo.location || "769 Prudence Street Lincoln Park, MI 48146"
+  ];
+  const references = (data.references.length ? data.references : [
+    { id: "ref-1", name: "DARWIN B. MAGANA", relation: "2813 Shobe Lane Mancos, CO.", contact: "Tel: +1-970-533-3393" },
+    { id: "ref-2", name: "ROBERT J. BELVIN", relation: "2119 Fairfax Drive Newark, NJ.", contact: "Tel: +1-908-987-5103" }
+  ]).slice(0, 2);
+  const education = (data.education.length ? data.education : [
+    { id: "edu-1", school: "STANFORD UNIVERSITY", degree: "MASTER DEGREE GRADUATE", startDate: "2011", endDate: "2013" },
+    { id: "edu-2", school: "UNIVERSITY OF CHICAGO", degree: "BACHELOR DEGREE GRADUATE", startDate: "2007", endDate: "2010" }
+  ]).slice(0, 2);
+  const experience = (data.experience.length ? data.experience : [
+    { id: "exp-1", role: "SENIOR WEB DESIGNER", company: "Creative Agency", location: "Chicago", startDate: "2020", endDate: "Present", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since the 1500s."] },
+    { id: "exp-2", role: "GRAPHIC DESIGNER", company: "Creative Market", location: "Chicago", startDate: "2015", endDate: "2020", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since the 1500s."] },
+    { id: "exp-3", role: "MARKETING MANAGER", company: "Manufacturing Agency", location: "NJ", startDate: "2013", endDate: "2015", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since the 1500s."] }
+  ]).slice(0, 3);
+  const nameParts = (data.personalInfo.fullName || "BRIAN R. BAXTER").split(/\s+/);
+  const lastName = nameParts.pop() || "BAXTER";
+  const firstName = nameParts.join(" ") || "BRIAN R.";
+
+  return (
+    <article className="relative mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-sm border bg-white text-[#2e2f32] shadow-sm" style={getResumeStyle(data, "premium-baxter")}>
+      <div className="absolute left-0 top-0 h-[255px] w-[290px] bg-[#f5b000]" />
+      <div className="absolute left-[72px] top-[94px] h-[315px] w-[230px] rotate-45 bg-[#303030]" />
+      <div className="absolute bottom-0 right-0 h-16 w-16 bg-[#f5b000] [clip-path:polygon(100%_0,100%_100%,0_100%)]" />
+      <aside className="relative z-10 bg-[#303030] px-10 pb-10 pt-20 text-white [grid-column:1] w-[292px]">
+        <div className="relative mx-auto mb-12 h-[165px] w-[165px] overflow-hidden rounded-full border-[8px] border-white bg-slate-200">
+          <ProfilePhoto src={data.personalInfo.photo} className="h-full w-full rounded-full grayscale" />
+          {!data.personalInfo.photo ? <span className="flex h-full w-full items-center justify-center text-5xl font-bold text-[#303030]">{firstName[0]}</span> : null}
+        </div>
+        <div className="absolute left-[44px] top-[278px] bottom-0 w-px bg-white/20" />
+        {[
+          { title: "CONTACT ME", icon: UserRound },
+          { title: "REFERENCES", icon: BadgeCheck },
+          { title: "EDUCATION", icon: GraduationCap }
+        ].map((section, sectionIndex) => (
+          <section key={section.title} className={cn("relative", sectionIndex ? "mt-10" : "")}>
+            <span className="absolute -left-[2px] top-1 h-8 w-2 rounded-full" style={{ backgroundColor: accent }} />
+            <h2 className="mb-6 ml-8 flex items-center gap-3 text-[22px] font-extrabold uppercase">
+              <PremiumCircleIcon icon={section.icon} accent={accent} inverse />
+              {section.title}
+            </h2>
+            {sectionIndex === 0 ? (
+              <div className="ml-10 space-y-4 text-[12px] leading-4 text-white/90">
+                {contact.map((item) => (
+                  <p key={item} className="relative">
+                    <span className="absolute -left-[45px] top-1 h-2.5 w-2.5 rounded-full" style={{ backgroundColor: accent }} />
+                    {item}
+                  </p>
+                ))}
+              </div>
+            ) : sectionIndex === 1 ? (
+              <div className="ml-8 space-y-7 border-y border-dashed border-white/60 py-7 text-[12px] leading-5">
+                {references.map((item) => (
+                  <div key={item.id}>
+                    <p className="text-[14px] font-extrabold">{item.name}</p>
+                    <p className="mt-3 text-white/85">{item.relation}</p>
+                    <p className="text-white/85">{item.contact}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="ml-8 space-y-7 text-[12px] leading-5">
+                {education.map((item) => (
+                  <div key={item.id}>
+                    <p className="text-[14px] font-extrabold">{item.school}</p>
+                    <p className="mt-2 text-white/85">{item.degree}</p>
+                    <p className="text-white/85">{[item.startDate, item.endDate].filter(Boolean).join(" - ")}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
+      </aside>
+      <main className="relative z-10 ml-[292px] px-16 pb-10 pt-[118px]">
+        <div className="absolute left-10 top-0 bottom-0 w-px bg-[#303030]" />
+        <div className="absolute left-6 top-[112px] h-[88px] w-2 rounded-full" style={{ backgroundColor: accent }} />
+        <header className="-mx-16 mb-16 bg-[#f0f0f0] px-20 py-10">
+          <h1 className="text-[33px] font-extrabold uppercase leading-none">
+            {firstName} <span style={{ color: accent }}>{lastName}</span>
+          </h1>
+          <p className="mt-3 text-[16px] uppercase tracking-[0.18em] text-[#3d3d3d]">{data.personalInfo.headline || "GRAPHIC & WEB DESIGNER"}</p>
+        </header>
+        <section>
+          <h2 className="flex items-center gap-3 text-[22px] font-extrabold uppercase"><PremiumCircleIcon icon={GraduationCap} accent={accent} />ABOUT ME</h2>
+          <p className="mt-7 text-[13px] leading-6 text-[#444]">{data.summary || "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s."}</p>
+        </section>
+        <section className="mt-16">
+          <h2 className="flex items-center gap-3 text-[22px] font-extrabold uppercase"><PremiumCircleIcon icon={Briefcase} accent={accent} />JOB EXPERIENCE</h2>
+          <div className="mt-8 space-y-8">
+            {experience.map((item) => (
+              <div key={item.id}>
+                <div className="flex justify-between gap-4">
+                  <div>
+                    <p className="text-[15px] font-extrabold uppercase">{item.role}</p>
+                    <p className="text-[13px] italic">{[item.company, item.location].filter(Boolean).join(" / ")}</p>
+                  </div>
+                  <p className="text-[12px] font-bold">{[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" -")}</p>
+                </div>
+                <p className="mt-4 text-[11px] leading-5 text-[#444]">{item.bullets.filter(Boolean).slice(0, 1).join(" ")}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="mt-16">
+          <h2 className="mb-7 flex items-center gap-3 text-[22px] font-extrabold uppercase"><PremiumCircleIcon icon={Sparkles} accent={accent} />SKILLS</h2>
+          <PremiumSkillBars data={data} accent={accent} />
+        </section>
+      </main>
+    </article>
+  );
+}
+
+function PremiumTaylorPreview({ data, variant }: { data: ResumeData; variant: "mono" | "teal" }) {
+  const teal = variant === "teal";
+  const accent = teal ? "#08a99f" : "#2f2f2f";
+  const sidebarDark = !teal;
+  const experience = (data.experience.length ? data.experience : [
+    { id: "exp-1", role: "SENIOR WEB DESIGNER", company: "Creative Agency", location: "Chicago", startDate: "2020", endDate: "Present", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since 1500s."] },
+    { id: "exp-2", role: "GRAPHIC DESIGNER", company: "Creative Market", location: "Chicago", startDate: "2015", endDate: "2020", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since 1500s."] },
+    { id: "exp-3", role: "MARKETING MANAGER", company: "Manufacturing Agency", location: "NJ", startDate: "2013", endDate: "2015", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since 1500s."] }
+  ]).slice(0, 3);
+  const education = (data.education.length ? data.education : [
+    { id: "edu-1", school: "STANFORD UNIVERSITY", degree: "MASTER DEGREE GRADUATE", startDate: "2011", endDate: "2013" },
+    { id: "edu-2", school: "UNIVERSITY OF CHICAGO", degree: "BACHELOR DEGREE GRADUATE", startDate: "2007", endDate: "2010" }
+  ]).slice(0, 2);
+  const references = (data.references.length ? data.references : [
+    { id: "ref-1", name: "DARWIN B. MAGANA", relation: "2813 Shobe Lane Mancos, CO.", contact: "Tel: +1-970-533-3393" },
+    { id: "ref-2", name: "ROBERT J. BELVIN", relation: "2119 Fairfax Drive Newark, NJ.", contact: "Tel: +1-908-987-5103" }
+  ]).slice(0, 2);
+  const languages = (data.languages.length ? data.languages.map((item) => item.name) : ["ENGLISH", "SPANISH", "FRENCH", "GERMAN"]).slice(0, 4);
+  const hobbies = (data.hobbies.length ? data.hobbies : ["READING BOOKS", "TRAVELING", "PLAYING CHESS"]).slice(0, 3);
+
+  return (
+    <article className={cn("relative mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden bg-white text-[#2f3033] shadow-sm", teal ? "border-[12px] border-[#08a99f] p-3" : "border")} style={getResumeStyle(data, teal ? "premium-taylor-teal" : "premium-taylor-mono")}>
+      <div className={cn("grid h-full", teal ? "grid-cols-[285px_1fr]" : "grid-cols-[285px_1fr]")}>
+        <aside className={cn("relative px-10 py-12", sidebarDark ? "bg-[#303030] text-white" : "bg-[#dcefed] text-[#2f3033]")}>
+          {sidebarDark ? <div className="absolute bottom-[688px] left-0 right-0 h-[112px] rounded-b-[150px] bg-[#efefef]" /> : null}
+          <header className={cn("relative z-10 text-center", sidebarDark ? "text-white" : "")}>
+            <h1 className="text-[31px] font-extrabold uppercase leading-none">{data.personalInfo.fullName || "NOEL TAYLOR"}</h1>
+            <p className="mt-2 text-[14px] uppercase tracking-[0.2em] opacity-90">{data.personalInfo.headline || "GRAPHIC & WEB DESIGNER"}</p>
+          </header>
+          <div className="relative z-10 mx-auto mt-7 h-[190px] w-[190px] overflow-hidden rounded-full border-[9px] border-white bg-slate-100">
+            <ProfilePhoto src={data.personalInfo.photo} className="h-full w-full rounded-full" />
+            {!data.personalInfo.photo ? <span className="flex h-full w-full items-center justify-center text-5xl font-bold text-[#303030]">N</span> : null}
+          </div>
+          <section className={cn("relative z-10", teal ? "mt-10 text-center" : "mt-12")}>
+            <h2 className={cn("flex items-center gap-3 text-[21px] font-extrabold uppercase", teal && "justify-center")}>
+              <PremiumCircleIcon icon={UserRound} accent={accent} />
+              CONTACT ME
+            </h2>
+            <div className={cn("mt-5 space-y-1 text-[12px] leading-4", teal ? "text-center" : "pl-2")}>
+              <p>{data.personalInfo.phone || "+1-718-310-5588"}</p>
+              <p>{data.personalInfo.website || data.personalInfo.email || "www.yourwebsite.com"}</p>
+              <p>{data.personalInfo.location || "769 PrudenceLincoln Park, MI"}</p>
+            </div>
+          </section>
+          <div className={cn("my-8 h-px", sidebarDark ? "hidden" : "bg-[#2f3033]")} />
+          <section className={cn("relative z-10", sidebarDark ? "mt-10 rounded-t-full bg-[#303030] pt-16" : "text-center")}>
+            <h2 className={cn("flex items-center gap-3 text-[21px] font-extrabold uppercase", teal && "justify-center")}>
+              <PremiumCircleIcon icon={GraduationCap} accent={accent} inverse={sidebarDark} />
+              EDUCATION
+            </h2>
+            <div className="mt-5 space-y-5 text-[12px] leading-5">
+              {education.map((item) => (
+                <div key={item.id}>
+                  <p className="text-[14px] font-extrabold">{item.school}</p>
+                  <p>{item.degree}</p>
+                  <p>{[item.startDate, item.endDate].filter(Boolean).join(" - ")}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <div className={cn("my-8 h-px", sidebarDark ? "hidden" : "bg-[#2f3033]")} />
+          <section className={cn("relative z-10 mt-8", teal && "text-center")}>
+            <h2 className={cn("flex items-center gap-3 text-[21px] font-extrabold uppercase", teal && "justify-center")}>
+              <PremiumCircleIcon icon={BadgeCheck} accent={accent} inverse={sidebarDark} />
+              REFERENCES
+            </h2>
+            <div className="mt-5 space-y-5 text-[12px] leading-5">
+              {references.map((item) => (
+                <div key={item.id}>
+                  <p className="text-[14px] font-extrabold">{item.name}</p>
+                  <p>{item.relation}</p>
+                  <p>{item.contact}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </aside>
+        <main className={cn("px-14 py-14", teal && "border-l-2 border-[#2f3033]")}>
+          <section>
+            <h2 className="flex items-center gap-4 text-[22px] font-extrabold uppercase"><PremiumCircleIcon icon={UserRound} accent={accent} />ABOUT ME</h2>
+            <p className="mt-7 text-[13px] leading-6 text-[#444]">{data.summary || "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type."}</p>
+          </section>
+          {teal ? <div className="my-9 h-px bg-[#2f3033]" /> : null}
+          <section className={teal ? "" : "mt-16"}>
+            <h2 className="flex items-center gap-4 text-[22px] font-extrabold uppercase"><PremiumCircleIcon icon={Briefcase} accent={accent} />JOB EXPERIENCE</h2>
+            <div className="mt-8 space-y-8">
+              {experience.map((item) => (
+                <div key={item.id}>
+                  <div className="flex justify-between gap-4">
+                    <div>
+                      <p className="text-[14px] font-extrabold uppercase">{item.role}</p>
+                      <p className="text-[13px] italic">{[item.company, item.location].filter(Boolean).join(" / ")}</p>
+                    </div>
+                    <p className="text-[12px] font-bold">{[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" -")}</p>
+                  </div>
+                  <p className="mt-4 text-[11px] leading-5 text-[#444]">{item.bullets.filter(Boolean).slice(0, 1).join(" ")}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <div className="my-10 h-px bg-[#2f3033]" />
+          <section>
+            <h2 className="mb-7 flex items-center gap-4 text-[22px] font-extrabold uppercase"><PremiumCircleIcon icon={Sparkles} accent={accent} />SKILLS</h2>
+            <PremiumSkillBars data={data} accent={accent} />
+          </section>
+          <div className="my-10 h-px bg-[#2f3033]" />
+          <section className="grid grid-cols-2 gap-10">
+            <div>
+              <h2 className="mb-5 flex items-center gap-4 text-[22px] font-extrabold uppercase"><PremiumCircleIcon icon={Languages} accent={accent} />LANGUAGE</h2>
+              <div className="grid grid-cols-2 gap-3 text-[12px] font-bold">
+                {languages.map((item) => <p key={item}><span style={{ color: accent }}>●</span> {item}</p>)}
+              </div>
+            </div>
+            <div>
+              <h2 className="mb-5 flex items-center gap-4 text-[22px] font-extrabold uppercase"><PremiumCircleIcon icon={Heart} accent={accent} />HOBBIES</h2>
+              <div className="space-y-3 text-[12px] font-bold">
+                {hobbies.map((item) => <p key={item}><span style={{ color: accent }}>●</span> {item}</p>)}
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </article>
+  );
+}
+
 export function ResumePreview({
   data,
   layout = "modern"
@@ -913,6 +1197,18 @@ export function ResumePreview({
 
   if (layout === "3d-template") {
     return <ThreeDTemplatePreview data={data} />;
+  }
+
+  if (layout === "premium-baxter") {
+    return <PremiumBaxterPreview data={data} />;
+  }
+
+  if (layout === "premium-taylor-mono") {
+    return <PremiumTaylorPreview data={data} variant="mono" />;
+  }
+
+  if (layout === "premium-taylor-teal") {
+    return <PremiumTaylorPreview data={data} variant="teal" />;
   }
 
   if (layout === "executive") {

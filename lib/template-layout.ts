@@ -33,6 +33,12 @@ export function getLayoutForTemplate(slug?: string | null): ResumeLayout {
       return "docx-pro";
     case "3d-template":
       return "3d-template";
+    case "premium-baxter-timeline":
+      return "premium-baxter";
+    case "premium-taylor-mono":
+      return "premium-taylor-mono";
+    case "premium-taylor-teal":
+      return "premium-taylor-teal";
     default:
       return "modern";
   }

@@ -22,7 +22,10 @@ export const defaultTemplates = [
   ["freshers-resume-template", "Freshers Resume Template", "A4 one-page fresher-friendly layout.", "FREE"],
   ["modern-resume-template", "Modern Resume Template", "A4 one-page modern DOCX-inspired layout.", "FREE"],
   ["pro-resume-template", "Pro Resume Template", "A4 one-page pro software resume layout.", "FREE"],
-  ["3d-template", "3D Template", "A4 one-page 3D ribbon CV inspired by the supplied reference.", "FREE"]
+  ["3d-template", "3D Template", "A4 one-page 3D ribbon CV inspired by the supplied reference.", "FREE"],
+  ["premium-baxter-timeline", "Premium Baxter Timeline", "Yellow and charcoal two-column premium CV with a vertical timeline spine.", "PREMIUM"],
+  ["premium-taylor-mono", "Premium Taylor Mono", "Black and white premium CV with circular portrait, sidebar arc, skills, languages, and hobbies.", "PREMIUM"],
+  ["premium-taylor-teal", "Premium Taylor Teal", "Teal bordered premium CV with pale sidebar, section dividers, skills, language, and hobbies.", "PREMIUM"]
 ] as const;
 
 export const defaultTemplateSummaries: TemplateSummary[] = defaultTemplates.map(

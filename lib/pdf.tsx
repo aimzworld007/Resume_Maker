@@ -1451,6 +1451,287 @@ function ExecutiveResume({ data }: { data: ResumeData }) {
   );
 }
 
+function PdfCircleLabel({
+  label,
+  accent,
+  inverse = false
+}: {
+  label: string;
+  accent: string;
+  inverse?: boolean;
+}) {
+  return (
+    <Text
+      style={{
+        width: 18,
+        height: 18,
+        borderRadius: 9,
+        backgroundColor: inverse ? "#ffffff" : accent,
+        color: inverse ? "#303030" : "#ffffff",
+        fontSize: 8,
+        fontWeight: 700,
+        textAlign: "center",
+        paddingTop: 5
+      }}
+    >
+      {label}
+    </Text>
+  );
+}
+
+function PdfSkillBars({ data, accent }: { data: ResumeData; accent: string }) {
+  const skills = (data.skills.length ? data.skills : ["Adobe Photoshop", "Microsoft Word", "HTML-S/CSS-3", "Adobe Illustrator", "Microsoft Powerpoint"]).slice(0, 6);
+  const widths = [58, 58, 58, 58, 58, 52];
+
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+      {skills.map((skill, index) => (
+        <View key={skill} style={{ width: 160, flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 }}>
+          <Text style={{ width: 72, fontSize: 7.4, fontWeight: 700, color: "#2f3033" }}>{skill}</Text>
+          <View style={{ width: 62, height: 3, borderRadius: 2, backgroundColor: "#d7d7d7" }}>
+            <View style={{ width: widths[index] ?? 54, height: 3, borderRadius: 2, backgroundColor: accent }} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function PremiumBaxterPdf({ data }: { data: ResumeData }) {
+  const accent = "#f5b000";
+  const contact = [
+    data.personalInfo.phone || "+1-718-310-5588",
+    data.personalInfo.website || data.personalInfo.email || "www.yourwebsite.com",
+    data.personalInfo.location || "769 Prudence Street Lincoln Park, MI 48146"
+  ];
+  const references = (data.references.length ? data.references : [
+    { id: "ref-1", name: "DARWIN B. MAGANA", relation: "2813 Shobe Lane Mancos, CO.", contact: "Tel: +1-970-533-3393" },
+    { id: "ref-2", name: "ROBERT J. BELVIN", relation: "2119 Fairfax Drive Newark, NJ.", contact: "Tel: +1-908-987-5103" }
+  ]).slice(0, 2);
+  const education = (data.education.length ? data.education : [
+    { id: "edu-1", school: "STANFORD UNIVERSITY", degree: "MASTER DEGREE GRADUATE", startDate: "2011", endDate: "2013" },
+    { id: "edu-2", school: "UNIVERSITY OF CHICAGO", degree: "BACHELOR DEGREE GRADUATE", startDate: "2007", endDate: "2010" }
+  ]).slice(0, 2);
+  const experience = (data.experience.length ? data.experience : [
+    { id: "exp-1", role: "SENIOR WEB DESIGNER", company: "Creative Agency", location: "Chicago", startDate: "2020", endDate: "Present", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since the 1500s."] },
+    { id: "exp-2", role: "GRAPHIC DESIGNER", company: "Creative Market", location: "Chicago", startDate: "2015", endDate: "2020", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since the 1500s."] },
+    { id: "exp-3", role: "MARKETING MANAGER", company: "Manufacturing Agency", location: "NJ", startDate: "2013", endDate: "2015", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since the 1500s."] }
+  ]).slice(0, 3);
+  const nameParts = (data.personalInfo.fullName || "BRIAN R. BAXTER").trim().split(/\s+/);
+  const lastName = nameParts.pop() || "BAXTER";
+  const firstName = nameParts.join(" ") || "BRIAN R.";
+
+  return (
+    <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
+      <Page size="A4" wrap={false} style={{ padding: 0, fontFamily: getPdfFont(data, "premium-baxter"), fontSize: 9, color: "#303030", position: "relative" }}>
+        <View style={{ position: "absolute", left: 0, top: 0, width: 230, height: 235, backgroundColor: accent }} />
+        <View style={{ position: "absolute", left: 0, top: 230, width: 230, height: 612, backgroundColor: "#303030" }} />
+        <View style={{ position: "absolute", left: 230, top: 0, bottom: 0, width: 1.4, backgroundColor: "#303030" }} />
+        <View style={{ position: "absolute", left: 0, top: 0, width: 230, height: 842, paddingTop: 70, paddingHorizontal: 34, color: "#ffffff" }}>
+          <View style={{ width: 132, height: 132, borderRadius: 66, border: "6px solid #ffffff", backgroundColor: "#eeeeee", alignSelf: "center", marginBottom: 46, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
+            {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={{ width: 120, height: 120, borderRadius: 60, objectFit: "cover" }} /> : <Text style={{ fontSize: 34, fontWeight: 700, color: "#303030" }}>{firstName[0]}</Text>}
+          </View>
+          <View style={{ position: "absolute", left: 38, top: 250, bottom: 0, width: 1, backgroundColor: "#595959" }} />
+          <BaxterSideSection title="CONTACT ME" label="C" accent={accent}>
+            {contact.map((item) => <Text key={item} style={{ marginBottom: 8, color: "#f6f6f6" }}>{item}</Text>)}
+          </BaxterSideSection>
+          <BaxterSideSection title="REFERENCES" label="R" accent={accent} divider>
+            {references.map((item) => (
+              <View key={item.id} style={{ marginBottom: 13 }}>
+                <Text style={{ fontSize: 10.5, fontWeight: 700, color: "#ffffff" }}>{item.name}</Text>
+                <Text style={{ marginTop: 5, color: "#f0f0f0" }}>{item.relation}</Text>
+                <Text style={{ color: "#f0f0f0" }}>{item.contact}</Text>
+              </View>
+            ))}
+          </BaxterSideSection>
+          <BaxterSideSection title="EDUCATION" label="E" accent={accent}>
+            {education.map((item) => (
+              <View key={item.id} style={{ marginBottom: 12 }}>
+                <Text style={{ fontSize: 10.5, fontWeight: 700, color: "#ffffff" }}>{item.school}</Text>
+                <Text style={{ marginTop: 5, color: "#f0f0f0" }}>{item.degree}</Text>
+                <Text style={{ color: "#f0f0f0" }}>{[item.startDate, item.endDate].filter(Boolean).join(" - ")}</Text>
+              </View>
+            ))}
+          </BaxterSideSection>
+        </View>
+        <View style={{ marginLeft: 230, paddingTop: 88, paddingHorizontal: 54 }}>
+          <View style={{ marginHorizontal: -54, backgroundColor: "#f0f0f0", paddingVertical: 30, paddingLeft: 54, marginBottom: 48 }}>
+            <Text style={{ fontSize: 27, fontWeight: 700, color: "#303030" }}>
+              {firstName.toUpperCase()} <Text style={{ color: accent }}>{lastName.toUpperCase()}</Text>
+            </Text>
+            <Text style={{ marginTop: 6, fontSize: 13, letterSpacing: 2, color: "#3f3f3f" }}>{data.personalInfo.headline || "GRAPHIC & WEB DESIGNER"}</Text>
+          </View>
+          <PremiumMainHeading label="A" title="ABOUT ME" accent={accent} />
+          <Text style={{ marginTop: 20, fontSize: 10.5, lineHeight: 1.55, color: "#444444" }}>{data.summary || "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s."}</Text>
+          <View style={{ marginTop: 52 }}>
+            <PremiumMainHeading label="J" title="JOB EXPERIENCE" accent={accent} />
+            {experience.map((item) => (
+              <View key={item.id} style={{ marginTop: 20 }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+                  <View>
+                    <Text style={{ fontSize: 12.2, fontWeight: 700 }}>{item.role}</Text>
+                    <Text style={{ fontSize: 10.5, fontFamily: "Helvetica-Oblique" }}>{[item.company, item.location].filter(Boolean).join(" / ")}</Text>
+                  </View>
+                  <Text style={{ fontSize: 10, fontWeight: 700 }}>{[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" -")}</Text>
+                </View>
+                <Text style={{ marginTop: 10, fontSize: 9.5, lineHeight: 1.5, color: "#444444" }}>{item.bullets.filter(Boolean).slice(0, 1).join(" ")}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={{ marginTop: 54 }}>
+            <PremiumMainHeading label="S" title="SKILLS" accent={accent} />
+            <View style={{ marginTop: 24 }}>
+              <PdfSkillBars data={data} accent={accent} />
+            </View>
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
+function BaxterSideSection({ title, label, accent, divider = false, children }: { title: string; label: string; accent: string; divider?: boolean; children: React.ReactNode }) {
+  return (
+    <View style={{ marginTop: 18, position: "relative" }}>
+      <View style={{ position: "absolute", left: -2, top: 4, width: 7, height: 28, borderRadius: 4, backgroundColor: accent }} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginLeft: 16, marginBottom: 16 }}>
+        <PdfCircleLabel label={label} accent={accent} inverse />
+        <Text style={{ fontSize: 18, fontWeight: 700, color: "#ffffff" }}>{title}</Text>
+      </View>
+      <View style={[{ marginLeft: 20, fontSize: 10.2, lineHeight: 1.45 }, divider ? { borderTop: "1px dashed #ffffff", borderBottom: "1px dashed #ffffff", paddingVertical: 16 } : {}]}>
+        {children}
+      </View>
+    </View>
+  );
+}
+
+function PremiumMainHeading({ label, title, accent }: { label: string; title: string; accent: string }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }}>
+      <PdfCircleLabel label={label} accent={accent} />
+      <Text style={{ fontSize: 18.5, fontWeight: 700, color: "#303030" }}>{title}</Text>
+    </View>
+  );
+}
+
+function PremiumTaylorPdf({ data, variant }: { data: ResumeData; variant: "mono" | "teal" }) {
+  const teal = variant === "teal";
+  const accent = teal ? "#08a99f" : "#303030";
+  const sideBg = teal ? "#dcefed" : "#303030";
+  const sideText = teal ? "#303030" : "#ffffff";
+  const experience = (data.experience.length ? data.experience : [
+    { id: "exp-1", role: "SENIOR WEB DESIGNER", company: "Creative Agency", location: "Chicago", startDate: "2020", endDate: "Present", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since 1500s."] },
+    { id: "exp-2", role: "GRAPHIC DESIGNER", company: "Creative Market", location: "Chicago", startDate: "2015", endDate: "2020", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since 1500s."] },
+    { id: "exp-3", role: "MARKETING MANAGER", company: "Manufacturing Agency", location: "NJ", startDate: "2013", endDate: "2015", bullets: ["Lorem Ipsum has been the industry's standard dummy text ever since 1500s."] }
+  ]).slice(0, 3);
+  const education = (data.education.length ? data.education : [
+    { id: "edu-1", school: "STANFORD UNIVERSITY", degree: "MASTER DEGREE GRADUATE", startDate: "2011", endDate: "2013" },
+    { id: "edu-2", school: "UNIVERSITY OF CHICAGO", degree: "BACHELOR DEGREE GRADUATE", startDate: "2007", endDate: "2010" }
+  ]).slice(0, 2);
+  const references = (data.references.length ? data.references : [
+    { id: "ref-1", name: "DARWIN B. MAGANA", relation: "2813 Shobe Lane Mancos, CO.", contact: "Tel: +1-970-533-3393" },
+    { id: "ref-2", name: "ROBERT J. BELVIN", relation: "2119 Fairfax Drive Newark, NJ.", contact: "Tel: +1-908-987-5103" }
+  ]).slice(0, 2);
+  const languages = (data.languages.length ? data.languages.map((item) => item.name.toUpperCase()) : ["ENGLISH", "SPANISH", "FRENCH", "GERMAN"]).slice(0, 4);
+  const hobbies = (data.hobbies.length ? data.hobbies.map((item) => item.toUpperCase()) : ["READING BOOKS", "TRAVELING", "PLAYING CHESS"]).slice(0, 3);
+  const pagePadding = teal ? 18 : 0;
+
+  return (
+    <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
+      <Page size="A4" wrap={false} style={{ padding: pagePadding, border: teal ? "10px solid #08a99f" : undefined, fontFamily: getPdfFont(data, teal ? "premium-taylor-teal" : "premium-taylor-mono"), fontSize: 9, color: "#303030" }}>
+        <View style={{ flexDirection: "row", height: teal ? 786 : 842 }}>
+          <View style={{ width: 245, backgroundColor: sideBg, color: sideText, paddingTop: 46, paddingHorizontal: 30, position: "relative" }}>
+            <Text style={{ textAlign: "center", fontSize: 25, fontWeight: 700, color: sideText }}>{data.personalInfo.fullName || "NOEL TAYLOR"}</Text>
+            <Text style={{ textAlign: "center", marginTop: 6, fontSize: 12, letterSpacing: 2.1, color: sideText }}>{data.personalInfo.headline || "GRAPHIC & WEB DESIGNER"}</Text>
+            <View style={{ alignSelf: "center", width: 156, height: 156, borderRadius: 78, border: "7px solid #ffffff", backgroundColor: "#eeeeee", marginTop: 26, alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+              {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={{ width: 142, height: 142, borderRadius: 71, objectFit: "cover" }} /> : <Text style={{ fontSize: 36, fontWeight: 700, color: "#303030" }}>N</Text>}
+            </View>
+            <TaylorSideSection title="CONTACT ME" label="C" accent={accent} inverse={!teal} centered={teal}>
+              <Text>{data.personalInfo.phone || "+1-718-310-5588"}</Text>
+              <Text>{data.personalInfo.website || data.personalInfo.email || "www.yourwebsite.com"}</Text>
+              <Text>{data.personalInfo.location || "769 PrudenceLincoln Park, MI"}</Text>
+            </TaylorSideSection>
+            {teal ? <View style={{ height: 1, backgroundColor: "#303030", marginVertical: 20 }} /> : null}
+            <TaylorSideSection title="EDUCATION" label="E" accent={accent} inverse={!teal} centered={teal}>
+              {education.map((item) => (
+                <View key={item.id} style={{ marginBottom: 12 }}>
+                  <Text style={{ fontSize: 11, fontWeight: 700 }}>{item.school}</Text>
+                  <Text style={{ marginTop: 4 }}>{item.degree}</Text>
+                  <Text>{[item.startDate, item.endDate].filter(Boolean).join(" - ")}</Text>
+                </View>
+              ))}
+            </TaylorSideSection>
+            {teal ? <View style={{ height: 1, backgroundColor: "#303030", marginVertical: 20 }} /> : null}
+            <TaylorSideSection title="REFERENCES" label="R" accent={accent} inverse={!teal} centered={teal}>
+              {references.map((item) => (
+                <View key={item.id} style={{ marginBottom: 11 }}>
+                  <Text style={{ fontSize: 11, fontWeight: 700 }}>{item.name}</Text>
+                  <Text style={{ marginTop: 4 }}>{item.relation}</Text>
+                  <Text>{item.contact}</Text>
+                </View>
+              ))}
+            </TaylorSideSection>
+          </View>
+          <View style={{ flex: 1, paddingTop: 52, paddingHorizontal: 44, borderLeft: teal ? "2px solid #303030" : undefined }}>
+            <PremiumMainHeading label="A" title="ABOUT ME" accent={accent} />
+            <Text style={{ marginTop: 22, fontSize: 10.6, lineHeight: 1.6, color: "#444444" }}>{data.summary || "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type."}</Text>
+            <TaylorDivider teal={teal} />
+            <PremiumMainHeading label="J" title="JOB EXPERIENCE" accent={accent} />
+            {experience.map((item) => (
+              <View key={item.id} style={{ marginTop: 20 }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+                  <View>
+                    <Text style={{ fontSize: 12, fontWeight: 700 }}>{item.role}</Text>
+                    <Text style={{ fontSize: 10.5, fontFamily: "Helvetica-Oblique" }}>{[item.company, item.location].filter(Boolean).join(" / ")}</Text>
+                  </View>
+                  <Text style={{ fontSize: 10, fontWeight: 700 }}>{[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" -")}</Text>
+                </View>
+                <Text style={{ marginTop: 10, fontSize: 9.4, lineHeight: 1.5, color: "#444444" }}>{item.bullets.filter(Boolean).slice(0, 1).join(" ")}</Text>
+              </View>
+            ))}
+            <TaylorDivider teal />
+            <PremiumMainHeading label="S" title="SKILLS" accent={accent} />
+            <View style={{ marginTop: 22 }}>
+              <PdfSkillBars data={data} accent={accent} />
+            </View>
+            <TaylorDivider teal />
+            <View style={{ flexDirection: "row", gap: 28 }}>
+              <View style={{ width: 160 }}>
+                <PremiumMainHeading label="L" title="LANGUAGE" accent={accent} />
+                <View style={{ marginTop: 18, flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+                  {languages.map((item) => <Text key={item} style={{ width: 70, fontSize: 10, fontWeight: 700 }}><Text style={{ color: teal ? accent : "#303030" }}>•</Text> {item}</Text>)}
+                </View>
+              </View>
+              <View style={{ width: 150 }}>
+                <PremiumMainHeading label="H" title="HOBBIES" accent={accent} />
+                <View style={{ marginTop: 18 }}>
+                  {hobbies.map((item) => <Text key={item} style={{ marginBottom: 9, fontSize: 10, fontWeight: 700 }}><Text style={{ color: teal ? accent : "#303030" }}>•</Text> {item}</Text>)}
+                </View>
+              </View>
+            </View>
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
+function TaylorSideSection({ title, label, accent, inverse, centered, children }: { title: string; label: string; accent: string; inverse: boolean; centered: boolean; children: React.ReactNode }) {
+  return (
+    <View style={{ marginTop: 34, alignItems: centered ? "center" : "flex-start" }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 15 }}>
+        <PdfCircleLabel label={label} accent={accent} inverse={inverse} />
+        <Text style={{ fontSize: 18, fontWeight: 700 }}>{title}</Text>
+      </View>
+      <View style={{ fontSize: 10.2, lineHeight: 1.45, textAlign: centered ? "center" : "left" }}>{children}</View>
+    </View>
+  );
+}
+
+function TaylorDivider({ teal }: { teal: boolean }) {
+  return <View style={{ height: 1, backgroundColor: "#303030", marginVertical: teal ? 28 : 34 }} />;
+}
+
 export function ResumePdfDocument({
   data,
   layout = "modern"
@@ -1464,6 +1745,18 @@ export function ResumePdfDocument({
 
   if (layout === "3d-template") {
     return <ThreeDTemplatePdf data={data} />;
+  }
+
+  if (layout === "premium-baxter") {
+    return <PremiumBaxterPdf data={data} />;
+  }
+
+  if (layout === "premium-taylor-mono") {
+    return <PremiumTaylorPdf data={data} variant="mono" />;
+  }
+
+  if (layout === "premium-taylor-teal") {
+    return <PremiumTaylorPdf data={data} variant="teal" />;
   }
 
   if (layout === "executive") {
