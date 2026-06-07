@@ -24,7 +24,6 @@ import {
   Palette,
   PencilLine,
   Save,
-  Sparkles,
   Type,
   UserPlus,
   Wand2,
@@ -39,7 +38,6 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { AiAssistantModal } from "@/components/ai-assistant-modal";
 import { AiEnhancementPanel } from "@/components/ai-enhancement-panel";
 import { ProfilePhotoCropDialog } from "@/components/profile-photo-crop-dialog";
 import { PdfThankYouDialog } from "@/components/pdf-thank-you-dialog";
@@ -122,21 +120,6 @@ const starter: ResumeFormInput = {
     education: []
   }
 };
-
-const builderModes = [
-  {
-    id: "ai",
-    title: "AI Resume Builder",
-    description: "Generate a complete first draft from career notes.",
-    icon: Sparkles
-  },
-  {
-    id: "manual",
-    title: "Manual Input",
-    description: "Type your own details and build the CV section by section.",
-    icon: PencilLine
-  }
-] as const;
 
 const importOptions = [
   {
@@ -418,7 +401,6 @@ export function ResumeBuilder({
   const [message, setMessage] = useState("");
   const [aiFieldError, setAiFieldError] = useState("");
   const [aiFieldPending, setAiFieldPending] = useState("");
-  const [mode, setMode] = useState<"ai" | "manual">(resumeId || saveMode === "profile" ? "manual" : "ai");
   const [currentStep, setCurrentStep] = useState<BuilderStepId>(() => (isBuilderStepId(initialStep) ? initialStep : "start"));
   const [showTips, setShowTips] = useState(true);
   const [selectedProfessionId, setSelectedProfessionId] = useState("");
@@ -543,7 +525,6 @@ export function ResumeBuilder({
     });
     setLayout(draft.layout);
     setPreviewData(draftData);
-    setMode("manual");
     setMessage(draft.serverId ? "Synced draft restored." : "Local draft restored.");
   }, [form, resumeId, runtimeConfig.features.guestDrafts, saveMode]);
 
@@ -656,7 +637,6 @@ export function ResumeBuilder({
     form.setValue("data", normalizedData, { shouldValidate: true, shouldDirty: true });
     form.setValue("title", buildResumeTitle(normalizedData), { shouldDirty: true });
     setPreviewData(normalizedData);
-    setMode("manual");
     setSelectedProfessionId("");
     setImportError("");
     const sourceLabel = source === "linkedin" ? "LinkedIn PDF" : source === "word" ? "Word CV" : "CV file";
@@ -884,15 +864,16 @@ export function ResumeBuilder({
     return (
       <Button
         type="button"
-        variant="ghost"
+        variant={hasText(value) ? "ghost" : "outline"}
         size="sm"
-        className="shrink-0 px-2"
-        title={`AI suggestion for ${label}`}
-        aria-label={`AI suggestion for ${label}`}
+        className="min-h-10 shrink-0 gap-1 px-2"
+        title={hasText(value) ? `Improve ${label} with AI` : `Auto-fill ${label} with AI`}
+        aria-label={hasText(value) ? `Improve ${label} with AI` : `Auto-fill ${label} with AI`}
         disabled={Boolean(aiFieldPending)}
         onClick={() => suggestFieldValue({ id, label, value, section, onApply })}
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+        <span className="hidden sm:inline">{hasText(value) ? "Improve" : "Auto-fill"}</span>
       </Button>
     );
   }
@@ -1193,7 +1174,6 @@ export function ResumeBuilder({
     const profileData = normalizeResumeData(body.profile.data as ResumeData);
     form.setValue("data", profileData, { shouldDirty: true, shouldValidate: true });
     setPreviewData(profileData);
-    setMode("manual");
     setMessage("Profile data applied to this resume. Review it before saving.");
   }
 
@@ -1421,35 +1401,6 @@ export function ResumeBuilder({
         <div key={currentStep} className="space-y-4 animate-in fade-in slide-in-from-right-2 duration-300">
         {currentStep === "start" ? (
           <>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {builderModes.map((item) => {
-            const Icon = item.icon;
-            const active = mode === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setMode(item.id)}
-                className={cn(
-                  "rounded-lg border bg-card p-4 text-left transition-colors hover:border-primary",
-                  active && "border-primary ring-2 ring-primary/20"
-                )}
-                aria-pressed={active}
-              >
-                <span className="flex items-center gap-3">
-                  <span className={cn("rounded-md border p-2", active && "border-primary bg-primary text-primary-foreground")}>
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <span>
-                    <span className="block font-semibold">{item.title}</span>
-                    <span className="mt-1 block text-sm text-muted-foreground">{item.description}</span>
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
         <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-card via-card to-secondary/40">
           <CardHeader>
             <CardTitle className="flex flex-wrap items-center justify-between gap-3">
@@ -1537,23 +1488,6 @@ export function ResumeBuilder({
             {importError ? <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{importError}</p> : null}
           </CardContent>
         </Card>
-
-        {mode === "ai" ? (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5" />
-                AI Resume Builder
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground">
-                Start with AI, then edit any field manually before exporting the CV.
-              </p>
-              <AiAssistantModal onGenerated={applyAiData} triggerLabel="Generate with AI" />
-            </CardContent>
-          </Card>
-        ) : null}
 
         <Card>
           <CardHeader>
@@ -2655,7 +2589,6 @@ export function ResumeBuilder({
         ) : null}
 
         <div className="flex flex-wrap gap-2">
-          {mode === "manual" ? <AiAssistantModal onGenerated={applyAiData} triggerLabel="Use AI Instead" /> : null}
           {canSave && saveMode === "resume" ? (
             <Button type="button" variant="outline" onClick={applyProfile}>
               Apply Profile
