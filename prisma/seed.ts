@@ -1,7 +1,6 @@
-import { PrismaClient, TemplateTier } from "@prisma/client";
+import { TemplateTier } from "@prisma/client";
 import { defaultTemplates } from "../lib/templates";
-
-const prisma = new PrismaClient();
+import { prisma } from "../lib/prisma";
 
 async function main() {
   for (const [slug, name, description, tier] of defaultTemplates) {
