@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BarChart3,
@@ -147,7 +147,7 @@ const importOptions = [
 type ImportSource = (typeof importOptions)[number]["id"];
 
 const builderSteps = [
-  { id: "start", title: "Profession", icon: Briefcase, optional: false },
+  { id: "start", title: "Start", icon: FileUp, optional: false },
   { id: "profile", title: "Details", icon: PencilLine, optional: false },
   { id: "experience", title: "Experience", icon: FileText, optional: true },
   { id: "education", title: "Education & Extras", icon: ListPlus, optional: true },
@@ -158,6 +158,7 @@ const builderSteps = [
 
 type BuilderStepId = (typeof builderSteps)[number]["id"];
 type AiRewriteSection = "summary" | "experience" | "skills" | "education" | "projects" | "certifications" | "other";
+type StartingPoint = "import" | "profession";
 
 function isBuilderStepId(value?: string | null): value is BuilderStepId {
   return builderSteps.some((step) => step.id === value);
@@ -257,6 +258,40 @@ function hasMeaningfulResumeData(data: ResumeData) {
     hasReferences,
     hasCustomSections
   ].some(Boolean);
+}
+
+function compactOptionalResumeData(data: ResumeData): ResumeData {
+  return {
+    ...data,
+    skills: (data.skills ?? []).map((skill) => skill.trim()).filter(Boolean),
+    hobbies: (data.hobbies ?? []).map((hobby) => hobby.trim()).filter(Boolean),
+    experience: (data.experience ?? [])
+      .map((item) => ({
+        ...item,
+        bullets: (item.bullets ?? []).map((bullet) => bullet.trim()).filter(Boolean)
+      }))
+      .filter((item) =>
+        [item.role, item.company, item.location, item.startDate, item.endDate, ...(item.bullets ?? [])].some(hasText)
+      ),
+    education: (data.education ?? []).filter((item) =>
+      [item.school, item.degree, item.location, item.startDate, item.endDate].some(hasText)
+    ),
+    projects: (data.projects ?? [])
+      .map((item) => ({
+        ...item,
+        highlights: (item.highlights ?? []).map((highlight) => highlight.trim()).filter(Boolean)
+      }))
+      .filter((item) => [item.name, item.url, item.description, ...(item.highlights ?? [])].some(hasText)),
+    certifications: (data.certifications ?? []).filter((item) => [item.name, item.issuer, item.issuedAt].some(hasText)),
+    languages: (data.languages ?? []).filter((item) => [item.name, item.proficiency].some(hasText)),
+    references: (data.references ?? []).filter((item) => [item.name, item.relation, item.contact].some(hasText)),
+    customSections: (data.customSections ?? [])
+      .map((section) => ({
+        ...section,
+        fields: (section.fields ?? []).filter((field) => [field.label, field.value].some(hasText))
+      }))
+      .filter((section) => [section.title, ...(section.fields ?? []).flatMap((field) => [field.label, field.value])].some(hasText))
+  };
 }
 
 const professionOptions = professionPresets.professions as ProfessionPreset[];
@@ -378,6 +413,7 @@ export function ResumeBuilder({
   const [aiFieldError, setAiFieldError] = useState("");
   const [aiFieldPending, setAiFieldPending] = useState("");
   const [currentStep, setCurrentStep] = useState<BuilderStepId>(() => (isBuilderStepId(initialStep) ? initialStep : "start"));
+  const [startingPoint, setStartingPoint] = useState<StartingPoint | null>(null);
   const [selectedProfessionId, setSelectedProfessionId] = useState("");
   const [photoCropSource, setPhotoCropSource] = useState("");
   const [isPhotoCropOpen, setIsPhotoCropOpen] = useState(false);
@@ -612,6 +648,7 @@ export function ResumeBuilder({
     form.setValue("data", normalizedData, { shouldValidate: true, shouldDirty: true });
     form.setValue("title", buildResumeTitle(normalizedData), { shouldDirty: true });
     setPreviewData(normalizedData);
+    setStartingPoint("import");
     setSelectedProfessionId("");
     setImportError("");
     const sourceLabel = source === "linkedin" ? "LinkedIn PDF" : source === "word" ? "Word CV" : "CV file";
@@ -662,6 +699,7 @@ export function ResumeBuilder({
   }
 
   function applyProfessionPreset(professionId: string) {
+    setStartingPoint("profession");
     setSelectedProfessionId(professionId);
     const preset = professionOptions.find((item) => item.id === professionId);
     if (!preset) return;
@@ -923,6 +961,10 @@ export function ResumeBuilder({
   }
 
   function goNext() {
+    if (currentStep === "start" && !startingPoint) {
+      setMessage("Choose Import existing CV or Select profession to continue.");
+      return;
+    }
     const next = builderSteps[Math.min(stepIndex() + 1, builderSteps.length - 1)];
     goToStep(next.id);
   }
@@ -1091,12 +1133,14 @@ export function ResumeBuilder({
 
   function save(values: ResumeFormInput) {
     setMessage("");
+    const compactData = compactOptionalResumeData(values.data as ResumeData);
+    form.setValue("data", compactData, { shouldDirty: true, shouldValidate: true });
     startTransition(async () => {
       if (saveMode === "profile") {
         const response = await fetch("/api/profile", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values.data)
+          body: JSON.stringify(compactData)
         });
         const body = await readJsonResponse(response);
         if (!response.ok) {
@@ -1109,12 +1153,12 @@ export function ResumeBuilder({
         return;
       }
 
-      const autoTitle = buildResumeTitle(values.data as ResumeData);
+      const autoTitle = buildResumeTitle(compactData);
       const targetId = resumeId ?? serverAutosaveIdRef.current;
       const response = await fetch(targetId ? `/api/resumes/${targetId}` : "/api/resumes", {
         method: targetId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, title: autoTitle, layout })
+        body: JSON.stringify({ ...values, data: compactData, title: autoTitle, layout })
       });
       const body = await readJsonResponse(response);
       if (!response.ok) {
@@ -1137,6 +1181,20 @@ export function ResumeBuilder({
     });
   }
 
+  async function submitForm(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const compactData = compactOptionalResumeData(form.getValues("data") as ResumeData);
+    form.setValue("data", compactData, { shouldDirty: true, shouldValidate: true });
+    const valid = await form.trigger();
+    if (!valid) {
+      setMessage("Complete the required resume fields before saving.");
+      goToStep(firstInvalidStep());
+      return;
+    }
+
+    save({ ...form.getValues(), data: compactData });
+  }
+
   async function applyProfile() {
     setMessage("");
     const response = await fetch("/api/profile");
@@ -1153,6 +1211,8 @@ export function ResumeBuilder({
   }
 
   async function updateProfileFromCurrentResume() {
+    const compactData = compactOptionalResumeData(form.getValues("data") as ResumeData);
+    form.setValue("data", compactData, { shouldDirty: true, shouldValidate: true });
     const valid = await form.trigger("data");
     if (!valid) {
       setMessage("Complete the required resume fields before updating your profile.");
@@ -1164,7 +1224,7 @@ export function ResumeBuilder({
     const response = await fetch("/api/profile", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form.getValues("data"))
+      body: JSON.stringify(compactData)
     });
     const body = await response.json().catch(() => null);
     setMessage(response.ok ? "Profile updated from this resume." : body?.error ?? "Unable to update your profile.");
@@ -1190,6 +1250,8 @@ export function ResumeBuilder({
   }
 
   async function downloadPdf() {
+    const compactData = compactOptionalResumeData(form.getValues("data") as ResumeData);
+    form.setValue("data", compactData, { shouldDirty: true, shouldValidate: true });
     const valid = await form.trigger("data");
     if (!valid) {
       setMessage("Complete the required resume fields before PDF export.");
@@ -1202,7 +1264,7 @@ export function ResumeBuilder({
       const response = await fetch("/api/resumes/pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: form.getValues("data"), layout })
+        body: JSON.stringify({ data: compactData, layout })
       });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
@@ -1214,7 +1276,7 @@ export function ResumeBuilder({
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = buildResumePdfFilename(form.getValues("data") as ResumeData);
+      anchor.download = buildResumePdfFilename(compactData);
       anchor.click();
       URL.revokeObjectURL(url);
       if (canSave) {
@@ -1276,7 +1338,7 @@ export function ResumeBuilder({
         </DialogContent>
       </Dialog>
       <form
-        onSubmit={form.handleSubmit(save)}
+        onSubmit={submitForm}
         className="space-y-4"
       >
         <div className="rounded-xl border bg-card p-4 shadow-sm">
@@ -1285,7 +1347,7 @@ export function ResumeBuilder({
               <p className="text-sm font-semibold">
                 Step {currentStepIndex + 1} of {builderSteps.length}: {activeStep.title}
               </p>
-              <p className="text-xs text-muted-foreground">Profession/import, details/photo, experience, education/extras, template, customize, review/download.</p>
+              <p className="text-xs text-muted-foreground">Start, details/photo, experience, education/extras, template, customize, review/download.</p>
             </div>
             <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
               {progressPercentage}% complete
@@ -1347,123 +1409,56 @@ export function ResumeBuilder({
         <div key={currentStep} className="space-y-4 animate-in fade-in slide-in-from-right-2 duration-300">
         {currentStep === "start" ? (
           <>
-        <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-card via-card to-secondary/40">
-          <CardHeader>
-            <CardTitle className="flex flex-wrap items-center justify-between gap-3">
-              <span className="flex items-center gap-2">
-                <FileUp className="h-5 w-5" />
-                Import Existing CV
-              </span>
-              <span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                Premium quick start
-              </span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm leading-6 text-muted-foreground">
-              Bring in an existing CV and convert it into editable builder fields. Word DOCX, LinkedIn PDF, PDF, TXT, and Markdown files are supported.
-            </p>
-            <div className="grid gap-3 lg:grid-cols-3">
-              {importOptions.map((option) => {
-                const Icon = option.icon;
-                const loading = importSource === option.id;
-
-                return (
-                  <div key={option.id} className="flex min-h-[190px] flex-col justify-between rounded-lg border bg-background p-4 shadow-sm">
-                    <div className="space-y-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-md border bg-secondary">
-                        <Icon className="h-5 w-5 text-primary" />
-                      </span>
-                      <div>
-                        <p className="font-semibold">{option.title}</p>
-                        <p className="mt-1 text-sm leading-5 text-muted-foreground">{option.description}</p>
-                      </div>
-                    </div>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <Button asChild type="button" variant={option.id === "linkedin" ? "default" : "outline"} size="sm" disabled={Boolean(importSource)}>
-                        <label>
-                          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-                          {loading ? "Importing..." : "Choose File"}
-                          <input
-                            type="file"
-                            accept={option.accept}
-                            className="sr-only"
-                            disabled={Boolean(importSource)}
-                            onChange={(event) => {
-                              importCvFile(event.target.files?.[0], option.id);
-                              event.target.value = "";
-                            }}
-                          />
-                        </label>
-                      </Button>
-                      {option.id === "linkedin" ? (
-                        <Dialog open={isLinkedinHelpOpen} onOpenChange={setIsLinkedinHelpOpen}>
-                          <DialogTrigger asChild>
-                            <Button type="button" variant="ghost" size="sm">
-                              <HelpCircle className="h-4 w-4" />
-                              How to export
-                            </Button>
-                          </DialogTrigger>
-                          <DialogContent>
-                            <DialogTitle>Export Your LinkedIn CV</DialogTitle>
-                            <DialogDescription>
-                              LinkedIn does not provide a reliable direct profile import, so upload the PDF generated from your account.
-                            </DialogDescription>
-                            <div className="grid gap-3 text-sm leading-6">
-                              <div className="rounded-md border bg-secondary/40 p-3">
-                                <p className="font-semibold">Steps from LinkedIn</p>
-                                <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
-                                  <li>Open your LinkedIn profile while signed in.</li>
-                                  <li>Select More near your profile headline.</li>
-                                  <li>Choose Save to PDF.</li>
-                                  <li>Upload that PDF here using Import LinkedIn CV.</li>
-                                </ol>
-                              </div>
-                              <p className="text-muted-foreground">
-                                After import, review names, dates, bullets, skills, and contact details because LinkedIn PDFs can vary by language and profile layout.
-                              </p>
-                            </div>
-                          </DialogContent>
-                        </Dialog>
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            {importError ? <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{importError}</p> : null}
-          </CardContent>
-        </Card>
-
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Briefcase className="h-5 w-5" />
-              Profession Profile
-            </CardTitle>
+            <CardTitle>Choose Starting Point</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-2">
-              <div className="flex items-center gap-2">
-                <Label htmlFor="profession">Profession</Label>
-                <FieldHelp text="Choose a preset to quickly fill a suggested summary and skill set, or keep Manual for a custom CV." />
-              </div>
-              <div className="relative">
-                <Briefcase className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <select
-                  id="profession"
-                  className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm"
-                  value={selectedProfessionId}
-                  onChange={(event) => applyProfessionPreset(event.target.value)}
-                >
-                  <option value="">Manual / custom profile</option>
-                  {professionOptions.map((profession) => (
-                    <option key={profession.id} value={profession.id}>
-                      {profession.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setStartingPoint("import");
+                  setMessage("");
+                }}
+                className={cn(
+                  "flex min-h-[150px] flex-col items-start justify-between rounded-lg border bg-background p-4 text-left transition-colors hover:border-primary",
+                  startingPoint === "import" && "border-primary bg-primary/5"
+                )}
+                aria-pressed={startingPoint === "import"}
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-md border bg-secondary text-primary">
+                  <FileUp className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block text-base font-semibold">Import existing CV</span>
+                  <span className="mt-1 block text-sm leading-5 text-muted-foreground">
+                    Upload a PDF, LinkedIn PDF, DOCX, TXT, or Markdown file and review the imported fields.
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStartingPoint("profession");
+                  setMessage("");
+                }}
+                className={cn(
+                  "flex min-h-[150px] flex-col items-start justify-between rounded-lg border bg-background p-4 text-left transition-colors hover:border-primary",
+                  startingPoint === "profession" && "border-primary bg-primary/5"
+                )}
+                aria-pressed={startingPoint === "profession"}
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-md border bg-secondary text-primary">
+                  <Briefcase className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block text-base font-semibold">Select profession</span>
+                  <span className="mt-1 block text-sm leading-5 text-muted-foreground">
+                    Start from a role preset with suggested headline, summary, and skills.
+                  </span>
+                </span>
+              </button>
             </div>
             <div className="rounded-md border bg-secondary/50 p-3">
               <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">Auto CV Title</p>
@@ -1471,6 +1466,134 @@ export function ResumeBuilder({
             </div>
           </CardContent>
         </Card>
+
+        {startingPoint === "import" ? (
+          <Card className="overflow-hidden border-primary/20">
+            <CardHeader>
+              <CardTitle className="flex flex-wrap items-center justify-between gap-3">
+                <span className="flex items-center gap-2">
+                  <FileUp className="h-5 w-5" />
+                  Import Existing CV
+                </span>
+                <span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                  Quick start
+                </span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm leading-6 text-muted-foreground">
+                Bring in an existing CV and convert it into editable builder fields. You will review each section before downloading.
+              </p>
+              <div className="grid gap-3 lg:grid-cols-3">
+                {importOptions.map((option) => {
+                  const Icon = option.icon;
+                  const loading = importSource === option.id;
+
+                  return (
+                    <div key={option.id} className="flex min-h-[190px] flex-col justify-between rounded-lg border bg-background p-4 shadow-sm">
+                      <div className="space-y-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-md border bg-secondary">
+                          <Icon className="h-5 w-5 text-primary" />
+                        </span>
+                        <div>
+                          <p className="font-semibold">{option.title}</p>
+                          <p className="mt-1 text-sm leading-5 text-muted-foreground">{option.description}</p>
+                        </div>
+                      </div>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <Button asChild type="button" variant={option.id === "linkedin" ? "default" : "outline"} size="sm" disabled={Boolean(importSource)}>
+                          <label>
+                            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
+                            {loading ? "Importing..." : "Choose File"}
+                            <input
+                              type="file"
+                              accept={option.accept}
+                              className="sr-only"
+                              disabled={Boolean(importSource)}
+                              onChange={(event) => {
+                                importCvFile(event.target.files?.[0], option.id);
+                                event.target.value = "";
+                              }}
+                            />
+                          </label>
+                        </Button>
+                        {option.id === "linkedin" ? (
+                          <Dialog open={isLinkedinHelpOpen} onOpenChange={setIsLinkedinHelpOpen}>
+                            <DialogTrigger asChild>
+                              <Button type="button" variant="ghost" size="sm">
+                                <HelpCircle className="h-4 w-4" />
+                                How to export
+                              </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                              <DialogTitle>Export Your LinkedIn CV</DialogTitle>
+                              <DialogDescription>
+                                LinkedIn does not provide a reliable direct profile import, so upload the PDF generated from your account.
+                              </DialogDescription>
+                              <div className="grid gap-3 text-sm leading-6">
+                                <div className="rounded-md border bg-secondary/40 p-3">
+                                  <p className="font-semibold">Steps from LinkedIn</p>
+                                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
+                                    <li>Open your LinkedIn profile while signed in.</li>
+                                    <li>Select More near your profile headline.</li>
+                                    <li>Choose Save to PDF.</li>
+                                    <li>Upload that PDF here using Import LinkedIn CV.</li>
+                                  </ol>
+                                </div>
+                                <p className="text-muted-foreground">
+                                  After import, review names, dates, bullets, skills, and contact details because LinkedIn PDFs can vary by language and profile layout.
+                                </p>
+                              </div>
+                            </DialogContent>
+                          </Dialog>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {importError ? <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{importError}</p> : null}
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {startingPoint === "profession" ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Briefcase className="h-5 w-5" />
+                Profession Profile
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-2">
+                <div className="flex items-center gap-2">
+                  <Label htmlFor="profession">Profession</Label>
+                  <FieldHelp text="Choose a preset to quickly fill a suggested summary and skill set, or keep Manual for a custom CV." />
+                </div>
+                <div className="relative">
+                  <Briefcase className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <select
+                    id="profession"
+                    className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm"
+                    value={selectedProfessionId}
+                    onChange={(event) => applyProfessionPreset(event.target.value)}
+                  >
+                    <option value="">Manual / custom profile</option>
+                    {professionOptions.map((profession) => (
+                      <option key={profession.id} value={profession.id}>
+                        {profession.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                After choosing a profession, continue to details to edit the summary, skills, and contact information.
+              </p>
+            </CardContent>
+          </Card>
+        ) : null}
           </>
         ) : null}
 
@@ -1752,11 +1875,9 @@ export function ResumeBuilder({
             {experienceFields.fields.map((field, index) => (
               <div key={field.id} className="space-y-3 rounded-md border p-3">
                 <div className="flex justify-end">
-                  {experienceFields.fields.length > 1 ? (
-                    <Button type="button" variant="ghost" size="sm" onClick={() => experienceFields.remove(index)}>
-                      Remove
-                    </Button>
-                  ) : null}
+                  <Button type="button" variant="ghost" size="sm" onClick={() => experienceFields.remove(index)}>
+                    Remove
+                  </Button>
                 </div>
                 <div className="grid gap-2">
                   <Input
@@ -1851,11 +1972,9 @@ export function ResumeBuilder({
             {educationFields.fields.map((field, index) => (
               <div key={field.id} className="space-y-3 rounded-md border p-3">
                 <div className="flex justify-end">
-                  {educationFields.fields.length > 1 ? (
-                    <Button type="button" variant="ghost" size="sm" onClick={() => educationFields.remove(index)}>
-                      Remove
-                    </Button>
-                  ) : null}
+                  <Button type="button" variant="ghost" size="sm" onClick={() => educationFields.remove(index)}>
+                    Remove
+                  </Button>
                 </div>
                 <div className="grid gap-2">
                   <Input
