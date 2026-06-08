@@ -29,6 +29,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
 
   const data = await resolveResumeDataAssetsForPdf(parsed.data, session.user.id);
   const stream = await renderResumePdf(data, parsed.layout);
+  await prisma.$executeRaw`
+    UPDATE "resumes"
+    SET "pdfDownloadCount" = "pdfDownloadCount" + 1
+    WHERE "id" = ${resume.id}
+  `;
+
   return new Response(stream as unknown as BodyInit, {
     headers: {
       "Content-Type": "application/pdf",

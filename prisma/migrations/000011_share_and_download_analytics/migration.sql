@@ -1,0 +1,5 @@
+ALTER TABLE "resumes"
+ADD COLUMN "pdfDownloadCount" INTEGER NOT NULL DEFAULT 0;
+
+ALTER TABLE "resume_shares"
+ADD COLUMN "downloadCount" INTEGER NOT NULL DEFAULT 0;

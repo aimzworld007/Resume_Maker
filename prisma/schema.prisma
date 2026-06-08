@@ -246,6 +246,7 @@ model Resume {
   layout      String          @default("modern")
   data        Json
   isArchived  Boolean         @default(false)
+  pdfDownloadCount Int         @default(0)
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
   user        User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -274,6 +275,7 @@ model ResumeShare {
   updatedAt     DateTime @updatedAt
   expiresAt     DateTime?
   viewCount     Int      @default(0)
+  downloadCount Int      @default(0)
   lastViewedAt  DateTime?
   resume        Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
   permanentUser User?    @relation("PermanentResumeShare", fields: [permanentUserId], references: [id], onDelete: SetNull)

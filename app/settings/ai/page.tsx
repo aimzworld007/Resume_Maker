@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AiProvider } from "@prisma/client";
+import { KeyRound, ShieldCheck } from "lucide-react";
 import { updateUserAiSettings } from "@/actions/user-ai-actions";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Button } from "@/components/ui/button";
@@ -112,6 +113,20 @@ export default async function UserAiSettingsPage() {
                 <p className="text-xs text-muted-foreground">{providerDefaults[option].tip}</p>
               </div>
             ))}
+          </div>
+          <div className="mt-4 grid gap-3 rounded-md border bg-secondary/40 p-4 text-sm md:grid-cols-2">
+            <div className="flex gap-3">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <p className="leading-6 text-muted-foreground">
+                Your saved API key is encrypted before storage and is used only for your AI resume actions.
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+              <p className="leading-6 text-muted-foreground">
+                Leave the key field blank to keep the current key, or use Clear saved key to remove it.
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>

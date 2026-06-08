@@ -55,15 +55,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const share = await prisma.$transaction(async (tx) => {
+    const db = tx as unknown as typeof prisma;
     if (parsed.data.useUsernamePath) {
-      await tx.resumeShare.updateMany({
+      await db.resumeShare.updateMany({
         where: { permanentUserId: session.user.id },
         data: { permanentUserId: null }
       });
     }
 
     return resume.share
-      ? tx.resumeShare.update({
+      ? db.resumeShare.update({
           where: { resumeId: resume.id },
           data: {
             title: resume.title,
@@ -76,7 +77,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
             expiresAt
           }
         })
-      : tx.resumeShare.create({
+      : db.resumeShare.create({
           data: {
             resumeId: resume.id,
             slug: customSlug ?? await getUniqueSlug(),
@@ -143,14 +144,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   const share = await prisma.$transaction(async (tx) => {
+    const db = tx as unknown as typeof prisma;
     if (parsed.data.useUsernamePath) {
-      await tx.resumeShare.updateMany({
+      await db.resumeShare.updateMany({
         where: { permanentUserId: session.user.id },
         data: { permanentUserId: null }
       });
     }
 
-    return tx.resumeShare.update({
+    return db.resumeShare.update({
       where: { resumeId: resume.id },
       data: {
         title: snapshot ? resume.title : undefined,
@@ -221,6 +223,7 @@ function serializeShare(share: {
   publishedAt: Date;
   updatedAt: Date;
   viewCount: number;
+  downloadCount?: number;
   lastViewedAt: Date | null;
   snapshot: unknown;
   layout: string;
@@ -235,6 +238,7 @@ function serializeShare(share: {
     publishedAt: share.publishedAt,
     updatedAt: share.updatedAt,
     viewCount: share.viewCount,
+    downloadCount: share.downloadCount ?? 0,
     lastViewedAt: share.lastViewedAt,
     visibility: parseResumeShareSnapshot(share.snapshot, share.layout)?.visibility
   };

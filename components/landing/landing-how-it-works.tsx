@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Download, FileText, LayoutTemplate, PencilLine } from "lucide-react";
+import { ArrowRight, Download, EyeOff, FileText, KeyRound, LayoutTemplate, PencilLine, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const steps = [
@@ -58,12 +58,30 @@ export function LandingHowItWorks() {
         </div>
 
         <div className="mt-14 grid gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 sm:grid-cols-3 sm:p-6">
-          {["Live resume preview", "Reusable saved resumes", "Guest-friendly PDF export"].map((item) => (
+          {["Live resume preview", "Reusable saved resumes", "Sample CV outputs included"].map((item) => (
             <p key={item} className="flex items-center gap-2 text-sm text-slate-200">
               <FileText className="h-4 w-4 text-emerald-300" />
               {item}
             </p>
           ))}
+        </div>
+
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          <article className="rounded-lg border border-white/10 bg-white/5 p-4">
+            <ShieldCheck className="h-5 w-5 text-emerald-300" />
+            <h3 className="mt-3 font-semibold">Private by default</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-300">Saved resumes stay inside your account. Public CV links use a separate snapshot that you can unpublish.</p>
+          </article>
+          <article className="rounded-lg border border-white/10 bg-white/5 p-4">
+            <EyeOff className="h-5 w-5 text-emerald-300" />
+            <h3 className="mt-3 font-semibold">Control shared fields</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-300">Before publishing, choose whether phone, email, location, references, passport details, or signature are visible.</p>
+          </article>
+          <article className="rounded-lg border border-white/10 bg-white/5 p-4">
+            <KeyRound className="h-5 w-5 text-emerald-300" />
+            <h3 className="mt-3 font-semibold">AI key transparency</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-300">You can use the system AI settings or bring your own encrypted provider key from your dashboard.</p>
+          </article>
         </div>
       </div>
     </section>

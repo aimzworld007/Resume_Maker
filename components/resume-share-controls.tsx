@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Calendar, Copy, Eye, EyeOff, Link2, RefreshCw, RotateCw, Share2 } from "lucide-react";
+import { Calendar, Copy, Download, Eye, EyeOff, Link2, RefreshCw, RotateCw, Share2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -22,6 +22,7 @@ export type ResumeShareSummary = {
   publishedAt: string;
   updatedAt: string;
   viewCount: number;
+  downloadCount: number;
   lastViewedAt: string | null;
   visibility: ResumeShareVisibility;
 };
@@ -202,6 +203,10 @@ export function ResumeShareControls({
                     {share.viewCount.toLocaleString()} public {share.viewCount === 1 ? "view" : "views"}
                     {share.lastViewedAt ? ` · Last viewed ${new Date(share.lastViewedAt).toLocaleDateString()}` : ""}
                   </p>
+                  <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                    <Download className="h-3.5 w-3.5" />
+                    {share.downloadCount.toLocaleString()} public PDF {share.downloadCount === 1 ? "download" : "downloads"}
+                  </p>
                   <p className="mt-1 text-xs font-medium text-primary">
                     {share.useUsernamePath ? "Permanent username link" : "Random share link"}
                   </p>
@@ -349,6 +354,7 @@ function toDateInput(value?: string | null) {
 function normalizeShare(value: ResumeShareSummary): ResumeShareSummary {
   return {
     ...value,
+    downloadCount: value.downloadCount ?? 0,
     visibility: value.visibility ?? defaultResumeShareVisibility
   };
 }
