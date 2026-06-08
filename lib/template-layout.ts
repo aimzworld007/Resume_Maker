@@ -4,20 +4,27 @@ export function getLayoutForTemplate(slug?: string | null): ResumeLayout {
   switch (slug) {
     case "classic":
     case "academic":
+    case "nurse-healthcare-cv":
       return "classic";
     case "compact":
     case "technical":
+    case "it-software-cv":
       return "compact";
     case "corporate":
     case "atlas":
     case "premium-atlas":
+    case "driver-logistics-cv":
+    case "hospitality-cv":
       return "corporate";
     case "executive":
     case "executive-profile":
     case "apex":
     case "premium-apex":
+    case "uae-gulf-cv":
+    case "board-executive-cv":
       return "executive";
     case "minimalist-resume-template":
+    case "ats-plain-one-page":
       return "docx-minimalist";
     case "executive-resume":
       return "docx-executive";
@@ -26,6 +33,7 @@ export function getLayoutForTemplate(slug?: string | null): ResumeLayout {
     case "elon-musk-resume":
       return "docx-elon";
     case "freshers-resume-template":
+    case "student-fresher-cv":
       return "docx-fresher";
     case "modern-resume-template":
       return "docx-modern";

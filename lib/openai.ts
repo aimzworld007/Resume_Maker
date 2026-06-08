@@ -70,7 +70,24 @@ const atsFindingsSchema = z.object({
   strengths: z.array(z.string()),
   gaps: z.array(z.string()),
   suggestions: z.array(z.string()),
-  keywords: z.array(z.string()).optional()
+  keywords: z.array(z.string()).optional(),
+  missingKeywords: z.array(z.string()).optional(),
+  repeatedWeakVerbs: z.array(z.object({
+    verb: z.string(),
+    count: z.number().int().min(1)
+  })).optional(),
+  sectionCompleteness: z.array(z.object({
+    section: z.string(),
+    status: z.enum(["complete", "partial", "missing"]),
+    detail: z.string()
+  })).optional(),
+  measurableImpact: z.object({
+    count: z.number().int().min(0),
+    totalBullets: z.number().int().min(0),
+    examples: z.array(z.string()).optional()
+  }).optional(),
+  formattingRisks: z.array(z.string()).optional(),
+  jobMatchPercentage: z.number().int().min(0).max(100).optional()
 });
 
 type RewriteTone = "professional" | "concise" | "executive" | "technical" | "fresher";
@@ -675,41 +692,212 @@ function extractLanguages(sections: Record<string, string[]>) {
     });
 }
 
+function flattenResumeText(data: ResumeData) {
+  return [
+    data.personalInfo.fullName,
+    data.personalInfo.headline,
+    data.personalInfo.email,
+    data.personalInfo.phone,
+    data.personalInfo.location,
+    data.personalInfo.website,
+    data.personalInfo.linkedin,
+    data.personalInfo.github,
+    data.summary,
+    ...data.skills,
+    ...(data.hobbies ?? []),
+    ...data.experience.flatMap((item) => [item.role, item.company, item.location, item.startDate, item.endDate, ...item.bullets]),
+    ...data.education.flatMap((item) => [item.degree, item.school, item.location, item.startDate, item.endDate]),
+    ...data.projects.flatMap((item) => [item.name, item.url, item.description, ...item.highlights]),
+    ...data.certifications.flatMap((item) => [item.name, item.issuer, item.issuedAt]),
+    ...data.languages.flatMap((item) => [item.name, item.proficiency]),
+    ...data.references.flatMap((item) => [item.name, item.relation, item.contact]),
+    ...(data.customSections ?? []).flatMap((section) => [section.title, ...section.fields.flatMap((field) => [field.label, field.value])])
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
+function hasResumeText(value?: string | null) {
+  return Boolean(value?.trim());
+}
+
+function buildSectionCompleteness(data: ResumeData) {
+  const checks = [
+    {
+      section: "Contact",
+      complete: [data.personalInfo.fullName, data.personalInfo.email, data.personalInfo.phone, data.personalInfo.location].filter(hasResumeText).length,
+      required: 4,
+      detail: "Name, email, phone, and location help recruiters contact and filter candidates."
+    },
+    {
+      section: "Professional summary",
+      complete: data.summary.trim().split(/\s+/).filter(Boolean).length >= 35 ? 1 : data.summary.trim().length >= 20 ? 0.5 : 0,
+      required: 1,
+      detail: "Aim for a focused 3-5 line summary with target role, experience, strengths, and value."
+    },
+    {
+      section: "Experience",
+      complete: data.experience.length && data.experience.every((item) => item.role && item.company && item.startDate && item.bullets.length) ? 1 : data.experience.length ? 0.5 : 0,
+      required: 1,
+      detail: "Each role should include company, title, dates, and achievement-focused bullets."
+    },
+    {
+      section: "Education",
+      complete: data.education.length ? 1 : 0,
+      required: 1,
+      detail: "Education is still a common ATS filter even for experienced candidates."
+    },
+    {
+      section: "Skills",
+      complete: data.skills.length >= 8 ? 1 : data.skills.length >= 4 ? 0.5 : 0,
+      required: 1,
+      detail: "Add a balanced set of role-specific tools, systems, and professional skills."
+    }
+  ];
+
+  return checks.map((check) => {
+    const ratio = Math.min(1, check.complete / check.required);
+    return {
+      section: check.section,
+      status: ratio >= 0.9 ? "complete" as const : ratio > 0 ? "partial" as const : "missing" as const,
+      detail: check.detail
+    };
+  });
+}
+
+function buildAtsReport(data: ResumeData, jobDescription: string) {
+  const resumeText = flattenResumeText(data);
+  const keywords = extractKeywords(jobDescription).slice(0, 24);
+  const missingKeywords = keywords.filter((keyword) => !resumeText.includes(keyword.toLowerCase())).slice(0, 18);
+  const jobMatchPercentage = keywords.length ? Math.round(((keywords.length - missingKeywords.length) / keywords.length) * 100) : 0;
+  const bullets = data.experience.flatMap((item) => item.bullets).filter(Boolean);
+  const quantifiedBullets = bullets.filter((bullet) => /\b\d+(?:[.,]\d+)?%?\b|[$€£AED]|\b(?:increased|reduced|improved|saved|grew|decreased|delivered|generated)\b/i.test(bullet));
+  const weakVerbCounts = new Map<string, number>();
+  const weakVerbs = new Set(["assisted", "did", "handled", "helped", "involved", "made", "participated", "responsible", "supported", "tasked", "worked"]);
+
+  for (const bullet of bullets) {
+    const firstWord = bullet.trim().match(/[A-Za-z]+/)?.[0]?.toLowerCase();
+    if (firstWord && weakVerbs.has(firstWord)) {
+      weakVerbCounts.set(firstWord, (weakVerbCounts.get(firstWord) ?? 0) + 1);
+    }
+    if (/responsible for|worked on|helped with|involved in/i.test(bullet)) {
+      const phrase = bullet.match(/responsible for|worked on|helped with|involved in/i)?.[0].toLowerCase() ?? "weak phrase";
+      weakVerbCounts.set(phrase, (weakVerbCounts.get(phrase) ?? 0) + 1);
+    }
+  }
+
+  const repeatedWeakVerbs = [...weakVerbCounts.entries()]
+    .filter(([, count]) => count >= 1)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 8)
+    .map(([verb, count]) => ({ verb, count }));
+  const sectionCompleteness = buildSectionCompleteness(data);
+  const formattingRisks = [
+    data.personalInfo.photo ? "Profile photos can be ignored or misread by strict ATS systems; keep an ATS-plain template for online applications." : "",
+    bullets.some((bullet) => bullet.length > 220) ? "Some bullets are long; split them so scanners and recruiters can read the result quickly." : "",
+    data.skills.length > 35 ? "The skills section is very long; prioritize the skills that match the target job." : "",
+    data.experience.some((item) => !item.startDate || (!item.current && !item.endDate)) ? "Some experience entries have incomplete dates." : "",
+    !data.personalInfo.email || !data.personalInfo.phone ? "Missing email or phone details can reduce recruiter follow-up." : ""
+  ].filter(Boolean);
+  const completenessScore = Math.round(
+    (sectionCompleteness.filter((item) => item.status === "complete").length + sectionCompleteness.filter((item) => item.status === "partial").length * 0.5) /
+      sectionCompleteness.length *
+      100
+  );
+  const measurableScore = bullets.length ? Math.round((quantifiedBullets.length / bullets.length) * 100) : 35;
+  const formattingScore = Math.max(40, 100 - formattingRisks.length * 15);
+  const weakVerbPenalty = Math.min(12, repeatedWeakVerbs.reduce((total, item) => total + item.count, 0) * 2);
+  const score = Math.max(
+    0,
+    Math.min(100, Math.round(jobMatchPercentage * 0.45 + completenessScore * 0.25 + measurableScore * 0.15 + formattingScore * 0.15 - weakVerbPenalty))
+  );
+
+  return {
+    score,
+    findings: {
+      strengths: [
+        completenessScore >= 75 ? "Core resume sections are mostly complete." : "The resume has an editable structure ready for improvement.",
+        jobMatchPercentage >= 65 ? "Several important job-description keywords already appear in the resume." : "The report identifies clear keyword gaps to target."
+      ],
+      gaps: [
+        missingKeywords.length ? `Missing ${missingKeywords.length} job-description keyword${missingKeywords.length === 1 ? "" : "s"}.` : "",
+        quantifiedBullets.length < Math.ceil(Math.max(1, bullets.length) / 2) ? "Not enough bullets show measurable impact." : "",
+        repeatedWeakVerbs.length ? "Some bullets start with weak or repeated wording." : "",
+        formattingRisks.length ? "Potential ATS formatting risks need review." : ""
+      ].filter(Boolean),
+      suggestions: [
+        missingKeywords.length ? `Add truthful evidence for: ${missingKeywords.slice(0, 6).join(", ")}.` : "Keep the keyword alignment focused and natural.",
+        "Rewrite weak bullets with a strong action verb, task, tool, and result.",
+        "Add numbers for volume, speed, accuracy, cost, revenue, team size, or time saved where you can verify them.",
+        formattingRisks.length ? "Use the one-page ATS plain template for high-volume online applications." : "Keep formatting simple for ATS uploads."
+      ],
+      keywords,
+      missingKeywords,
+      repeatedWeakVerbs,
+      sectionCompleteness,
+      measurableImpact: {
+        count: quantifiedBullets.length,
+        totalBullets: bullets.length,
+        examples: quantifiedBullets.slice(0, 3)
+      },
+      formattingRisks,
+      jobMatchPercentage
+    }
+  };
+}
+
 export async function analyzeAts(data: ResumeData, jobDescription: string, userId?: string | null) {
+  const baseline = buildAtsReport(data, jobDescription);
   const raw = await completeAi(
     userId,
     [
       {
         role: "system",
         content:
-          "You are an ATS resume analyst. Return JSON with integer score 0-100 and findings containing strengths, gaps, and suggestions arrays."
+          "You are an ATS resume analyst. Return JSON with integer score 0-100 and findings containing strengths, gaps, suggestions, and keywords arrays. Keep feedback concise, truthful, and based only on the supplied resume and job description."
       },
       {
         role: "user",
-        content: JSON.stringify({ resume: data, jobDescription })
+        content: JSON.stringify({
+          resume: data,
+          jobDescription,
+          deterministicMetrics: {
+            missingKeywords: baseline.findings.missingKeywords,
+            repeatedWeakVerbs: baseline.findings.repeatedWeakVerbs,
+            sectionCompleteness: baseline.findings.sectionCompleteness,
+            measurableImpact: baseline.findings.measurableImpact,
+            formattingRisks: baseline.findings.formattingRisks,
+            jobMatchPercentage: baseline.findings.jobMatchPercentage
+          }
+        })
       }
     ],
     { json: true }
   );
 
-  if (!raw) {
-    return {
-      score: 72,
-      findings: {
-        strengths: ["Clear structure", "Relevant skill keywords"],
-        gaps: ["Add more measurable impact", "Mirror more job description terminology"],
-        suggestions: ["Add 2-3 quantified bullets", "Include core tools from the job post"],
-        keywords: extractKeywords(jobDescription).slice(0, 12)
-      }
-    };
-  }
+  if (!raw) return baseline;
 
-  return z
+  const parsed = z
     .object({
       score: z.number().int().min(0).max(100),
       findings: atsFindingsSchema
     })
-    .parse(JSON.parse(raw));
+    .parse(parseJsonObject(raw));
+
+  return {
+    score: parsed.score,
+    findings: {
+      ...baseline.findings,
+      ...parsed.findings,
+      missingKeywords: baseline.findings.missingKeywords,
+      repeatedWeakVerbs: baseline.findings.repeatedWeakVerbs,
+      sectionCompleteness: baseline.findings.sectionCompleteness,
+      measurableImpact: baseline.findings.measurableImpact,
+      formattingRisks: baseline.findings.formattingRisks,
+      jobMatchPercentage: baseline.findings.jobMatchPercentage
+    }
+  };
 }
 
 export async function analyzeResumeQuality(data: ResumeData, userId?: string | null) {
