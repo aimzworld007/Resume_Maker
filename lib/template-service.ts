@@ -22,6 +22,14 @@ const preferredTemplateByLayout = new Map([
   ["premium-taylor-teal", "premium-taylor-teal"]
 ]);
 
+const retiredTemplateSlugs = new Set([
+  "executive-resume",
+  "elon-musk-resume",
+  "freshers-resume-template",
+  "modern-resume-template",
+  "premium-taylor-mono"
+]);
+
 function templateRank(slug: string) {
   const layout = getLayoutForTemplate(slug);
   return preferredTemplateByLayout.get(layout) === slug ? 0 : 1;
@@ -51,10 +59,10 @@ function uniqueTemplatesByLayout<T extends { slug: string; name: string }>(templ
 
 export const getActiveTemplates = unstable_cache(async () => {
   try {
-    const templates = await prisma.template.findMany({
+    const templates = (await prisma.template.findMany({
       where: { isActive: true },
       orderBy: [{ tier: "asc" }, { name: "asc" }]
-    });
+    })).filter((template) => !retiredTemplateSlugs.has(template.slug));
     const dbSlugs = new Set(templates.map((template) => template.slug));
     const bundledOnly = defaultTemplateSummaries.filter((template) => !dbSlugs.has(template.slug));
     return uniqueTemplatesByLayout([...templates, ...bundledOnly]);
