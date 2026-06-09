@@ -21,6 +21,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const recommendation = await recommendResumeTemplate(parsed.data, session?.user?.id);
+  const recommendation = await recommendResumeTemplate(
+    {
+      data: parsed.data.data,
+      profession: parsed.data.profession
+    },
+    session?.user?.id
+  );
   return NextResponse.json(recommendation);
 }
