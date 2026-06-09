@@ -1177,6 +1177,127 @@ function PremiumTaylorPreview({ data, variant }: { data: ResumeData; variant: "m
   );
 }
 
+function UaeGulfPreview({ data }: { data: ResumeData }) {
+  const accent = getAccentColor(data);
+  const details = [
+    data.personalDetails?.nationality && ["Nationality", data.personalDetails.nationality],
+    data.personalDetails?.visaStatus && ["Visa status", data.personalDetails.visaStatus],
+    data.personalDetails?.drivingLicense && ["Driving license", data.personalDetails.drivingLicense],
+    data.personalDetails?.passportNo && ["Passport", data.personalDetails.passportNo]
+  ].filter(Boolean) as Array<[string, string]>;
+  const languages = data.languages.length ? data.languages : [
+    { id: "lang-en", name: "English", proficiency: "Professional" },
+    { id: "lang-ar", name: "Arabic", proficiency: "Basic" }
+  ];
+
+  return (
+    <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] grid-cols-[250px_1fr] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm" style={getResumeStyle(data, "uae-gulf")}>
+      <aside className="relative flex flex-col bg-[#0b2f2a] px-7 py-8 text-white">
+        <div className="absolute inset-x-0 top-0 h-2" style={{ backgroundColor: accent }} />
+        <div className="flex items-center gap-3">
+          <ProfilePhoto src={data.personalInfo.photo} className="h-20 w-20 border border-white/20" />
+          {!data.personalInfo.photo ? (
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md border border-white/20 bg-white/10 text-2xl font-bold">
+              {(data.personalInfo.fullName || "CV").slice(0, 1)}
+            </div>
+          ) : null}
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-normal text-white/60">UAE ready CV</p>
+            <h1 className="mt-1 text-[24px] font-bold uppercase leading-none">{data.personalInfo.fullName || "Candidate Name"}</h1>
+          </div>
+        </div>
+
+        <section className="mt-8">
+          <SectionHeading data={data} title="Contact" icon={MessageCircle} inverse className="border-b border-white/20 pb-2" />
+          <div className="mt-3">
+            <ContactItems data={data} inverse compact />
+          </div>
+        </section>
+
+        <section className="mt-7">
+          <SectionHeading data={data} title="Gulf Details" icon={UserRound} inverse className="border-b border-white/20 pb-2" />
+          <div className="mt-3 space-y-2 text-[12px] leading-5 text-white/85">
+            {(details.length ? details : [["Nationality", "Add nationality"], ["Visa status", "Add visa status"], ["Driving license", "UAE / GCC license"]]).map(([label, value]) => (
+              <p key={label}>
+                <span className="block text-[10px] font-semibold uppercase tracking-normal text-white/50">{label}</span>
+                {value}
+              </p>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-7">
+          <SectionHeading data={data} title="Languages" icon={Languages} inverse className="border-b border-white/20 pb-2" />
+          <div className="mt-3 space-y-2 text-[12px] text-white/85">
+            {languages.slice(0, 4).map((item) => (
+              <p key={item.id} className="flex justify-between gap-3">
+                <span>{item.name}</span>
+                <span className="text-white/55">{item.proficiency}</span>
+              </p>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-7">
+          <SectionHeading data={data} title="Core Skills" icon={Sparkles} inverse className="border-b border-white/20 pb-2" />
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {(data.skills.length ? data.skills : ["Customer Service", "Operations", "MS Office", "Communication"]).slice(0, 10).map((skill) => (
+              <span key={skill} className="rounded-sm bg-white/10 px-2 py-1 text-[10px] text-white/85">
+                {skill}
+              </span>
+            ))}
+          </div>
+        </section>
+      </aside>
+
+      <main className="px-9 py-8">
+        <header className="border-b pb-5" style={{ borderColor: `${accent}55` }}>
+          <p className="text-sm font-semibold uppercase tracking-normal" style={{ color: accent }}>
+            {data.personalInfo.headline || "Target Role"}
+          </p>
+          <p className="mt-3 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
+            {data.summary || "A concise UAE-ready professional profile will appear here."}
+          </p>
+        </header>
+
+        <section className="mt-6">
+          <SectionHeading data={data} title="UAE / GCC Experience" icon={Briefcase} />
+          <div className="mt-3 space-y-4">
+            {(data.experience.length ? data.experience : [
+              { id: "exp", role: "Target Role", company: "Company", location: "Dubai, UAE", startDate: "2024", bullets: ["Add achievement bullets that match UAE employer expectations."] }
+            ]).slice(0, 3).map((item) => (
+              <div key={item.id} className="relative pl-5">
+                <span className="absolute left-0 top-1.5 h-2.5 w-2.5 rounded-full" style={{ backgroundColor: accent }} />
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-slate-900">{item.role || "Role"}</h3>
+                    <p className="text-xs font-semibold text-slate-600">{[item.company || "Company", item.location].filter(Boolean).join(" | ")}</p>
+                  </div>
+                  <p className="shrink-0 text-right text-xs text-slate-500">
+                    {[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" - ")}
+                  </p>
+                </div>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-slate-700" style={{ color: getTextColor(data) }}>
+                  {item.bullets.filter(Boolean).slice(0, 2).map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-6 grid grid-cols-2 gap-5">
+          <EducationBlock data={data} />
+          <CertificationsBlock data={data} />
+          <PersonalDetailsBlock data={data} />
+          <SignatureBlock data={data} />
+        </section>
+      </main>
+    </article>
+  );
+}
+
 export function ResumePreview({
   data,
   layout = "modern"
@@ -1209,6 +1330,10 @@ export function ResumePreview({
 
   if (layout === "premium-taylor-teal") {
     return <PremiumTaylorPreview data={data} variant="teal" />;
+  }
+
+  if (layout === "uae-gulf") {
+    return <UaeGulfPreview data={data} />;
   }
 
   if (layout === "executive") {

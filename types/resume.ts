@@ -100,6 +100,7 @@ export const resumeLayoutValues = [
   "compact",
   "corporate",
   "executive",
+  "uae-gulf",
   "docx-minimalist",
   "docx-executive",
   "docx-professional",

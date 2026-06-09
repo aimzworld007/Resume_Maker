@@ -21,6 +21,7 @@ const sidebarLayouts = new Set<ResumeLayout>([
   "compact",
   "corporate",
   "executive",
+  "uae-gulf",
   "docx-minimalist",
   "docx-executive",
   "docx-professional",

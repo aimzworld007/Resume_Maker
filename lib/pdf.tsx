@@ -1451,6 +1451,115 @@ function ExecutiveResume({ data }: { data: ResumeData }) {
   );
 }
 
+function UaeGulfResume({ data }: { data: ResumeData }) {
+  const layout: ResumeLayout = "uae-gulf";
+  const accent = getPdfAccent(data);
+  const details = [
+    data.personalDetails?.nationality && ["Nationality", data.personalDetails.nationality],
+    data.personalDetails?.visaStatus && ["Visa status", data.personalDetails.visaStatus],
+    data.personalDetails?.drivingLicense && ["Driving license", data.personalDetails.drivingLicense],
+    data.personalDetails?.passportNo && ["Passport", data.personalDetails.passportNo]
+  ].filter(Boolean) as Array<[string, string]>;
+  const languages = data.languages.length ? data.languages : [
+    { id: "lang-en", name: "English", proficiency: "Professional" },
+    { id: "lang-ar", name: "Arabic", proficiency: "Basic" }
+  ];
+  const experience = data.experience.length ? data.experience : [
+    {
+      id: "exp",
+      role: "Target Role",
+      company: "Company",
+      location: "Dubai, UAE",
+      startDate: "2024",
+      bullets: ["Add achievement bullets that match UAE employer expectations."]
+    }
+  ];
+
+  return (
+    <Document title={`${data.personalInfo.fullName || "Resume"} Resume`}>
+      <Page size="A4" wrap={false} style={{ padding: 0, fontFamily: getPdfFont(data, layout), fontSize: 8.9, color: getPdfTextColor(data), lineHeight: 1.3 }}>
+        <View style={{ flexDirection: "row", minHeight: 842 }}>
+          <View style={{ width: 196, backgroundColor: "#0b2f2a", color: "#ffffff", paddingTop: 28, paddingHorizontal: 20, paddingBottom: 24 }}>
+            <View style={{ height: 4, backgroundColor: accent, marginHorizontal: -20, marginTop: -28, marginBottom: 24 }} />
+            {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={{ width: 58, height: 58, borderRadius: 8, objectFit: "cover", marginBottom: 10 }} /> : null}
+            <Text style={{ fontSize: 7.8, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", marginBottom: 5 }}>UAE ready CV</Text>
+            <Text style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.05, textTransform: "uppercase", color: "#ffffff" }}>{data.personalInfo.fullName || "Candidate Name"}</Text>
+
+            <View style={{ marginTop: 24 }}>
+              <Text style={{ fontSize: 9.5, fontWeight: 700, textTransform: "uppercase", borderBottom: "1px solid #2f5b54", paddingBottom: 4, marginBottom: 8 }}>Contact</Text>
+              {getPdfContactItems(data).map((item) => (
+                <Text key={item} style={{ color: "#dbeafe", marginBottom: 4 }}>{item}</Text>
+              ))}
+            </View>
+
+            <View style={{ marginTop: 22 }}>
+              <Text style={{ fontSize: 9.5, fontWeight: 700, textTransform: "uppercase", borderBottom: "1px solid #2f5b54", paddingBottom: 4, marginBottom: 8 }}>Gulf Details</Text>
+              {(details.length ? details : [["Nationality", "Add nationality"], ["Visa status", "Add visa status"], ["Driving license", "UAE / GCC license"]]).map(([label, value]) => (
+                <View key={label} style={{ marginBottom: 8 }}>
+                  <Text style={{ fontSize: 7.8, color: "#94a3b8", textTransform: "uppercase" }}>{label}</Text>
+                  <Text style={{ color: "#ffffff" }}>{value}</Text>
+                </View>
+              ))}
+            </View>
+
+            <View style={{ marginTop: 22 }}>
+              <Text style={{ fontSize: 9.5, fontWeight: 700, textTransform: "uppercase", borderBottom: "1px solid #2f5b54", paddingBottom: 4, marginBottom: 8 }}>Languages</Text>
+              {languages.slice(0, 4).map((item) => (
+                <Text key={item.id} style={{ color: "#ffffff", marginBottom: 4 }}>{item.name} - {item.proficiency}</Text>
+              ))}
+            </View>
+
+            <View style={{ marginTop: 22 }}>
+              <Text style={{ fontSize: 9.5, fontWeight: 700, textTransform: "uppercase", borderBottom: "1px solid #2f5b54", paddingBottom: 4, marginBottom: 8 }}>Core Skills</Text>
+              {(data.skills.length ? data.skills : ["Customer Service", "Operations", "MS Office", "Communication"]).slice(0, 10).map((skill) => (
+                <Text key={skill} style={{ color: "#ffffff", marginBottom: 4 }}>- {skill}</Text>
+              ))}
+            </View>
+          </View>
+
+          <View style={{ flex: 1, paddingHorizontal: 28, paddingVertical: 30 }}>
+            <View style={{ borderBottom: `1px solid ${accent}`, paddingBottom: 14 }}>
+              <Text style={{ color: accent, fontSize: 11, fontWeight: 700, textTransform: "uppercase" }}>{data.personalInfo.headline || "Target Role"}</Text>
+              <Text style={{ marginTop: 8, fontSize: 9.8, lineHeight: 1.45, color: getPdfTextColor(data) }}>{data.summary || "A concise UAE-ready professional profile will appear here."}</Text>
+            </View>
+
+            <View style={{ marginTop: 18 }}>
+              <Text style={[styles.heading, { color: getPdfHeadingColor(data), borderBottom: "1px solid #cbd5e1" }]}>UAE / GCC Experience</Text>
+              {experience.slice(0, 3).map((item) => (
+                <View key={item.id} style={{ marginTop: 8, paddingLeft: 10, borderLeft: `2px solid ${accent}` }}>
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+                    <View>
+                      <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.role || "Role"}</Text>
+                      <Text style={{ color: "#64748b", marginTop: 2 }}>{[item.company || "Company", item.location].filter(Boolean).join(" | ")}</Text>
+                    </View>
+                    <Text style={{ color: "#64748b", fontSize: 8 }}>
+                      {[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" - ")}
+                    </Text>
+                  </View>
+                  {item.bullets.filter(Boolean).slice(0, 2).map((bullet) => (
+                    <Text key={bullet} style={[styles.bullet, { color: getPdfTextColor(data) }]}>- {bullet}</Text>
+                  ))}
+                </View>
+              ))}
+            </View>
+
+            <View style={{ marginTop: 16, flexDirection: "row", gap: 18 }}>
+              <View style={{ width: "50%" }}>
+                <Education data={data} />
+                <PersonalDetails data={data} />
+              </View>
+              <View style={{ width: "50%" }}>
+                <Certifications data={data} />
+                <Signature data={data} />
+              </View>
+            </View>
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
 function PdfCircleLabel({
   label,
   accent,
@@ -1757,6 +1866,10 @@ export function ResumePdfDocument({
 
   if (layout === "premium-taylor-teal") {
     return <PremiumTaylorPdf data={data} variant="teal" />;
+  }
+
+  if (layout === "uae-gulf") {
+    return <UaeGulfResume data={data} />;
   }
 
   if (layout === "executive") {

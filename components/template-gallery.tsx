@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Download, Eye, Grid3X3, Layers3, List, Search, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ResumePreview } from "@/components/resume-preview";
 import { johnDoeResumeData } from "@/lib/sample-resume";
 import { getLayoutForTemplate } from "@/lib/template-layout";
@@ -20,6 +21,7 @@ const categoryOptions = [
   "Compact",
   "Corporate",
   "Executive",
+  "UAE",
   "DOCX",
   "3D"
 ] as const;
@@ -31,6 +33,7 @@ type SortMode = "featured" | "name" | "free" | "premium" | "layout";
 function getTemplateCategory(template: TemplateSummary) {
   const layout = getLayoutForTemplate(template.slug);
 
+  if (layout === "uae-gulf") return "UAE";
   if (layout.startsWith("docx-")) return "DOCX";
   if (layout === "3d-template") return "3D";
   return layout.charAt(0).toUpperCase() + layout.slice(1);
@@ -74,10 +77,11 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
   }, [category, query, sortMode, templates]);
 
   const visibleTemplates = filteredTemplates.slice(0, visibleCount);
-  const selectedTemplate = useMemo(
-    () => templates.find((template) => template.id === selectedId) ?? visibleTemplates[0] ?? templates[0],
-    [selectedId, templates, visibleTemplates]
-  );
+  const selectedTemplate = useMemo(() => {
+    const selected = templates.find((template) => template.id === selectedId);
+    if (selected && filteredTemplates.some((template) => template.id === selected.id)) return selected;
+    return visibleTemplates[0] ?? templates[0];
+  }, [filteredTemplates, selectedId, templates, visibleTemplates]);
   const selectedLayout = getLayoutForTemplate(selectedTemplate?.slug);
   const totalPages = Math.max(1, Math.ceil(filteredTemplates.length / pageSize));
   const currentPage = Math.max(1, Math.ceil(Math.min(visibleCount, filteredTemplates.length || 1) / pageSize));
@@ -127,14 +131,14 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
           <label className="relative block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <span className="sr-only">Search templates</span>
-            <input
+            <Input
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
                 setVisibleCount(pageSize);
               }}
               placeholder="Search templates"
-              className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring"
+              className="pl-9"
             />
           </label>
 
@@ -181,17 +185,15 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
 
         <div className="mt-4 flex flex-wrap gap-2">
           {categoryOptions.map((item) => (
-            <button
+            <Button
               key={item}
               type="button"
               onClick={() => updateCategory(item)}
-              className={cn(
-                "rounded-md border px-3 py-1.5 text-sm font-medium transition hover:border-primary/50 hover:text-primary",
-                category === item ? "border-primary bg-primary text-primary-foreground hover:text-primary-foreground" : "bg-background"
-              )}
+              variant={category === item ? "default" : "outline"}
+              size="sm"
             >
               {item}
-            </button>
+            </Button>
           ))}
         </div>
       </div>

@@ -20,9 +20,10 @@ export function getLayoutForTemplate(slug?: string | null): ResumeLayout {
     case "executive-profile":
     case "apex":
     case "premium-apex":
-    case "uae-gulf-cv":
     case "board-executive-cv":
       return "executive";
+    case "uae-gulf-cv":
+      return "uae-gulf";
     case "minimalist-resume-template":
     case "ats-plain-one-page":
       return "docx-minimalist";

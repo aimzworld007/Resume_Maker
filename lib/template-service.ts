@@ -9,6 +9,7 @@ const preferredTemplateByLayout = new Map([
   ["compact", "compact"],
   ["corporate", "corporate"],
   ["executive", "executive"],
+  ["uae-gulf", "uae-gulf-cv"],
   ["docx-minimalist", "minimalist-resume-template"],
   ["docx-executive", "executive-resume"],
   ["docx-professional", "professional-cv-template"],
