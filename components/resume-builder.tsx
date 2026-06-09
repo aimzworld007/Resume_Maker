@@ -147,11 +147,11 @@ const importOptions = [
 type ImportSource = (typeof importOptions)[number]["id"];
 
 const builderSteps = [
+  { id: "template", title: "Template", icon: LayoutTemplate, optional: false },
   { id: "start", title: "Start", icon: FileUp, optional: false },
   { id: "profile", title: "Details", icon: PencilLine, optional: false },
   { id: "experience", title: "Experience", icon: FileText, optional: true },
   { id: "education", title: "Education & Extras", icon: ListPlus, optional: true },
-  { id: "template", title: "Template", icon: LayoutTemplate, optional: false },
   { id: "customize", title: "Customize", icon: Palette, optional: true },
   { id: "review", title: "Review", icon: BarChart3, optional: false }
 ] as const;
@@ -409,10 +409,13 @@ export function ResumeBuilder({
 }) {
   const router = useRouter();
   const normalizedInitialData = normalizeResumeData(initialValues.data as ResumeData);
+  const initialSelectedTemplateId = initialTemplateId ?? initialValues.templateId ?? templates[0]?.id;
   const [message, setMessage] = useState("");
   const [aiFieldError, setAiFieldError] = useState("");
   const [aiFieldPending, setAiFieldPending] = useState("");
-  const [currentStep, setCurrentStep] = useState<BuilderStepId>(() => (isBuilderStepId(initialStep) ? initialStep : "start"));
+  const [currentStep, setCurrentStep] = useState<BuilderStepId>(() =>
+    isBuilderStepId(initialStep) ? initialStep : resumeId || saveMode === "profile" ? "profile" : "template"
+  );
   const [startingPoint, setStartingPoint] = useState<StartingPoint | null>(null);
   const [selectedProfessionId, setSelectedProfessionId] = useState("");
   const [photoCropSource, setPhotoCropSource] = useState("");
@@ -424,7 +427,7 @@ export function ResumeBuilder({
   const [importSource, setImportSource] = useState<ImportSource | null>(null);
   const [importError, setImportError] = useState("");
   const [layout, setLayout] = useState<ResumeLayout>(() => {
-    const template = templates.find((item) => item.id === (initialTemplateId ?? initialValues.templateId));
+    const template = templates.find((item) => item.id === initialSelectedTemplateId);
     return initialValues.layout ?? getLayoutForTemplate(template?.slug);
   });
   const localDraftIdRef = useRef<string | null>(null);
@@ -436,7 +439,7 @@ export function ResumeBuilder({
   const [isPending, startTransition] = useTransition();
   const defaultValues = {
     ...initialValues,
-    templateId: initialTemplateId ?? initialValues.templateId,
+    templateId: initialSelectedTemplateId,
     layout: initialValues.layout ?? layout,
     data: normalizedInitialData
   };
@@ -472,6 +475,7 @@ export function ResumeBuilder({
     templates.find((template) => getLayoutForTemplate(template.slug) === layout)?.id ??
     templates[0]?.id ??
     "";
+  const selectedTemplate = templates.find((template) => template.id === selectedTemplateId);
 
   const saveCurrentLocalDraft = useCallback(() => {
     if (saveMode === "profile" || !runtimeConfig.features.guestDrafts) return null;
@@ -1347,7 +1351,7 @@ export function ResumeBuilder({
               <p className="text-sm font-semibold">
                 Step {currentStepIndex + 1} of {builderSteps.length}: {activeStep.title}
               </p>
-              <p className="text-xs text-muted-foreground">Start, details/photo, experience, education/extras, template, customize, review/download.</p>
+              <p className="text-xs text-muted-foreground">Template, import or preset, details/photo, experience, education/extras, customize, review/download.</p>
             </div>
             <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
               {progressPercentage}% complete
@@ -1411,9 +1415,13 @@ export function ResumeBuilder({
           <>
         <Card>
           <CardHeader>
-            <CardTitle>Choose Starting Point</CardTitle>
+            <CardTitle>Choose How to Fill It</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="rounded-md border bg-secondary/50 p-3">
+              <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">Selected Template</p>
+              <p className="mt-1 text-sm font-semibold">{selectedTemplate?.name ?? "Resume template"}</p>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <button
                 type="button"

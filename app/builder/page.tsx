@@ -45,7 +45,7 @@ export default async function BuilderPage({
           <div>
             <h1 className="text-3xl font-bold">Resume Builder</h1>
             <p className="mt-2 text-muted-foreground">
-              Start by importing an existing CV or choosing a profession preset, then review details, pick a template, customize, and download.
+              Choose a resume template first, then import an existing CV or use a profession preset, review your details, customize, and download.
             </p>
           </div>
         </div>
