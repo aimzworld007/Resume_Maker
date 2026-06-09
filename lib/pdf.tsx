@@ -136,6 +136,64 @@ function getPdfContactItems(data: ResumeData) {
   ].filter(Boolean) as string[];
 }
 
+function getPdfLanguageScore(proficiency?: string) {
+  const value = proficiency?.toLowerCase() ?? "";
+
+  if (value.includes("native") || value.includes("bilingual") || value.includes("mother")) return 5;
+  if (value.includes("fluent") || value.includes("advanced")) return 4;
+  if (value.includes("professional") || value.includes("working") || value.includes("business")) return 3;
+  if (value.includes("conversation") || value.includes("intermediate")) return 2;
+  if (value.includes("basic") || value.includes("beginner") || value.includes("elementary")) return 1;
+
+  return proficiency ? 3 : 0;
+}
+
+function PdfLanguageList({
+  data,
+  languages,
+  inverse = false,
+  compact = false
+}: {
+  data: ResumeData;
+  languages?: ResumeData["languages"];
+  inverse?: boolean;
+  compact?: boolean;
+}) {
+  const items = (languages ?? data.languages).filter((item) => item.name || item.proficiency);
+  const accent = getPdfAccent(data);
+  const textColor = inverse ? "#e5e7eb" : getPdfTextColor(data);
+  const mutedColor = inverse ? "#cbd5e1" : "#64748b";
+  const trackColor = inverse ? "#ffffff40" : "#e2e8f0";
+  const fillColor = inverse ? "#ffffff" : accent;
+
+  if (!items.length) return null;
+
+  return (
+    <View>
+      {items.map((item) => {
+        const score = getPdfLanguageScore(item.proficiency);
+
+        return (
+          <View key={item.id} style={{ marginBottom: compact ? 4 : 6 }}>
+            <View style={styles.languageRow}>
+              <Text style={[styles.languageName, { color: textColor }]}>{item.name || "Language"}</Text>
+              {item.proficiency ? <Text style={[styles.languageLevel, { color: mutedColor }]}>{item.proficiency}</Text> : null}
+            </View>
+            <View style={styles.languageBarRow}>
+              {Array.from({ length: 5 }).map((_, index) => (
+                <View
+                  key={index}
+                  style={[styles.languageBar, { backgroundColor: index < score ? fillColor : trackColor }]}
+                />
+              ))}
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   page: {
     padding: 28,
@@ -157,6 +215,28 @@ const styles = StyleSheet.create({
   contact: {
     color: "#4b5563",
     marginBottom: 10
+  },
+  languageRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 6,
+    marginBottom: 2
+  },
+  languageName: {
+    fontSize: 8.8,
+    fontWeight: 700
+  },
+  languageLevel: {
+    fontSize: 7.6
+  },
+  languageBarRow: {
+    flexDirection: "row",
+    gap: 2
+  },
+  languageBar: {
+    height: 2,
+    flexGrow: 1,
+    borderRadius: 2
   },
   photo: {
     width: 48,
@@ -741,9 +821,7 @@ function Languages({ data }: { data: ResumeData }) {
 
   return (
     <Section title="Languages" data={data}>
-      <Text style={[styles.skills, { color: getPdfTextColor(data) }]}>
-        {data.languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}
-      </Text>
+      <PdfLanguageList data={data} compact />
     </Section>
   );
 }
@@ -936,9 +1014,7 @@ function OnePageSidebar({
       ) : null}
       {languages.length ? (
         <OnePageSection title="Languages" data={data} inverse={inverse}>
-          <Text style={{ color: inverse ? "#e5e7eb" : getPdfTextColor(data) }}>
-            {languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}
-          </Text>
+          <PdfLanguageList data={data} languages={languages} inverse={inverse} compact />
         </OnePageSection>
       ) : null}
       {data.hobbies?.length && !compact ? (
@@ -1314,7 +1390,7 @@ function CorporateResume({ data }: { data: ResumeData }) {
 
           {isSidebar("languages") && data.languages.length ? (
             <CorporateSideSection title="Languages">
-              <Text style={styles.corporateSideText}>{data.languages.map((item) => item.name).join(" | ")}</Text>
+              <PdfLanguageList data={data} inverse compact />
             </CorporateSideSection>
           ) : null}
 
@@ -1741,7 +1817,12 @@ function PremiumTaylorPdf({ data, variant }: { data: ResumeData; variant: "mono"
     { id: "ref-1", name: "DARWIN B. MAGANA", relation: "2813 Shobe Lane Mancos, CO.", contact: "Tel: +1-970-533-3393" },
     { id: "ref-2", name: "ROBERT J. BELVIN", relation: "2119 Fairfax Drive Newark, NJ.", contact: "Tel: +1-908-987-5103" }
   ]).slice(0, 2);
-  const languages = (data.languages.length ? data.languages.map((item) => item.name.toUpperCase()) : ["ENGLISH", "SPANISH", "FRENCH", "GERMAN"]).slice(0, 4);
+  const languages = (data.languages.length ? data.languages : [
+    { id: "lang-en", name: "ENGLISH", proficiency: "Fluent" },
+    { id: "lang-es", name: "SPANISH", proficiency: "Professional working" },
+    { id: "lang-fr", name: "FRENCH", proficiency: "Conversational" },
+    { id: "lang-de", name: "GERMAN", proficiency: "Basic" }
+  ]).slice(0, 4);
   const hobbies = (data.hobbies.length ? data.hobbies.map((item) => item.toUpperCase()) : ["READING BOOKS", "TRAVELING", "PLAYING CHESS"]).slice(0, 3);
   const pagePadding = teal ? 18 : 0;
 
@@ -1807,8 +1888,8 @@ function PremiumTaylorPdf({ data, variant }: { data: ResumeData; variant: "mono"
             <View style={{ flexDirection: "row", gap: 28 }}>
               <View style={{ width: 160 }}>
                 <PremiumMainHeading label="L" title="LANGUAGE" accent={accent} />
-                <View style={{ marginTop: 18, flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-                  {languages.map((item) => <Text key={item} style={{ width: 70, fontSize: 10, fontWeight: 700 }}><Text style={{ color: teal ? accent : "#303030" }}>•</Text> {item}</Text>)}
+                <View style={{ marginTop: 18 }}>
+                  <PdfLanguageList data={data} languages={languages} compact />
                 </View>
               </View>
               <View style={{ width: 150 }}>

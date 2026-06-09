@@ -330,7 +330,14 @@ const languageOptions = [
   "German"
 ];
 
-const languageProficiencyOptions = ["Native", "Conversational", "Professional", "Basic", "Fluent"];
+const languageProficiencyOptions = [
+  "Native / Bilingual",
+  "Fluent",
+  "Professional working",
+  "Conversational",
+  "Basic",
+  "Beginner"
+];
 
 const skillPresetGroups = [
   { id: "general", title: "General Professional", skills: ["Communication", "Teamwork", "Problem Solving", "Time Management"] },
@@ -2152,7 +2159,7 @@ export function ResumeBuilder({
                   const language = event.target.value;
                   const exists = form.getValues("data.languages").some((item) => item.name.toLowerCase() === language.toLowerCase());
                   if (language && !exists) {
-                    languageFields.append({ id: uid("lang"), name: language, proficiency: "Professional" });
+                    languageFields.append({ id: uid("lang"), name: language, proficiency: "Professional working" });
                   }
                   event.currentTarget.value = "";
                 }}
@@ -2162,7 +2169,7 @@ export function ResumeBuilder({
                   <option key={language} value={language}>{language}</option>
                 ))}
               </select>
-              <p className="text-xs text-muted-foreground">Optional. Added languages start at Professional level and can be changed below.</p>
+              <p className="text-xs text-muted-foreground">Optional. Added languages start at professional working level and can be changed below.</p>
             </div>
             {languageFields.fields.map((field, index) => (
               <div key={field.id} className="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_1fr_auto]">
@@ -2203,6 +2210,7 @@ export function ResumeBuilder({
                     {...form.register(`data.languages.${index}.proficiency`)}
                   />
                   <FieldError path={`data.languages.${index}.proficiency` as FieldPath<ResumeFormInput>} />
+                  <p className="text-xs text-muted-foreground">Use a hiring-friendly level such as Fluent, Professional working, or Conversational.</p>
                 </div>
                 <Button type="button" variant="ghost" size="sm" onClick={() => languageFields.remove(index)}>
                   Remove

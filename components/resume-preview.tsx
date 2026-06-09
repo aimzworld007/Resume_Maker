@@ -195,6 +195,87 @@ function ContactItems({
   );
 }
 
+function getLanguageLevelScore(proficiency?: string) {
+  const value = proficiency?.toLowerCase() ?? "";
+
+  if (value.includes("native") || value.includes("bilingual") || value.includes("mother")) return 5;
+  if (value.includes("fluent") || value.includes("advanced")) return 4;
+  if (value.includes("professional") || value.includes("working") || value.includes("business")) return 3;
+  if (value.includes("conversation") || value.includes("intermediate")) return 2;
+  if (value.includes("basic") || value.includes("beginner") || value.includes("elementary")) return 1;
+
+  return proficiency ? 3 : 0;
+}
+
+function formatLanguageLabel(item: ResumeData["languages"][number]) {
+  return [item.name, item.proficiency].filter(Boolean).join(" - ");
+}
+
+function SmartLanguageList({
+  data,
+  languages,
+  inverse = false,
+  compact = false,
+  bars = true
+}: {
+  data: ResumeData;
+  languages?: ResumeData["languages"];
+  inverse?: boolean;
+  compact?: boolean;
+  bars?: boolean;
+}) {
+  const items = (languages ?? data.languages).filter((item) => item.name || item.proficiency);
+  const accent = getAccentColor(data);
+
+  if (!items.length) return null;
+
+  if (!bars) {
+    return (
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((item) => (
+          <span
+            key={item.id}
+            className={cn(
+              "rounded-sm px-1.5 py-0.5 text-[10px] font-medium",
+              inverse ? "bg-white/15 text-white" : "bg-slate-100 text-slate-700"
+            )}
+          >
+            {formatLanguageLabel(item)}
+          </span>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className={cn(compact ? "space-y-1.5" : "space-y-2")}>
+      {items.map((item) => {
+        const score = getLanguageLevelScore(item.proficiency);
+
+        return (
+          <div key={item.id}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate font-semibold">{item.name || "Language"}</span>
+              {item.proficiency ? (
+                <span className={cn("shrink-0 text-[10px]", inverse ? "text-white/60" : "text-slate-500")}>{item.proficiency}</span>
+              ) : null}
+            </div>
+            <div className={cn("mt-1 grid grid-cols-5 gap-1", compact && "gap-0.5")}>
+              {Array.from({ length: 5 }).map((_, index) => (
+                <span
+                  key={index}
+                  className={cn("h-1 rounded-full", inverse ? "bg-white/20" : "bg-slate-200")}
+                  style={index < score ? { backgroundColor: inverse ? "#ffffff" : accent } : undefined}
+                />
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function SignatureBlock({ data, inverse = false }: { data: ResumeData; inverse?: boolean }) {
   const signatureImage = data.customization?.signatureImage;
   const signatureText = data.customization?.signatureText;
@@ -589,7 +670,7 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
       {CoreSidebarContent}
       {isSidebar("languages") && languages.length ? (
         <DocxOnePageSection data={data} title="Languages" icon={Languages} inverse={isDarkSidebar} tight>
-          <p>{languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}</p>
+          <SmartLanguageList data={data} languages={languages} inverse={isDarkSidebar} compact />
         </DocxOnePageSection>
       ) : null}
       {isSidebar("hobbies") && data.hobbies?.length ? (
@@ -652,7 +733,7 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
         </header>
         <div className="grid gap-5 pt-3 sm:grid-cols-[1fr_210px]">
           <main>{Summary}{CoreMainContent}{promoteSidebarSections ? CoreSidebarContent : null}{Experience}{MainExtras}</main>
-          <aside>{promoteSidebarSections ? null : CoreSidebarContent}{isSidebar("languages") && languages.length ? <DocxOnePageSection data={data} title="Languages" icon={Languages} tight><p>{languages.map((item) => item.name).join(" | ")}</p></DocxOnePageSection> : null}{isSidebar("hobbies") && data.hobbies?.length && !compactMode ? <DocxOnePageSection data={data} title="Hobbies" icon={Heart} tight><p>{data.hobbies.join(" | ")}</p></DocxOnePageSection> : null}{isSidebar("signature") ? <SignatureBlock data={data} /> : null}</aside>
+          <aside>{promoteSidebarSections ? null : CoreSidebarContent}{isSidebar("languages") && languages.length ? <DocxOnePageSection data={data} title="Languages" icon={Languages} tight><SmartLanguageList data={data} languages={languages} compact /></DocxOnePageSection> : null}{isSidebar("hobbies") && data.hobbies?.length && !compactMode ? <DocxOnePageSection data={data} title="Hobbies" icon={Heart} tight><p>{data.hobbies.join(" | ")}</p></DocxOnePageSection> : null}{isSidebar("signature") ? <SignatureBlock data={data} /> : null}</aside>
         </div>
       </article>
     );
@@ -681,7 +762,7 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
             </DocxOnePageSection>
             {languages.length ? (
               <DocxOnePageSection data={data} title="Languages" icon={Languages} inverse={isDarkSidebar} tight>
-                <p>{languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}</p>
+                <SmartLanguageList data={data} languages={languages} inverse={isDarkSidebar} compact />
               </DocxOnePageSection>
             ) : null}
             <SignatureBlock data={data} inverse={isDarkSidebar} />
@@ -1068,7 +1149,12 @@ function PremiumTaylorPreview({ data, variant }: { data: ResumeData; variant: "m
     { id: "ref-1", name: "DARWIN B. MAGANA", relation: "2813 Shobe Lane Mancos, CO.", contact: "Tel: +1-970-533-3393" },
     { id: "ref-2", name: "ROBERT J. BELVIN", relation: "2119 Fairfax Drive Newark, NJ.", contact: "Tel: +1-908-987-5103" }
   ]).slice(0, 2);
-  const languages = (data.languages.length ? data.languages.map((item) => item.name) : ["ENGLISH", "SPANISH", "FRENCH", "GERMAN"]).slice(0, 4);
+  const languages = (data.languages.length ? data.languages : [
+    { id: "lang-en", name: "ENGLISH", proficiency: "Fluent" },
+    { id: "lang-es", name: "SPANISH", proficiency: "Professional working" },
+    { id: "lang-fr", name: "FRENCH", proficiency: "Conversational" },
+    { id: "lang-de", name: "GERMAN", proficiency: "Basic" }
+  ]).slice(0, 4);
   const hobbies = (data.hobbies.length ? data.hobbies : ["READING BOOKS", "TRAVELING", "PLAYING CHESS"]).slice(0, 3);
 
   return (
@@ -1160,9 +1246,7 @@ function PremiumTaylorPreview({ data, variant }: { data: ResumeData; variant: "m
           <section className="grid grid-cols-2 gap-10">
             <div>
               <h2 className="mb-5 flex items-center gap-4 text-[22px] font-extrabold uppercase"><PremiumCircleIcon icon={Languages} accent={accent} />LANGUAGE</h2>
-              <div className="grid grid-cols-2 gap-3 text-[12px] font-bold">
-                {languages.map((item) => <p key={item}><span style={{ color: accent }}>●</span> {item}</p>)}
-              </div>
+              <SmartLanguageList data={data} languages={languages} compact />
             </div>
             <div>
               <h2 className="mb-5 flex items-center gap-4 text-[22px] font-extrabold uppercase"><PremiumCircleIcon icon={Heart} accent={accent} />HOBBIES</h2>
@@ -1229,12 +1313,7 @@ function UaeGulfPreview({ data }: { data: ResumeData }) {
         <section className="mt-7">
           <SectionHeading data={data} title="Languages" icon={Languages} inverse className="border-b border-white/20 pb-2" />
           <div className="mt-3 space-y-2 text-[12px] text-white/85">
-            {languages.slice(0, 4).map((item) => (
-              <p key={item.id} className="flex justify-between gap-3">
-                <span>{item.name}</span>
-                <span className="text-white/55">{item.proficiency}</span>
-              </p>
-            ))}
+            <SmartLanguageList data={data} languages={languages.slice(0, 4)} inverse compact />
           </div>
         </section>
 
@@ -1391,9 +1470,9 @@ export function ResumePreview({
             {isSidebar("languages") && data.languages.length ? (
               <div>
                 <SectionHeading data={data} title="Languages" icon={Languages} />
-                <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
-                  {data.languages.map((item) => `${item.name} (${item.proficiency})`).join(" | ")}
-                </p>
+                <div className="mt-2 text-sm text-slate-700" style={{ color: getTextColor(data) }}>
+                  <SmartLanguageList data={data} compact />
+                </div>
               </div>
             ) : null}
           </aside>
@@ -1446,7 +1525,7 @@ export function ResumePreview({
 
           {isSidebar("languages") && data.languages.length ? (
             <CorporateSidebarSection data={data} title="Languages" icon={Languages}>
-              <p>{data.languages.map((item) => item.name).join(" | ")}</p>
+              <SmartLanguageList data={data} inverse compact />
             </CorporateSidebarSection>
           ) : null}
 
