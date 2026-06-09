@@ -1836,16 +1836,6 @@ export function ResumeBuilder({
             </div>
           </CardContent>
         </Card>
-
-        <AiEnhancementPanel
-          data={data as ResumeData}
-          targetRole={form.watch("data.personalInfo.headline")}
-          onApplySection={applyAiSection}
-          onApplySkills={applyAiSkills}
-          onApplyBullets={applyAiBullets}
-          onApplyResume={applyAiData}
-          onApplyLayout={applyAiLayout}
-        />
           </>
         ) : null}
 

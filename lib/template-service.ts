@@ -14,11 +14,9 @@ const preferredTemplateByLayout = new Map([
   ["docx-executive", "executive-resume"],
   ["docx-professional", "professional-cv-template"],
   ["docx-elon", "elon-musk-resume"],
-  ["docx-fresher", "freshers-resume-template"],
   ["docx-modern", "modern-resume-template"],
   ["docx-pro", "pro-resume-template"],
   ["3d-template", "3d-template"],
-  ["premium-baxter", "premium-baxter-timeline"],
   ["premium-taylor-mono", "premium-taylor-mono"],
   ["premium-taylor-teal", "premium-taylor-teal"]
 ]);
@@ -29,6 +27,8 @@ const retiredTemplateSlugs = new Set([
   "freshers-resume-template",
   "modern-resume-template",
   "pro-resume-template",
+  "premium-baxter-timeline",
+  "student-fresher-cv",
   "premium-taylor-mono"
 ]);
 
