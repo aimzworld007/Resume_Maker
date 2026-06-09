@@ -28,6 +28,7 @@ const retiredTemplateSlugs = new Set([
   "elon-musk-resume",
   "freshers-resume-template",
   "modern-resume-template",
+  "pro-resume-template",
   "premium-taylor-mono"
 ]);
 
