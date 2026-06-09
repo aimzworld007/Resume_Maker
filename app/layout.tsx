@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Space_Mono } from "next/font/google";
+import { Roboto } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
-const spaceMono = Space_Mono({
+const roboto = Roboto({
   subsets: ["latin"],
-  weight: ["400", "700"]
+  weight: ["300", "400", "500", "700", "900"]
 });
 const googleAnalyticsId = "G-JN83Y148G8";
 
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={spaceMono.className}>
+      <body className={roboto.className}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
         </ThemeProvider>
