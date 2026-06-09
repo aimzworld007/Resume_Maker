@@ -6,7 +6,7 @@ export const defaultTemplates = [
   ["compact", "Compact", "Dense layout for experienced professionals.", "FREE"],
   ["corporate", "Corporate", "Two-column professional layout with a dark sidebar.", "FREE"],
   ["executive", "Executive", "Polished layout for leadership roles.", "FREE"],
-  ["uae-gulf-cv", "UAE Gulf CV", "UAE-ready CV with visa, license, nationality, languages, and polished Gulf hiring details.", "FREE"],
+  ["uae-gulf-cv", "UAE CV", "CV with visa, license, nationality, languages, and polished hiring details.", "FREE"],
   ["minimalist-resume-template", "Minimalist Resume Template", "A4 one-page minimalist DOCX-inspired layout.", "FREE"],
   ["professional-cv-template", "Professional CV Template", "A4 one-page professional CV layout.", "FREE"],
   ["3d-template", "3D Template", "A4 one-page 3D ribbon CV inspired by the supplied reference.", "FREE"],

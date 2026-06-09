@@ -1482,7 +1482,7 @@ function UaeGulfResume({ data }: { data: ResumeData }) {
           <View style={{ width: 196, backgroundColor: "#0b2f2a", color: "#ffffff", paddingTop: 28, paddingHorizontal: 20, paddingBottom: 24 }}>
             <View style={{ height: 4, backgroundColor: accent, marginHorizontal: -20, marginTop: -28, marginBottom: 24 }} />
             {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={{ width: 58, height: 58, borderRadius: 8, objectFit: "cover", marginBottom: 10 }} /> : null}
-            <Text style={{ fontSize: 7.8, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", marginBottom: 5 }}>UAE ready CV</Text>
+            <Text style={{ fontSize: 7.8, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", marginBottom: 5 }}>CV</Text>
             <Text style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.05, textTransform: "uppercase", color: "#ffffff" }}>{data.personalInfo.fullName || "Candidate Name"}</Text>
 
             <View style={{ marginTop: 24 }}>
@@ -1493,7 +1493,7 @@ function UaeGulfResume({ data }: { data: ResumeData }) {
             </View>
 
             <View style={{ marginTop: 22 }}>
-              <Text style={{ fontSize: 9.5, fontWeight: 700, textTransform: "uppercase", borderBottom: "1px solid #2f5b54", paddingBottom: 4, marginBottom: 8 }}>Gulf Details</Text>
+              <Text style={{ fontSize: 9.5, fontWeight: 700, textTransform: "uppercase", borderBottom: "1px solid #2f5b54", paddingBottom: 4, marginBottom: 8 }}>Details</Text>
               {(details.length ? details : [["Nationality", "Add nationality"], ["Visa status", "Add visa status"], ["Driving license", "UAE / GCC license"]]).map(([label, value]) => (
                 <View key={label} style={{ marginBottom: 8 }}>
                   <Text style={{ fontSize: 7.8, color: "#94a3b8", textTransform: "uppercase" }}>{label}</Text>

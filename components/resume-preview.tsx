@@ -1202,7 +1202,7 @@ function UaeGulfPreview({ data }: { data: ResumeData }) {
             </div>
           ) : null}
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-normal text-white/60">UAE ready CV</p>
+            <p className="text-[10px] font-semibold uppercase tracking-normal text-white/60">CV</p>
             <h1 className="mt-1 text-[24px] font-bold uppercase leading-none">{data.personalInfo.fullName || "Candidate Name"}</h1>
           </div>
         </div>
@@ -1215,7 +1215,7 @@ function UaeGulfPreview({ data }: { data: ResumeData }) {
         </section>
 
         <section className="mt-7">
-          <SectionHeading data={data} title="Gulf Details" icon={UserRound} inverse className="border-b border-white/20 pb-2" />
+          <SectionHeading data={data} title="Details" icon={UserRound} inverse className="border-b border-white/20 pb-2" />
           <div className="mt-3 space-y-2 text-[12px] leading-5 text-white/85">
             {(details.length ? details : [["Nationality", "Add nationality"], ["Visa status", "Add visa status"], ["Driving license", "UAE / GCC license"]]).map(([label, value]) => (
               <p key={label}>
