@@ -38,6 +38,27 @@ export type ResumeData = {
     drivingLicense?: string;
     passportNo?: string;
   };
+  politicalProfile?: {
+    fathersName?: string;
+    mothersName?: string;
+    district?: string;
+    upazila?: string;
+    union?: string;
+    postOffice?: string;
+    village?: string;
+    presentAddress?: string;
+    partyOrOrganisation?: string;
+    constituency?: string;
+    currentPosition?: string;
+    personalStatement?: string;
+    activities: Array<{
+      id: string;
+      title: string;
+      organisation?: string;
+      period?: string;
+      description?: string;
+    }>;
+  };
   summary: string;
   experience: Array<{
     id: string;
@@ -141,6 +162,7 @@ export const emptyResumeData: ResumeData = {
     signatureSize: "small"
   },
   personalDetails: {},
+  politicalProfile: { activities: [] },
   summary: "",
   experience: [],
   education: [],

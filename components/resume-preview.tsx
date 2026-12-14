@@ -1384,6 +1384,40 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
   const navy = "#12284b";
   const gold = "#c9a227";
   const red = "#b42318";
+  const political = data.politicalProfile ?? { activities: [] };
+  const identityDetails = [
+    political.fathersName && ["Father's Name", political.fathersName],
+    political.mothersName && ["Mother's Name", political.mothersName],
+    political.district && ["District", political.district],
+    political.upazila && ["Upazila", political.upazila],
+    political.union && ["Union", political.union],
+    political.postOffice && ["Post Office", political.postOffice],
+    political.village && ["Village", political.village],
+    political.presentAddress && ["Present Address", political.presentAddress],
+    political.partyOrOrganisation && ["Party / Organisation", political.partyOrOrganisation],
+    political.constituency && ["Constituency", political.constituency],
+    political.currentPosition && ["Current Position", political.currentPosition]
+  ].filter(Boolean) as Array<[string, string]>;
+  const politicalActivities = political.activities?.length
+    ? political.activities
+    : [
+        {
+          id: "activity-1",
+          title: "Founding Member",
+          organisation: "Diaspora / Community Alliance",
+          description: "Add party, alliance, or community organisation roles and leadership responsibilities."
+        },
+        {
+          id: "activity-2",
+          title: "Social Worker & Community Leader",
+          description: "Dedicated to social welfare activities, expatriate rights, and youth leadership development."
+        },
+        {
+          id: "activity-3",
+          title: "Movement Supporter & Activist",
+          description: "Actively supported democratic reform and national change, contributing to a vision for justice and political reform."
+        }
+      ];
   const policyAreas = data.skills.length
     ? data.skills
     : ["Public Policy", "Community Outreach", "Campaign Strategy", "Public Speaking", "Fundraising", "Constituent Services"];
@@ -1433,7 +1467,7 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
               {data.personalInfo.fullName || "Candidate Name"}
             </h1>
             <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-white/85">
-              {data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}
+              {political.currentPosition || data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}
             </p>
             <div className="mt-3">
               <ContactItems data={data} inverse compact />
@@ -1445,15 +1479,16 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
       <div className="grid gap-7 px-9 py-7 sm:grid-cols-[1fr_210px]">
         <main>
           <section>
-            <SectionHeading data={data} title="Public Service Profile" icon={Flag} className="border-b-2 pb-2" />
+            <SectionHeading data={data} title="Personal Statement" icon={Flag} className="border-b-2 pb-2" />
             <p className="mt-3 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
-              {data.summary ||
-                "A trusted public leader committed to transparent governance, community development, and delivering measurable results for constituents."}
+              {political.personalStatement ||
+                data.summary ||
+                "As a socially conscious public leader, I am devoted to advocating for justice, community welfare, and democratic reform. My commitment to grassroots leadership continues to drive my political and social engagement at home and abroad."}
             </p>
           </section>
 
           <section className="mt-6">
-            <SectionHeading data={data} title="Leadership & Public Service" icon={Landmark} className="border-b-2 pb-2" />
+            <SectionHeading data={data} title="Professional Experience" icon={Briefcase} className="border-b-2 pb-2" />
             <div className="mt-3 space-y-4">
               {experience.slice(0, 3).map((item) => (
                 <div key={item.id} className="relative border-l-2 pl-4" style={{ borderColor: gold }}>
@@ -1473,6 +1508,26 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
                       <li key={bullet}>{bullet}</li>
                     ))}
                   </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-6">
+            <SectionHeading data={data} title="Political & Social Activities" icon={Landmark} className="border-b-2 pb-2" />
+            <div className="mt-3 space-y-3">
+              {politicalActivities.slice(0, 5).map((activity) => (
+                <div key={activity.id}>
+                  <div className="flex items-start justify-between gap-4">
+                    <p className="text-sm font-bold text-slate-900">
+                      {activity.title}
+                      {activity.organisation ? <span className="font-semibold" style={{ color: red }}> — {activity.organisation}</span> : null}
+                    </p>
+                    {activity.period ? <p className="shrink-0 text-right text-xs font-semibold text-slate-500">{activity.period}</p> : null}
+                  </div>
+                  {activity.description ? (
+                    <p className="mt-1 text-sm leading-5 text-slate-700" style={{ color: getTextColor(data) }}>{activity.description}</p>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -1498,6 +1553,20 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
         </main>
 
         <aside className="space-y-6 border-slate-200 sm:border-l sm:pl-5">
+          {identityDetails.length ? (
+            <section>
+              <SectionHeading data={data} title="Personal Details" icon={UserRound} />
+              <div className="mt-3 space-y-2 text-xs leading-5">
+                {identityDetails.map(([label, value]) => (
+                  <p key={label}>
+                    <span className="block font-bold uppercase tracking-wide text-slate-500">{label}</span>
+                    <span className="text-sm text-slate-800">{value}</span>
+                  </p>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
           <section>
             <SectionHeading data={data} title="Policy Areas" icon={Flag} />
             <div className="mt-3 flex flex-wrap gap-1.5">
@@ -1509,7 +1578,21 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
             </div>
           </section>
 
-          <EducationBlock data={data} />
+          {data.education.length ? (
+            <div>
+              <SectionHeading data={data} title="Educational Background" icon={GraduationCap} />
+              <div className="mt-2 space-y-2 text-sm">
+                {data.education.map((item) => (
+                  <div key={item.id}>
+                    <p className="font-semibold" style={{ color: getTextColor(data) }}>{item.degree || "Degree"}</p>
+                    <p className="text-slate-600" style={{ color: getTextColor(data) }}>
+                      {[item.school || "School", item.endDate].filter(Boolean).join(" – ")}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <CertificationsBlock data={data} />
 
           {data.languages.length ? (

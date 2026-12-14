@@ -1926,6 +1926,40 @@ function PoliticalResume({ data }: { data: ResumeData }) {
   const navy = "#12284b";
   const gold = "#c9a227";
   const red = "#b42318";
+  const political = data.politicalProfile ?? { activities: [] };
+  const identityDetails = [
+    political.fathersName && ["Father's Name", political.fathersName],
+    political.mothersName && ["Mother's Name", political.mothersName],
+    political.district && ["District", political.district],
+    political.upazila && ["Upazila", political.upazila],
+    political.union && ["Union", political.union],
+    political.postOffice && ["Post Office", political.postOffice],
+    political.village && ["Village", political.village],
+    political.presentAddress && ["Present Address", political.presentAddress],
+    political.partyOrOrganisation && ["Party / Organisation", political.partyOrOrganisation],
+    political.constituency && ["Constituency", political.constituency],
+    political.currentPosition && ["Current Position", political.currentPosition]
+  ].filter(Boolean) as Array<[string, string]>;
+  const politicalActivities = political.activities?.length
+    ? political.activities
+    : [
+        {
+          id: "activity-1",
+          title: "Founding Member",
+          organisation: "Diaspora / Community Alliance",
+          description: "Add party, alliance, or community organisation roles and leadership responsibilities."
+        },
+        {
+          id: "activity-2",
+          title: "Social Worker & Community Leader",
+          description: "Dedicated to social welfare activities, expatriate rights, and youth leadership development."
+        },
+        {
+          id: "activity-3",
+          title: "Movement Supporter & Activist",
+          description: "Actively supported democratic reform and national change, contributing to a vision for justice and political reform."
+        }
+      ];
   const policyAreas = data.skills.length
     ? data.skills
     : ["Public Policy", "Community Outreach", "Campaign Strategy", "Public Speaking", "Fundraising", "Constituent Services"];
@@ -1965,7 +1999,7 @@ function PoliticalResume({ data }: { data: ResumeData }) {
               {data.personalInfo.fullName || "Candidate Name"}
             </Text>
             <Text style={{ marginTop: 6, fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#dbeafe" }}>
-              {data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}
+              {political.currentPosition || data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}
             </Text>
             <Text style={{ marginTop: 8, color: "#e5e7eb" }}>{getPdfContactItems(data).join(" | ")}</Text>
           </View>
@@ -1973,13 +2007,14 @@ function PoliticalResume({ data }: { data: ResumeData }) {
 
         <View style={{ flexDirection: "row", gap: 24, paddingHorizontal: 34, paddingVertical: 24 }}>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}` }]}>Public Service Profile</Text>
+            <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}` }]}>Personal Statement</Text>
             <Text style={{ marginTop: 6, fontSize: 9.6, lineHeight: 1.45 }}>
-              {data.summary ||
-                "A trusted public leader committed to transparent governance, community development, and delivering measurable results for constituents."}
+              {political.personalStatement ||
+                data.summary ||
+                "As a socially conscious public leader, I am devoted to advocating for justice, community welfare, and democratic reform. My commitment to grassroots leadership continues to drive my political and social engagement at home and abroad."}
             </Text>
 
-            <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}`, marginTop: 18 }]}>Leadership &amp; Public Service</Text>
+            <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}`, marginTop: 18 }]}>Professional Experience</Text>
             {experience.slice(0, 3).map((item) => (
               <View key={item.id} style={{ marginTop: 9, paddingLeft: 10, borderLeft: `2px solid ${gold}` }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
@@ -1999,6 +2034,20 @@ function PoliticalResume({ data }: { data: ResumeData }) {
               </View>
             ))}
 
+            <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}`, marginTop: 18 }]}>Political &amp; Social Activities</Text>
+            {politicalActivities.slice(0, 5).map((activity) => (
+              <View key={activity.id} style={{ marginTop: 7 }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+                  <Text style={[styles.rowTitle, { fontWeight: 700, flex: 1 }]}>
+                    {activity.title}
+                    {activity.organisation ? <Text style={{ color: red }}> — {activity.organisation}</Text> : null}
+                  </Text>
+                  {activity.period ? <Text style={{ color: "#64748b", fontSize: 8 }}>{activity.period}</Text> : null}
+                </View>
+                {activity.description ? <Text style={{ marginTop: 2 }}>{activity.description}</Text> : null}
+              </View>
+            ))}
+
             {data.projects.length ? (
               <View>
                 <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}`, marginTop: 18 }]}>Key Initiatives</Text>
@@ -2015,6 +2064,18 @@ function PoliticalResume({ data }: { data: ResumeData }) {
           </View>
 
           <View style={{ width: 168, borderLeft: "1px solid #e2e8f0", paddingLeft: 18 }}>
+            {identityDetails.length ? (
+              <View style={{ marginBottom: 16 }}>
+                <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}` }]}>Personal Details</Text>
+                {identityDetails.map(([label, value]) => (
+                  <View key={label} style={{ marginTop: 6 }}>
+                    <Text style={{ color: "#64748b", fontSize: 7.5, fontWeight: 700, textTransform: "uppercase" }}>{label}</Text>
+                    <Text style={{ marginTop: 1 }}>{value}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
             <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}` }]}>Policy Areas</Text>
             <View style={{ marginTop: 7 }}>
               {policyAreas.slice(0, 10).map((skill) => (
@@ -2024,7 +2085,17 @@ function PoliticalResume({ data }: { data: ResumeData }) {
               ))}
             </View>
 
-            <Education data={data} />
+            {data.education.length ? (
+              <View>
+                <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}`, marginTop: 14 }]}>Educational Background</Text>
+                {data.education.map((item) => (
+                  <View key={item.id} style={{ marginTop: 6 }}>
+                    <Text style={{ fontWeight: 700 }}>{item.degree || "Degree"}</Text>
+                    <Text style={{ color: "#64748b", marginTop: 2 }}>{[item.school || "School", item.endDate].filter(Boolean).join(" – ")}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
             <Certifications data={data} />
             <Languages data={data} />
             <PersonalDetails data={data} />

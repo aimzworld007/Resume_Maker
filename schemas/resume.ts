@@ -76,6 +76,29 @@ export const resumeDataSchema = z.object({
     drivingLicense: z.string().trim().max(120).optional().or(z.literal("")),
     passportNo: z.string().trim().max(80).optional().or(z.literal(""))
   }).optional(),
+  politicalProfile: z.object({
+    fathersName: z.string().trim().max(120).optional().or(z.literal("")),
+    mothersName: z.string().trim().max(120).optional().or(z.literal("")),
+    district: z.string().trim().max(120).optional().or(z.literal("")),
+    upazila: z.string().trim().max(120).optional().or(z.literal("")),
+    union: z.string().trim().max(120).optional().or(z.literal("")),
+    postOffice: z.string().trim().max(120).optional().or(z.literal("")),
+    village: z.string().trim().max(120).optional().or(z.literal("")),
+    presentAddress: z.string().trim().max(240).optional().or(z.literal("")),
+    partyOrOrganisation: z.string().trim().max(160).optional().or(z.literal("")),
+    constituency: z.string().trim().max(160).optional().or(z.literal("")),
+    currentPosition: z.string().trim().max(160).optional().or(z.literal("")),
+    personalStatement: z.string().trim().max(1500).optional().or(z.literal("")),
+    activities: z.array(
+      z.object({
+        id: z.string(),
+        title: z.string().trim().min(1).max(160),
+        organisation: z.string().trim().max(160).optional().or(z.literal("")),
+        period: z.string().trim().max(80).optional().or(z.literal("")),
+        description: z.string().trim().max(600).optional().or(z.literal(""))
+      })
+    ).max(20).default([])
+  }).optional(),
   summary: z.string().trim().min(20).max(1200),
   experience: z.array(
     z.object({
