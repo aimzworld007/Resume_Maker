@@ -55,6 +55,11 @@ import { johnDoeResumeData } from "@/lib/sample-resume";
 import professionPresets from "@/lib/profession-presets.json";
 import { useLanguage, type TranslationKey } from "@/lib/i18n";
 
+function BuilderLoadingText({ messageKey }: { messageKey: TranslationKey }) {
+  const { t } = useLanguage();
+  return <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">{t(messageKey)}</p>;
+}
+
 const AtsPanel = dynamic(() => import("@/components/ats-panel").then((mod) => mod.AtsPanel), {
   ssr: false,
   loading: () => <BuilderLoadingText messageKey="builder.loadingAts" />
