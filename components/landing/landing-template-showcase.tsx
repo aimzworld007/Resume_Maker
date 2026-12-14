@@ -30,7 +30,7 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
         <h2 className="text-center text-3xl font-bold tracking-tight">Templates</h2>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.78fr)] lg:items-start">
-          <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
             {showcaseTemplates.map((template) => {
               const layout = getLayoutForTemplate(template.slug);
               const active = template.id === selectedTemplate.id;
@@ -41,13 +41,13 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
                   type="button"
                   onClick={() => setSelectedId(template.id)}
                   className={cn(
-                    "group min-w-0 rounded-2xl border bg-background p-3 text-left shadow-sm transition-all hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg",
+                    "group min-w-0 rounded-2xl border bg-background p-2 text-left sm:p-3 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg",
                     active && "border-primary ring-2 ring-primary/20 shadow-lg"
                   )}
                   aria-pressed={active}
                 >
                   <div className="relative aspect-[0.707/1] overflow-hidden rounded-xl border bg-white">
-                    <div className="pointer-events-none absolute left-0 top-0 w-[760px] origin-top-left scale-[0.4] sm:scale-[0.35] xl:scale-[0.28]">
+                    <div className="pointer-events-none absolute left-0 top-0 w-[760px] origin-top-left scale-[0.2] min-[420px]:scale-[0.24] sm:scale-[0.35] xl:scale-[0.28]">
                       <ResumePreview data={johnDoeResumeData} layout={layout} />
                     </div>
                     {active ? (
@@ -56,13 +56,13 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
                       </span>
                     ) : null}
                   </div>
-                  <span className="mt-3 block truncate font-semibold">{template.name}</span>
+                  <span className="mt-2 block truncate text-sm font-semibold sm:mt-3 sm:text-base">{template.name}</span>
                 </button>
               );
             })}
           </div>
 
-          <aside className="rounded-2xl border bg-background p-5 shadow-xl shadow-primary/10 lg:sticky lg:top-24 sm:p-6">
+          <aside className="rounded-2xl border bg-background p-4 shadow-xl shadow-primary/10 lg:sticky lg:top-24 sm:p-6">
             <h3 className="text-2xl font-bold">{selectedTemplate.name}</h3>
             <div className="mt-5 overflow-hidden rounded-xl border bg-secondary/30 p-3">
               <ResumePreview data={johnDoeResumeData} layout={selectedLayout} />

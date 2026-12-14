@@ -16,21 +16,21 @@ export function LandingFooter() {
   return (
     <footer className="border-t bg-secondary/35">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col items-center gap-4 text-center md:flex-row md:text-left md:items-center md:justify-between">
           <div>
             <Link href="/" className="inline-flex items-center gap-2 font-semibold">
               <FileText className="h-5 w-5 text-primary" />
               AI Resume Builder
             </Link>
           </div>
-          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+          <nav className="flex flex-wrap justify-center gap-x-5 gap-y-1 md:justify-start text-sm text-muted-foreground">
             {footerLinks.map((link) =>
               link.external ? (
-                <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="hover:text-foreground">
+                <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="py-1.5 hover:text-foreground">
                   {link.label}
                 </a>
               ) : (
-                <Link key={link.label} href={link.href} className="hover:text-foreground">
+                <Link key={link.label} href={link.href} className="py-1.5 hover:text-foreground">
                   {link.label}
                 </Link>
               )

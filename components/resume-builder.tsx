@@ -1335,7 +1335,7 @@ export function ResumeBuilder({
   const displayPreviewData = showSamplePreview ? johnDoeResumeData : previewData;
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(480px,640px)_minmax(680px,1fr)] 2xl:grid-cols-[minmax(560px,720px)_minmax(760px,1fr)]">
+    <div className="grid gap-6 pb-20 xl:gap-8 xl:pb-0 xl:grid-cols-[minmax(480px,640px)_minmax(680px,1fr)] 2xl:grid-cols-[minmax(560px,720px)_minmax(760px,1fr)]">
       <ProfilePhotoCropDialog
         open={isPhotoCropOpen}
         source={photoCropSource}
@@ -2861,8 +2861,18 @@ export function ResumeBuilder({
         </div>
       </form>
 
-      <div className="xl:sticky xl:top-20 xl:self-start">
+      <div id="resume-preview" className="scroll-mt-32 xl:sticky xl:top-20 xl:self-start">
         <ResumePreview data={displayPreviewData} layout={layout} />
+      </div>
+
+      <div className="fixed inset-x-3 bottom-3 z-40 flex gap-2 rounded-full border bg-background/95 p-2 shadow-xl backdrop-blur xl:hidden">
+        <Button asChild variant="outline" className="flex-1 rounded-full">
+          <a href="#resume-preview">Preview</a>
+        </Button>
+        <Button type="button" onClick={downloadPdf} className="flex-1 rounded-full">
+          <Download className="h-4 w-4" />
+          Download PDF
+        </Button>
       </div>
     </div>
   );

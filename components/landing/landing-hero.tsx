@@ -9,21 +9,21 @@ const benefits = ["Free PDF", "AI help", "Start as guest"];
 export function LandingHero() {
   return (
     <section className="border-b">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:py-14 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-20">
         <div>
-          <h1 className="max-w-xl text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+          <h1 className="max-w-xl text-[2.6rem] font-bold leading-[1.05] tracking-tight sm:text-6xl">
             Build your CV in minutes.
           </h1>
           <p className="mt-5 max-w-md text-lg text-muted-foreground">
             Pick a template. Add your details. Download a clean PDF.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="h-12 rounded-full px-7">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Button asChild size="lg" className="h-12 w-full rounded-full px-7 sm:w-auto">
               <Link href="/builder">
                 Start building <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 rounded-full px-7">
+            <Button asChild size="lg" variant="outline" className="h-12 w-full rounded-full px-7 sm:w-auto">
               <Link href="/templates">Templates</Link>
             </Button>
           </div>
@@ -37,7 +37,7 @@ export function LandingHero() {
           </div>
         </div>
 
-        <div className="mx-auto w-full max-w-[560px] rounded-2xl border bg-background p-3 shadow-xl shadow-primary/10 sm:p-4">
+        <div className="mx-auto w-full max-w-[560px] rounded-2xl border bg-background p-2 shadow-xl shadow-primary/10 sm:p-4">
           <ResumePreview data={johnDoeResumeData} layout="political" />
         </div>
       </div>
