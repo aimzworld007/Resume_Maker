@@ -10,10 +10,12 @@ import { johnDoeResumeData } from "@/lib/sample-resume";
 import { getLayoutForTemplate } from "@/lib/template-layout";
 import { cn } from "@/lib/utils";
 import type { TemplateSummary } from "@/types/resume";
+import { useLanguage } from "@/lib/i18n";
 
 const showcaseLimit = 6;
 
 export function LandingTemplateShowcase({ templates }: { templates: TemplateSummary[] }) {
+  const { t } = useLanguage();
   const showcaseTemplates = useMemo(() => templates.slice(0, showcaseLimit), [templates]);
   const [selectedId, setSelectedId] = useState(showcaseTemplates[0]?.id ?? "");
   const selectedTemplate = useMemo(
@@ -28,7 +30,7 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
   return (
     <section id="templates" className="border-b bg-secondary/35 py-14 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-center text-3xl font-bold tracking-tight">Templates</h2>
+        <h2 className="text-center text-3xl font-bold tracking-tight">{t("home.templates")}</h2>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.78fr)] lg:items-start">
           <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
@@ -70,7 +72,7 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
             </div>
             <Button asChild size="lg" className="mt-6 w-full">
               <Link href={`/builder?template=${encodeURIComponent(selectedTemplate.id)}&step=template`}>
-                Use template <ArrowRight className="h-4 w-4" />
+                {t("home.useTemplate")} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
           </aside>
@@ -78,7 +80,7 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
 
         <div className="mt-10 text-center">
           <Button asChild variant="outline" size="lg" className="rounded-full">
-            <Link href="/templates">All templates</Link>
+            <Link href="/templates">{t("home.allTemplates")}</Link>
           </Button>
         </div>
       </div>

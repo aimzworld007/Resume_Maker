@@ -53,6 +53,7 @@ import { getActiveDraft, upsertLocalDraft } from "@/lib/resume-drafts";
 import { buildResumePdfFilename, buildResumeTitle } from "@/lib/resume-title";
 import { johnDoeResumeData } from "@/lib/sample-resume";
 import professionPresets from "@/lib/profession-presets.json";
+import { useLanguage, type TranslationKey } from "@/lib/i18n";
 
 const AtsPanel = dynamic(() => import("@/components/ats-panel").then((mod) => mod.AtsPanel), {
   ssr: false,
@@ -172,7 +173,8 @@ function isBuilderStepId(value?: string | null): value is BuilderStepId {
 }
 
 function OptionalBadge() {
-  return <span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-medium uppercase tracking-normal text-muted-foreground">Optional</span>;
+  const { t } = useLanguage();
+  return <span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-medium uppercase tracking-normal text-muted-foreground">{t("builder.optional")}</span>;
 }
 
 function FieldHelp({ text }: { text: string }) {
@@ -454,6 +456,7 @@ export function ResumeBuilder({
   runtimeConfig?: BuilderRuntimeConfig;
 }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const normalizedInitialData = normalizeResumeData(initialValues.data as ResumeData);
   const initialSelectedTemplateId = initialTemplateId ?? initialValues.templateId ?? templates[0]?.id;
   const [message, setMessage] = useState("");
@@ -1401,7 +1404,7 @@ export function ResumeBuilder({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-semibold">
-                Step {currentStepIndex + 1} of {builderSteps.length}: {activeStep.title}
+                {t("builder.step")} {currentStepIndex + 1} {t("builder.of")} {builderSteps.length}: {t(`step.${activeStep.id}` as TranslationKey)}
               </p>
               <p className="hidden text-xs text-muted-foreground sm:block">One small step at a time. Preview & download at the end.</p>
             </div>
@@ -1451,7 +1454,7 @@ export function ResumeBuilder({
                     {complete ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
                   </span>
                   <span>
-                    <span className="block">{step.title}</span>
+                    <span className="block">{t(`step.${step.id}` as TranslationKey)}</span>
                     <span className={cn("hidden text-[10px] font-normal opacity-70 sm:block", active && "text-primary-foreground")}>
                       {step.optional ? "Optional" : `Step ${index + 1}`}
                     </span>
@@ -1662,7 +1665,7 @@ export function ResumeBuilder({
         {currentStep === "profile" ? (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">Personal Information <span className="text-xs font-normal text-primary">Basic CV essentials</span></CardTitle>
+            <CardTitle className="flex items-center gap-2">{t("builder.personalInfo")} <span className="text-xs font-normal text-primary">Basic CV essentials</span></CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -1756,7 +1759,7 @@ export function ResumeBuilder({
         {currentStep === "details" ? (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">Additional Personal Details <OptionalBadge /></CardTitle>
+            <CardTitle className="flex items-center gap-2">{t("builder.moreDetails")} <OptionalBadge /></CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <Input placeholder="American" {...form.register("data.personalDetails.nationality")} />
@@ -1773,7 +1776,7 @@ export function ResumeBuilder({
             <CardHeader>
               <CardTitle className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2">
-                  Political Profile <OptionalBadge />
+                  {t("builder.political")} <OptionalBadge />
                 </span>
                 <Button
                   type="button"
@@ -1896,7 +1899,7 @@ export function ResumeBuilder({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              Professional Profile
+              {t("builder.summary")}
               <span className="text-xs font-normal text-primary">Basic CV essential</span>
               <FieldHelp text="Keep your summary short: two to four sentences focused on experience, strengths, and target role." />
             </CardTitle>
@@ -2132,7 +2135,7 @@ export function ResumeBuilder({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2">Education <OptionalBadge /></span>
+              <span className="flex items-center gap-2">{t("builder.education")} <OptionalBadge /></span>
               <Button
                 type="button"
                 variant="outline"
@@ -2191,7 +2194,7 @@ export function ResumeBuilder({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2">Certifications <OptionalBadge /></span>
+              <span className="flex items-center gap-2">{t("builder.certifications")} <OptionalBadge /></span>
               <Button
                 type="button"
                 variant="outline"
@@ -2240,7 +2243,7 @@ export function ResumeBuilder({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2">Projects <OptionalBadge /></span>
+              <span className="flex items-center gap-2">{t("builder.projects")} <OptionalBadge /></span>
               <Button
                 type="button"
                 variant="outline"
@@ -2305,7 +2308,7 @@ export function ResumeBuilder({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2">Languages <OptionalBadge /></span>
+              <span className="flex items-center gap-2">{t("builder.languages")} <OptionalBadge /></span>
               <span className="flex gap-2">
                 <Button
                   type="button"
@@ -2408,7 +2411,7 @@ export function ResumeBuilder({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2">References <OptionalBadge /></span>
+              <span className="flex items-center gap-2">{t("builder.references")} <OptionalBadge /></span>
               <Button
                 type="button"
                 variant="outline"
@@ -2467,7 +2470,7 @@ export function ResumeBuilder({
             <CardTitle className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2">
                 <ListPlus className="h-5 w-5" />
-                Additional Sections
+                {t("builder.extras")}
                 <OptionalBadge />
               </span>
               <Button
@@ -2560,7 +2563,7 @@ export function ResumeBuilder({
             <CardHeader className="px-4 pb-2 pt-4 sm:px-6 sm:pb-4 sm:pt-6">
               <CardTitle className="flex items-center gap-2">
                 <LayoutTemplate className="h-5 w-5" />
-                Choose template
+                {t("builder.chooseTemplate")}
                 <FieldHelp text="Choose a clean template that fits your role and amount of experience. The preview updates immediately." />
               </CardTitle>
             </CardHeader>
@@ -2583,7 +2586,7 @@ export function ResumeBuilder({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Palette className="h-5 w-5" />
-                Customize
+                {t("builder.design")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -2835,7 +2838,7 @@ export function ResumeBuilder({
 
         <div className="sticky bottom-[calc(68px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 rounded-2xl border bg-card/95 p-2 shadow-lg backdrop-blur md:bottom-3 sm:gap-3 sm:p-3">
           <div className="hidden min-w-0 sm:block">
-            <p className="text-sm font-semibold">{activeStep.title}</p>
+            <p className="text-sm font-semibold">{t(`step.${activeStep.id}` as TranslationKey)}</p>
             <p className="text-xs text-muted-foreground">{progressPercentage}% of your resume setup complete</p>
           </div>
           <div className="flex w-full gap-2 sm:w-auto">
@@ -2847,16 +2850,16 @@ export function ResumeBuilder({
               className="min-w-[104px] flex-1 sm:flex-none"
             >
               <ChevronLeft className="h-4 w-4" />
-              Back
+              {t("builder.back")}
             </Button>
             {activeStep.optional ? (
               <Button type="button" variant="outline" onClick={skipCurrentStep} className="min-w-[104px] flex-1 sm:flex-none">
-                Skip
+                {t("builder.skip")}
               </Button>
             ) : null}
             {currentStep !== "review" ? (
               <Button type="button" onClick={goNext} className="min-w-[132px] flex-1 sm:flex-none">
-                Next
+                {t("builder.next")}
                 <ChevronRight className="h-4 w-4" />
               </Button>
             ) : null}
@@ -2883,17 +2886,17 @@ export function ResumeBuilder({
           ) : null}
           <Button type="button" variant="outline" onClick={downloadPdf}>
             <Download className="h-4 w-4" />
-            Download PDF
+            {t("builder.download")}
           </Button>
           {canSave ? (
             <Button type="submit" disabled={isPending}>
               <Save className="h-4 w-4" />
-              {saveMode === "profile" ? "Save Profile" : resumeId ? "Update Resume" : "Save Resume"}
+              {saveMode === "profile" ? "Save Profile" : resumeId ? t("builder.update") : t("builder.save")}
             </Button>
           ) : currentStep === "review" && saveMode === "resume" ? (
             <Button type="button" onClick={openAccountReminder}>
               <Save className="h-4 w-4" />
-              Save Online
+              {t("builder.saveOnline")}
             </Button>
           ) : null}
         </div>
@@ -2906,11 +2909,11 @@ export function ResumeBuilder({
       {currentStep === "review" ? (
       <div className="fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 flex gap-2 md:bottom-3 rounded-full border bg-background/95 p-2 shadow-xl backdrop-blur xl:hidden">
         <Button asChild variant="outline" className="flex-1 rounded-full">
-          <a href="#resume-preview">Preview</a>
+          <a href="#resume-preview">{t("builder.preview")}</a>
         </Button>
         <Button type="button" onClick={downloadPdf} className="flex-1 rounded-full">
           <Download className="h-4 w-4" />
-          Download PDF
+          {t("builder.download")}
         </Button>
       </div>
       ) : null}

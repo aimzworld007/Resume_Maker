@@ -4,17 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FilePlus2, Home, LayoutTemplate, User, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage, type TranslationKey } from "@/lib/i18n";
 
 const items = [
-  { href: "/", label: "Home", icon: Home },
-  { href: "/templates", label: "Templates", icon: LayoutTemplate },
-  { href: "/builder", label: "Build", icon: FilePlus2, center: true },
-  { href: "/resume-tools", label: "Tools", icon: Wrench },
-  { href: "/dashboard", label: "Account", icon: User }
+  { href: "/", label: "nav.home" as TranslationKey, icon: Home },
+  { href: "/templates", label: "nav.templates" as TranslationKey, icon: LayoutTemplate },
+  { href: "/builder", label: "nav.build" as TranslationKey, icon: FilePlus2, center: true },
+  { href: "/resume-tools", label: "nav.tools" as TranslationKey, icon: Wrench },
+  { href: "/dashboard", label: "nav.account" as TranslationKey, icon: User }
 ];
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   return (
     <nav
@@ -41,7 +43,7 @@ export function MobileBottomNav() {
               ) : (
                 <Icon className="h-5 w-5" />
               )}
-              <span>{label}</span>
+              <span>{t(label)}</span>
               {active && !center ? <span className="absolute top-0 h-0.5 w-8 rounded-full bg-primary" /> : null}
             </Link>
           );

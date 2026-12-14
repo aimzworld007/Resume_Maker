@@ -1,18 +1,22 @@
+"use client";
+
 import Link from "next/link";
 import { Copyright, FileText, Heart } from "lucide-react";
 import { donateUrl } from "@/lib/donate";
+import { useLanguage, type TranslationKey } from "@/lib/i18n";
 
 const footerLinks = [
-  { href: "/builder", label: "Builder" },
-  { href: "/templates", label: "Templates" },
-  { href: "/resume-tools", label: "Tools" },
-  { href: "/login", label: "Login" },
-  { href: "/pos", label: "Privacy Policy" },
-  { href: "/tos", label: "Terms" },
-  { href: donateUrl, label: "Support the Project", external: true }
+  { href: "/builder", label: "footer.builder" as TranslationKey },
+  { href: "/templates", label: "footer.templates" as TranslationKey },
+  { href: "/resume-tools", label: "footer.tools" as TranslationKey },
+  { href: "/login", label: "footer.login" as TranslationKey },
+  { href: "/pos", label: "footer.privacy" as TranslationKey },
+  { href: "/tos", label: "footer.terms" as TranslationKey },
+  { href: donateUrl, label: "footer.support" as TranslationKey, external: true }
 ];
 
 export function LandingFooter() {
+  const { t } = useLanguage();
   return (
     <footer className="border-t bg-secondary/35">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -26,12 +30,12 @@ export function LandingFooter() {
           <nav className="flex flex-wrap justify-center gap-x-5 gap-y-1 md:justify-start text-sm text-muted-foreground">
             {footerLinks.map((link) =>
               link.external ? (
-                <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="py-1.5 hover:text-foreground">
-                  {link.label}
+                <a key={t(link.label)} href={link.href} target="_blank" rel="noreferrer" className="py-1.5 hover:text-foreground">
+                  {t(link.label)}
                 </a>
               ) : (
-                <Link key={link.label} href={link.href} className="py-1.5 hover:text-foreground">
-                  {link.label}
+                <Link key={t(link.label)} href={link.href} className="py-1.5 hover:text-foreground">
+                  {t(link.label)}
                 </Link>
               )
             )}
