@@ -40,11 +40,11 @@ export default async function BuilderPage({
   return (
     <div>
       <SiteHeader />
-      <main className="mx-auto max-w-[1800px] px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <main className="mx-auto w-full max-w-[1800px] px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
+        <div className="mb-4 flex flex-col justify-between gap-4 sm:mb-6 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-3xl font-bold">Resume Builder</h1>
-            <p className="mt-2 text-muted-foreground">
+            <h1 className="text-2xl font-bold sm:text-3xl">Resume Builder</h1>
+            <p className="mt-2 hidden text-muted-foreground sm:block">
               Choose a resume template first, then import an existing CV or use a profession preset, review your details, customize, and download.
             </p>
           </div>

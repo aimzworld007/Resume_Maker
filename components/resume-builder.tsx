@@ -1335,7 +1335,7 @@ export function ResumeBuilder({
   const displayPreviewData = showSamplePreview ? johnDoeResumeData : previewData;
 
   return (
-    <div className="grid gap-6 pb-20 xl:gap-8 xl:pb-0 xl:grid-cols-[minmax(480px,640px)_minmax(680px,1fr)] 2xl:grid-cols-[minmax(560px,720px)_minmax(760px,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-36 md:pb-20 xl:gap-8 xl:pb-0 xl:grid-cols-[minmax(480px,640px)_minmax(680px,1fr)] 2xl:grid-cols-[minmax(560px,720px)_minmax(760px,1fr)]">
       <ProfilePhotoCropDialog
         open={isPhotoCropOpen}
         source={photoCropSource}
@@ -1385,10 +1385,10 @@ export function ResumeBuilder({
               <p className="text-sm font-semibold">
                 Step {currentStepIndex + 1} of {builderSteps.length}: {activeStep.title}
               </p>
-              <p className="text-xs text-muted-foreground">Template, import or preset, details/photo, experience, education/extras, customize, review/download.</p>
+              <p className="hidden text-xs text-muted-foreground sm:block">Template, import or preset, details/photo, experience, education/extras, customize, review/download.</p>
             </div>
             <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-              {progressPercentage}% complete
+              {progressPercentage}%
             </span>
           </div>
           <div
@@ -1404,7 +1404,7 @@ export function ResumeBuilder({
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0">
             {builderSteps.map((step, index) => {
               const Icon = step.icon;
               const active = step.id === currentStep;
@@ -1416,7 +1416,7 @@ export function ResumeBuilder({
                   type="button"
                   onClick={() => goToStep(step.id)}
                   className={cn(
-                    "flex min-h-12 w-full items-center gap-2 rounded-lg border px-3 text-left text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-sm",
+                    "flex min-h-12 w-auto shrink-0 snap-start items-center gap-2 rounded-full border px-3 text-left text-xs font-medium sm:w-full sm:rounded-lg transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-sm",
                     active && "border-primary bg-primary text-primary-foreground shadow-sm",
                     complete && !active && "border-primary/30 bg-primary/5 text-primary",
                     !complete && !active && "bg-background text-muted-foreground"
@@ -1434,7 +1434,7 @@ export function ResumeBuilder({
                   </span>
                   <span>
                     <span className="block">{step.title}</span>
-                    <span className={cn("block text-[10px] font-normal opacity-70", active && "text-primary-foreground")}>
+                    <span className={cn("hidden text-[10px] font-normal opacity-70 sm:block", active && "text-primary-foreground")}>
                       {step.optional ? "Optional" : `Step ${index + 1}`}
                     </span>
                   </span>
@@ -2521,15 +2521,15 @@ export function ResumeBuilder({
 
         {currentStep === "template" ? (
           <Card>
-            <CardHeader>
+            <CardHeader className="px-4 pb-2 pt-4 sm:px-6 sm:pb-4 sm:pt-6">
               <CardTitle className="flex items-center gap-2">
                 <LayoutTemplate className="h-5 w-5" />
-                Choose Your Template
+                Choose template
                 <FieldHelp text="Choose a clean template that fits your role and amount of experience. The preview updates immediately." />
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm text-muted-foreground">
+            <CardContent className="space-y-4 px-4 pb-4 sm:px-6 sm:pb-6">
+              <p className="hidden text-sm text-muted-foreground sm:block">
                 Templates and layouts are now one choice. Browse with the arrows and your preview updates instantly.
               </p>
               <TemplateCarousel
@@ -2865,7 +2865,7 @@ export function ResumeBuilder({
         <ResumePreview data={displayPreviewData} layout={layout} />
       </div>
 
-      <div className="fixed inset-x-3 bottom-3 z-40 flex gap-2 rounded-full border bg-background/95 p-2 shadow-xl backdrop-blur xl:hidden">
+      <div className="fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 flex gap-2 md:bottom-3 rounded-full border bg-background/95 p-2 shadow-xl backdrop-blur xl:hidden">
         <Button asChild variant="outline" className="flex-1 rounded-full">
           <a href="#resume-preview">Preview</a>
         </Button>
