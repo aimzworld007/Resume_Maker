@@ -152,7 +152,7 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
                 setSortMode(event.target.value as SortMode);
                 setVisibleCount(pageSize);
               }}
-              className="h-10 rounded-md border bg-background px-3 text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 flex-1 rounded-md border bg-background px-3 text-base sm:flex-none sm:text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="featured">Featured first</option>
               <option value="name">Name A-Z</option>
@@ -184,7 +184,7 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {categoryOptions.map((item) => (
             <Button
               key={item}
@@ -192,6 +192,7 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
               onClick={() => updateCategory(item)}
               variant={category === item ? "default" : "outline"}
               size="sm"
+              className="shrink-0 rounded-full"
             >
               {item}
             </Button>
@@ -210,7 +211,7 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
       </div>
 
       {visibleTemplates.length ? (
-        <div className={cn(viewMode === "grid" ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" : "space-y-4")}>
+        <div className={cn(viewMode === "grid" ? "grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4" : "space-y-4")}>
           {visibleTemplates.map((template) => {
             const layout = getLayoutForTemplate(template.slug);
             const isSelected = template.id === selectedTemplate.id;
@@ -234,7 +235,7 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
                   )}
                   aria-label={`Preview ${template.name}`}
                 >
-                  <div className="absolute left-1/2 top-0 w-[760px] origin-top -translate-x-1/2 scale-[0.31] transition-transform duration-500 group-hover:scale-[0.35]">
+                  <div className="absolute left-1/2 top-0 w-[760px] origin-top -translate-x-1/2 scale-[0.2] transition-transform duration-500 min-[420px]:scale-[0.24] sm:scale-[0.31] sm:group-hover:scale-[0.35]">
                     <ResumePreview data={johnDoeResumeData} layout={layout} />
                   </div>
                   <span className="absolute left-3 top-3 rounded-md bg-background/95 px-2 py-1 text-xs font-semibold shadow-sm">
@@ -254,10 +255,10 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
                   </span>
                 </button>
 
-                <div className={cn("space-y-3", viewMode === "grid" ? "p-4" : "p-1")}>
+                <div className={cn("space-y-3", viewMode === "grid" ? "p-3 sm:p-4" : "p-1")}>
                   <div>
                     <h2 className="line-clamp-1 text-base font-semibold">{template.name}</h2>
-                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{template.description}</p>
+                    <p className="mt-1 line-clamp-2 hidden text-sm text-muted-foreground sm:block">{template.description}</p>
                     <p className="mt-2 text-xs uppercase tracking-normal text-muted-foreground">{layout} PDF layout</p>
                   </div>
 
@@ -324,7 +325,7 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
             </Button>
           </div>
         </div>
-        <div className="bg-secondary/30 p-4 sm:p-6">
+        <div className="bg-secondary/30 p-2 sm:p-6">
           <ResumePreview data={johnDoeResumeData} layout={selectedLayout} />
         </div>
       </section>

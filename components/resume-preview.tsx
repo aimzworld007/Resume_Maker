@@ -845,7 +845,7 @@ function ThreeDTemplatePreview({ data }: { data: ResumeData }) {
 
   return (
     <article
-      className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-sm border border-[#d7d8d8] bg-[#f4f4f2] p-8 text-[#2e3438]"
+      className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-sm border border-[#d7d8d8] bg-[#f4f4f2] p-5 sm:p-8 text-[#2e3438]"
       style={{
         ...getResumeStyle(data, "3d-template"),
         boxShadow: "0 22px 38px rgba(30, 34, 38, 0.22), inset 0 0 0 1px rgba(255,255,255,0.75)"
@@ -1332,7 +1332,7 @@ function UaeGulfPreview({ data }: { data: ResumeData }) {
         </section>
       </aside>
 
-      <main className="px-9 py-8">
+      <main className="px-5 py-6 sm:px-9 sm:py-8">
         <header className="border-b pb-5" style={{ borderColor: `${accent}55` }}>
           <p className="text-sm font-semibold uppercase tracking-normal" style={{ color: accent }}>
             {data.personalInfo.headline || "Target Role"}
@@ -1449,7 +1449,7 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
         <span className="flex-1" style={{ backgroundColor: red }} />
       </div>
 
-      <header className="px-9 pb-6 pt-8 text-white" style={{ backgroundColor: navy }}>
+      <header className="px-5 pb-6 pt-6 sm:px-9 sm:pt-8 text-white" style={{ backgroundColor: navy }}>
         <div className="flex items-start gap-5">
           {data.personalInfo.photo ? (
             <ProfilePhoto src={data.personalInfo.photo} className="h-24 w-24 shrink-0 border-2 border-white/70" />
@@ -1476,7 +1476,7 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
         </div>
       </header>
 
-      <div className="grid gap-7 px-9 py-7 sm:grid-cols-[1fr_210px]">
+      <div className="grid gap-7 px-5 sm:px-9 py-7 sm:grid-cols-[1fr_210px]">
         <main>
           <section>
             <SectionHeading data={data} title="Personal Statement" icon={Flag} className="border-b-2 pb-2" />
@@ -1672,7 +1672,7 @@ export function ResumePreview({
   if (layout === "executive") {
     return (
       <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm" style={resumeStyle}>
-        <header className="flex items-center gap-5 px-8 py-7 text-white" style={{ backgroundColor: accentColor }}>
+        <header className="flex items-center gap-5 px-5 sm:px-8 py-7 text-white" style={{ backgroundColor: accentColor }}>
           <ProfilePhoto src={data.personalInfo.photo} className="h-24 w-24 shrink-0 border border-white/20" />
           <div>
             <h1 className="text-4xl font-bold uppercase leading-tight">{data.personalInfo.fullName || "Candidate Name"}</h1>
@@ -1682,7 +1682,7 @@ export function ResumePreview({
             </div>
           </div>
         </header>
-        <div className="grid gap-6 px-8 py-7 sm:grid-cols-[1fr_240px]">
+        <div className="grid gap-6 px-5 sm:px-8 py-7 sm:grid-cols-[1fr_240px]">
           <main>
             <CorporateMainSection title="Career Objective" data={data} icon={UserRound}>
               <p>{data.summary || "A focused career objective will appear here."}</p>
@@ -1797,7 +1797,7 @@ export function ResumePreview({
           {isSidebar("signature") ? <SignatureBlock data={data} inverse /> : null}
         </aside>
 
-        <main className="px-8 py-8">
+        <main className="px-5 py-6 sm:px-8 sm:py-8">
           <CorporateMainSection title="Summary" data={data} icon={UserRound}>
             <p>{data.summary || "A concise professional summary will appear here."}</p>
           </CorporateMainSection>
@@ -1881,7 +1881,7 @@ export function ResumePreview({
 
   if (layout === "classic") {
     return (
-      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-9 text-slate-950 shadow-sm" style={resumeStyle}>
+      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-5 sm:p-9 text-slate-950 shadow-sm" style={resumeStyle}>
         <header className="border-b-2 pb-4 text-center" style={{ borderColor: accentColor }}>
           <ProfilePhoto src={data.personalInfo.photo} className="mx-auto mb-3 rounded-full" />
           <h1 className="text-3xl font-bold uppercase" style={{ color: getHeadingColor(data) }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
@@ -1957,7 +1957,7 @@ export function ResumePreview({
   }
 
   return (
-    <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-8 text-slate-950 shadow-sm" style={resumeStyle}>
+    <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-5 sm:p-8 text-slate-950 shadow-sm" style={resumeStyle}>
       <header className="flex items-start gap-4 border-b pb-4">
         <ProfilePhoto src={data.personalInfo.photo} className="shrink-0" />
         <div>
