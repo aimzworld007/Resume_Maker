@@ -56,6 +56,8 @@ export const resumeDataSchema = z.object({
     website: optionalUrl,
     linkedin: optionalUrl,
     github: optionalUrl,
+    country: z.string().trim().max(80).optional().or(z.literal("")),
+    socialLinks: z.array(z.object({ id: z.string(), type: z.string().trim().max(40), url: z.string().trim().max(300) })).max(8).optional(),
     photo: optionalProfilePhoto
   }),
   customization: z.object({

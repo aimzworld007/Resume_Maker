@@ -160,6 +160,7 @@ const builderSteps = [
   { id: "education", title: "Education", icon: GraduationCap, optional: true },
   { id: "projects", title: "Projects", icon: FolderKanban, optional: true },
   { id: "extras", title: "Extras", icon: Users, optional: true },
+  { id: "signature", title: "Signature", icon: FileSignature, optional: true },
   { id: "customize", title: "Design", icon: Palette, optional: true },
   { id: "review", title: "Finish", icon: BarChart3, optional: false }
 ] as const;
@@ -167,6 +168,22 @@ const builderSteps = [
 type BuilderStepId = (typeof builderSteps)[number]["id"];
 type AiRewriteSection = "summary" | "experience" | "skills" | "education" | "projects" | "certifications" | "other";
 type StartingPoint = "import" | "profession";
+
+const countryOptions = ["Bangladesh","India","Pakistan","Nepal","Sri Lanka","Bhutan","Maldives","United Arab Emirates","Saudi Arabia","Qatar","Kuwait","Oman","Bahrain","Malaysia","Singapore","Indonesia","Philippines","Thailand","Vietnam","Myanmar","China","Japan","South Korea","United Kingdom","United States","Canada","Australia","Germany","Italy","Other"];
+const nationalityOptions = ["Bangladeshi","Indian","Pakistani","Nepali","Sri Lankan","Bhutanese","Maldivian","Emirati","Saudi","Qatari","Kuwaiti","Omani","Bahraini","Malaysian","Singaporean","Indonesian","Filipino","Thai","Vietnamese","Myanmar","Chinese","Japanese","South Korean","British","American","Canadian","Australian","German","Italian","Other"];
+const socialLinkTypes = ["LinkedIn","Facebook","GitHub","Website","WhatsApp","Instagram","X (Twitter)","YouTube","Behance","Portfolio","Other"];
+
+function dobToInputValue(value?: string) {
+  if (!value) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? "" : parsed.toISOString().slice(0, 10);
+}
+function dobFromInputValue(value: string) {
+  if (!value) return "";
+  const parsed = new Date(`${value}T00:00:00`);
+  return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
 
 function isBuilderStepId(value?: string | null): value is BuilderStepId {
   return builderSteps.some((step) => step.id === value);
@@ -208,6 +225,17 @@ function normalizeResumeData(data: ResumeData): ResumeData {
       signatureImage: data.customization?.signatureImage,
       signatureFont: data.customization?.signatureFont ?? "script",
       signatureSize: data.customization?.signatureSize ?? "small"
+    },
+    personalInfo: {
+      ...emptyResumeData.personalInfo,
+      ...data.personalInfo,
+      socialLinks: data.personalInfo?.socialLinks?.length
+        ? data.personalInfo.socialLinks
+        : [
+            data.personalInfo?.linkedin && { id: "social-linkedin", type: "LinkedIn", url: data.personalInfo.linkedin },
+            data.personalInfo?.github && { id: "social-github", type: "GitHub", url: data.personalInfo.github },
+            data.personalInfo?.website && { id: "social-website", type: "Website", url: data.personalInfo.website }
+          ].filter(Boolean) as Array<{ id: string; type: string; url: string }>
     },
     customSections: data.customSections ?? [],
     politicalProfile: { activities: [], ...(data.politicalProfile ?? {}) },
@@ -504,6 +532,10 @@ export function ResumeBuilder({
   const referenceFields = useFieldArray({ control: form.control, name: "data.references" });
   const customSectionFields = useFieldArray({ control: form.control, name: "data.customSections" });
   const politicalActivityFields = useFieldArray({ control: form.control, name: "data.politicalProfile.activities" });
+  const socialLinkFields = useFieldArray({ control: form.control, name: "data.personalInfo.socialLinks" });
+  const [showPassport, setShowPassport] = useState(Boolean(initialValues.data.personalDetails?.passportNo));
+  const [showDrivingLicense, setShowDrivingLicense] = useState(Boolean(initialValues.data.personalDetails?.drivingLicense));
+  const [customizeChoice, setCustomizeChoice] = useState<"yes" | "no" | null>(null);
 
   const data = useWatch({ control: form.control, name: "data" });
   const title = useWatch({ control: form.control, name: "title" });
@@ -1470,7 +1502,7 @@ export function ResumeBuilder({
           <>
         <Card>
           <CardHeader>
-            <CardTitle>Choose How to Fill It</CardTitle>
+            <CardTitle>Do you have an existing CV?</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="rounded-md border bg-secondary/50 p-3">
@@ -1494,9 +1526,9 @@ export function ResumeBuilder({
                   <FileUp className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block text-base font-semibold">Import existing CV</span>
+                  <span className="block text-base font-semibold">Yes, import my CV</span>
                   <span className="mt-1 block text-sm leading-5 text-muted-foreground">
-                    Upload a PDF, LinkedIn PDF, DOCX, TXT, or Markdown file and review the imported fields.
+                    Upload PDF, LinkedIn PDF, DOCX or TXT — we fill the fields for you.
                   </span>
                 </span>
               </button>
@@ -1516,9 +1548,9 @@ export function ResumeBuilder({
                   <Briefcase className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block text-base font-semibold">Select profession</span>
+                  <span className="block text-base font-semibold">No, create new CV</span>
                   <span className="mt-1 block text-sm leading-5 text-muted-foreground">
-                    Start from a role preset with suggested headline, summary, and skills.
+                    Choose your profession profile, or custom, then fill step by step.
                   </span>
                 </span>
               </button>
@@ -1625,7 +1657,7 @@ export function ResumeBuilder({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Briefcase className="h-5 w-5" />
-                Profession Profile
+                Select Profession or Custom
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -1642,7 +1674,7 @@ export function ResumeBuilder({
                     value={selectedProfessionId}
                     onChange={(event) => applyProfessionPreset(event.target.value)}
                   >
-                    <option value="">Manual / custom profile</option>
+                    <option value="">Custom profile (fill myself)</option>
                     {professionOptions.map((profession) => (
                       <option key={profession.id} value={profession.id}>
                         {profession.title}
@@ -1719,16 +1751,19 @@ export function ResumeBuilder({
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
+                <Label>Full Name *</Label>
                 <Input
-                  placeholder="John Doe"
+                  placeholder="Your full name"
                   aria-invalid={Boolean(getFieldMessage("data.personalInfo.fullName"))}
                   className={invalidFieldClass("data.personalInfo.fullName")}
                   {...form.register("data.personalInfo.fullName")}
                 />
                 <FieldError path="data.personalInfo.fullName" />
               </div>
-              <div className="flex gap-2">
-                <Input placeholder="Product Operations Manager" {...form.register("data.personalInfo.headline")} />
+              <div className="grid gap-2">
+                <Label>Job Title / Profession</Label>
+                <div className="flex gap-2">
+                <Input placeholder="e.g. Sales Executive" {...form.register("data.personalInfo.headline")} />
                 <AiSuggestButton
                   id="personal-headline"
                   label="Headline"
@@ -1736,21 +1771,61 @@ export function ResumeBuilder({
                   section="summary"
                   onApply={(text) => form.setValue("data.personalInfo.headline", text, { shouldDirty: true, shouldValidate: true })}
                 />
+                </div>
               </div>
               <div className="grid gap-2">
+                <Label>Email *</Label>
                 <Input
-                  placeholder="john.doe@example.com"
+                  type="email"
+                  placeholder="you@example.com"
                   aria-invalid={Boolean(getFieldMessage("data.personalInfo.email"))}
                   className={invalidFieldClass("data.personalInfo.email")}
                   {...form.register("data.personalInfo.email")}
                 />
                 <FieldError path="data.personalInfo.email" />
               </div>
-              <Input placeholder="+1 555 014 2288" {...form.register("data.personalInfo.phone")} />
-              <Input placeholder="Austin, TX" {...form.register("data.personalInfo.location")} />
-              <Input placeholder="https://johndoe.example.com" {...form.register("data.personalInfo.website")} />
-              <Input placeholder="https://linkedin.com/in/johndoe" {...form.register("data.personalInfo.linkedin")} />
-              <Input placeholder="https://github.com/johndoe" {...form.register("data.personalInfo.github")} />
+              <div className="grid gap-2">
+                <Label>Mobile / WhatsApp</Label>
+                <Input type="tel" placeholder="+971 5X XXX XXXX" {...form.register("data.personalInfo.phone")} />
+              </div>
+              <div className="grid gap-2">
+                <Label>Current Location (City)</Label>
+                <Input placeholder="e.g. Dubai" {...form.register("data.personalInfo.location")} />
+              </div>
+              <div className="grid gap-2">
+                <Label>Country</Label>
+                <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalInfo.country")}>
+                  <option value="">Select country</option>
+                  {countryOptions.map((country) => (
+                    <option key={country} value={country}>{country}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="space-y-3 rounded-lg border bg-secondary/30 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold">Social Links</p>
+                  <p className="text-xs text-muted-foreground">Choose which links to show on your CV.</p>
+                </div>
+                <Button type="button" variant="outline" size="sm" onClick={() => socialLinkFields.append({ id: uid("social"), type: "LinkedIn", url: "" })}>
+                  <ListPlus className="h-4 w-4" /> Add link
+                </Button>
+              </div>
+              {socialLinkFields.fields.map((field, index) => (
+                <div key={field.id} className="grid gap-2 sm:grid-cols-[160px_1fr_auto]">
+                  <select className="h-11 rounded-md border bg-background px-3 text-sm" {...form.register(`data.personalInfo.socialLinks.${index}.type`)}>
+                    {socialLinkTypes.map((type) => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
+                  <Input placeholder="Paste your link" {...form.register(`data.personalInfo.socialLinks.${index}.url`)} />
+                  <Button type="button" variant="ghost" size="sm" onClick={() => socialLinkFields.remove(index)}>
+                    <X className="h-4 w-4" /> Remove
+                  </Button>
+                </div>
+              ))}
+              {!socialLinkFields.fields.length ? <p className="text-sm text-muted-foreground">No links added. Tap Add link if you want LinkedIn, Facebook, website, etc.</p> : null}
             </div>
           </CardContent>
         </Card>
@@ -1762,11 +1837,57 @@ export function ResumeBuilder({
             <CardTitle className="flex items-center gap-2">{t("builder.moreDetails")} <OptionalBadge /></CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
-            <Input placeholder="American" {...form.register("data.personalDetails.nationality")} />
-            <Input placeholder="15 January 1990" {...form.register("data.personalDetails.dateOfBirth")} />
-            <Input placeholder="Employment visa" {...form.register("data.personalDetails.visaStatus")} />
-            <Input placeholder="Valid driver's license" {...form.register("data.personalDetails.drivingLicense")} />
-            <Input placeholder="Passport number" {...form.register("data.personalDetails.passportNo")} />
+            <div className="grid gap-2">
+              <Label>Nationality</Label>
+              <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.nationality")}>
+                <option value="">Select nationality</option>
+                {nationalityOptions.map((nationality) => (
+                  <option key={nationality} value={nationality}>{nationality}</option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-2">
+              <Label>Date of Birth</Label>
+              <Input
+                type="date"
+                value={dobToInputValue(form.watch("data.personalDetails.dateOfBirth"))}
+                onChange={(event) => form.setValue("data.personalDetails.dateOfBirth", dobFromInputValue(event.target.value), { shouldDirty: true })}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label>Visa Status</Label>
+              <Input placeholder="e.g. Employment visa" {...form.register("data.personalDetails.visaStatus")} />
+            </div>
+            <div className="grid gap-2">
+              <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md border bg-background px-3 text-sm font-medium">
+                Add Driving License
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-primary"
+                  checked={showDrivingLicense}
+                  onChange={(event) => {
+                    setShowDrivingLicense(event.target.checked);
+                    if (!event.target.checked) form.setValue("data.personalDetails.drivingLicense", "", { shouldDirty: true });
+                  }}
+                />
+              </label>
+              {showDrivingLicense ? <Input placeholder="e.g. UAE driving license" {...form.register("data.personalDetails.drivingLicense")} /> : null}
+            </div>
+            <div className="grid gap-2">
+              <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md border bg-background px-3 text-sm font-medium">
+                Add Passport Number
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 accent-primary"
+                  checked={showPassport}
+                  onChange={(event) => {
+                    setShowPassport(event.target.checked);
+                    if (!event.target.checked) form.setValue("data.personalDetails.passportNo", "", { shouldDirty: true });
+                  }}
+                />
+              </label>
+              {showPassport ? <Input placeholder="Passport number" {...form.register("data.personalDetails.passportNo")} /> : null}
+            </div>
           </CardContent>
         </Card>
         ) : null}
@@ -2581,7 +2702,150 @@ export function ResumeBuilder({
           </Card>
         ) : null}
 
-        {currentStep === "customize" ? (
+        {currentStep === "signature" ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileSignature className="h-5 w-5" />
+                Signature <OptionalBadge />
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-3">
+                <div className="flex items-center gap-2">
+                  <Label>Signature</Label>
+                  <OptionalBadge />
+                  <FieldHelp text="Leave this blank for a standard CV without a signature, or add a typed or uploaded signature if expected in your market." />
+                </div>
+                <p className="text-xs text-muted-foreground">Optional. Leave blank for a standard CV without a signature.</p>
+                <Input placeholder="Typed signature" {...form.register("data.customization.signatureText")} />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-2">
+                    <Label htmlFor="signature-font">Signature Font</Label>
+                    <select
+                      id="signature-font"
+                      className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+                      value={signatureFont ?? "script"}
+                      onChange={(event) =>
+                        form.setValue(
+                          "data.customization.signatureFont",
+                          event.target.value as "script" | "handwriting" | "classic" | "clean",
+                          { shouldDirty: true, shouldValidate: true }
+                        )
+                      }
+                    >
+                      {signatureFontOptions.map((option) => (
+                        <option key={option.id} value={option.id}>
+                          {option.title}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label>Signature Size</Label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {signatureSizeOptions.map((option) => (
+                        <Button
+                          key={option.id}
+                          type="button"
+                          variant={signatureSize === option.id ? "secondary" : "outline"}
+                          size="sm"
+                          onClick={() =>
+                            form.setValue("data.customization.signatureSize", option.id, {
+                              shouldDirty: true,
+                              shouldValidate: true
+                            })
+                          }
+                        >
+                          {option.title}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                {form.watch("data.customization.signatureText") ? (
+                  <div className="rounded-md border bg-secondary/30 p-3">
+                    <p
+                      className="leading-none"
+                      style={{
+                        fontFamily: signatureFontOptions.find((option) => option.id === (signatureFont ?? "script"))?.fontFamily,
+                        fontSize: signatureSize === "large" ? "28px" : signatureSize === "medium" ? "23px" : "19px",
+                        fontStyle: signatureFont === "clean" ? "italic" : undefined
+                      }}
+                    >
+                      {form.watch("data.customization.signatureText")}
+                    </p>
+                  </div>
+                ) : null}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button asChild type="button" variant="outline">
+                    <label>
+                      <FileSignature className="h-4 w-4" />
+                      Upload Signature
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="sr-only"
+                        onChange={(event) => uploadSignature(event.target.files?.[0])}
+                      />
+                    </label>
+                  </Button>
+                  {signatureImage ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => form.setValue("data.customization.signatureImage", "", { shouldDirty: true })}
+                    >
+                      <X className="h-4 w-4" />
+                      Remove
+                    </Button>
+                  ) : null}
+                </div>
+                {signatureImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={signatureImage} alt="Signature preview" className="h-14 max-w-[220px] rounded-md border object-contain p-2" />
+                ) : null}
+              </div>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {currentStep === "customize" && customizeChoice !== "yes" ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Do you want to customize your template?</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setCustomizeChoice("yes")}
+                className="flex min-h-[120px] flex-col items-start justify-between rounded-lg border bg-background p-4 text-left transition-colors hover:border-primary"
+              >
+                <Palette className="h-6 w-6 text-primary" />
+                <span>
+                  <span className="block text-base font-semibold">Yes, customize</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">Change colors and fonts step by step.</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomizeChoice("no");
+                  goToStep("review");
+                }}
+                className="flex min-h-[120px] flex-col items-start justify-between rounded-lg border bg-background p-4 text-left transition-colors hover:border-primary"
+              >
+                <Download className="h-6 w-6 text-primary" />
+                <span>
+                  <span className="block text-base font-semibold">No, go to download</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">Keep the template design and finish.</span>
+                </span>
+              </button>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {currentStep === "customize" && customizeChoice === "yes" ? (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -2712,101 +2976,6 @@ export function ResumeBuilder({
                 </div>
               </div>
 
-              <div className="grid gap-3">
-                <div className="flex items-center gap-2">
-                  <Label>Signature</Label>
-                  <OptionalBadge />
-                  <FieldHelp text="Leave this blank for a standard CV without a signature, or add a typed or uploaded signature if expected in your market." />
-                </div>
-                <p className="text-xs text-muted-foreground">Optional. Leave blank for a standard CV without a signature.</p>
-                <Input placeholder="Typed signature" {...form.register("data.customization.signatureText")} />
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="grid gap-2">
-                    <Label htmlFor="signature-font">Signature Font</Label>
-                    <select
-                      id="signature-font"
-                      className="h-10 w-full rounded-md border bg-background px-3 text-sm"
-                      value={signatureFont ?? "script"}
-                      onChange={(event) =>
-                        form.setValue(
-                          "data.customization.signatureFont",
-                          event.target.value as "script" | "handwriting" | "classic" | "clean",
-                          { shouldDirty: true, shouldValidate: true }
-                        )
-                      }
-                    >
-                      {signatureFontOptions.map((option) => (
-                        <option key={option.id} value={option.id}>
-                          {option.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Signature Size</Label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {signatureSizeOptions.map((option) => (
-                        <Button
-                          key={option.id}
-                          type="button"
-                          variant={signatureSize === option.id ? "secondary" : "outline"}
-                          size="sm"
-                          onClick={() =>
-                            form.setValue("data.customization.signatureSize", option.id, {
-                              shouldDirty: true,
-                              shouldValidate: true
-                            })
-                          }
-                        >
-                          {option.title}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-                {form.watch("data.customization.signatureText") ? (
-                  <div className="rounded-md border bg-secondary/30 p-3">
-                    <p
-                      className="leading-none"
-                      style={{
-                        fontFamily: signatureFontOptions.find((option) => option.id === (signatureFont ?? "script"))?.fontFamily,
-                        fontSize: signatureSize === "large" ? "28px" : signatureSize === "medium" ? "23px" : "19px",
-                        fontStyle: signatureFont === "clean" ? "italic" : undefined
-                      }}
-                    >
-                      {form.watch("data.customization.signatureText")}
-                    </p>
-                  </div>
-                ) : null}
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button asChild type="button" variant="outline">
-                    <label>
-                      <FileSignature className="h-4 w-4" />
-                      Upload Signature
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        className="sr-only"
-                        onChange={(event) => uploadSignature(event.target.files?.[0])}
-                      />
-                    </label>
-                  </Button>
-                  {signatureImage ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => form.setValue("data.customization.signatureImage", "", { shouldDirty: true })}
-                    >
-                      <X className="h-4 w-4" />
-                      Remove
-                    </Button>
-                  ) : null}
-                </div>
-                {signatureImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={signatureImage} alt="Signature preview" className="h-14 max-w-[220px] rounded-md border object-contain p-2" />
-                ) : null}
-              </div>
             </CardContent>
           </Card>
         ) : null}

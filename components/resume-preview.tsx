@@ -146,10 +146,21 @@ function getContactItems(data: ResumeData) {
   return [
     data.personalInfo.email && { label: data.personalInfo.email, icon: Mail },
     data.personalInfo.phone && { label: data.personalInfo.phone, icon: MessageCircle, title: "WhatsApp / Phone" },
-    data.personalInfo.location && { label: data.personalInfo.location, icon: MapPin },
-    data.personalInfo.website && { label: data.personalInfo.website, icon: Globe },
-    data.personalInfo.linkedin && { label: data.personalInfo.linkedin, icon: Linkedin },
-    data.personalInfo.github && { label: data.personalInfo.github, icon: Github }
+    (data.personalInfo.location || data.personalInfo.country) && {
+      label: [data.personalInfo.location, data.personalInfo.country].filter(Boolean).join(", "),
+      icon: MapPin
+    },
+    ...(data.personalInfo.socialLinks?.length
+      ? data.personalInfo.socialLinks.filter((link) => link.url?.trim()).map((link) => ({
+          label: link.url,
+          icon: link.type === "LinkedIn" ? Linkedin : link.type === "GitHub" ? Github : Globe,
+          title: link.type
+        }))
+      : [
+          data.personalInfo.website && { label: data.personalInfo.website, icon: Globe },
+          data.personalInfo.linkedin && { label: data.personalInfo.linkedin, icon: Linkedin },
+          data.personalInfo.github && { label: data.personalInfo.github, icon: Github }
+        ])
   ].filter(Boolean) as Array<{ label: string; icon: ResumeIcon; title?: string }>;
 }
 

@@ -8,6 +8,8 @@ export type ResumeData = {
     website?: string;
     linkedin?: string;
     github?: string;
+    country?: string;
+    socialLinks?: Array<{ id: string; type: string; url: string }>;
     photo?: string;
   };
   customization?: {
