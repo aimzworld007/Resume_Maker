@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ResumeBuilder } from "@/components/resume-builder";
+import { getAiRuntimeConfig } from "@/lib/ai-settings";
 import { SiteHeader } from "@/components/site-header";
 import { getRuntimeConfig } from "@/lib/edge-config";
 import { getOptionalSession } from "@/lib/session";
@@ -31,11 +32,17 @@ export default async function BuilderPage({
 }) {
   const [session, templates, runtimeConfig] = await Promise.all([getOptionalSession(), getActiveTemplates(), getRuntimeConfig()]);
   const { template, step, profile } = await searchParams;
-  const initialTemplateId = templates.some((item) => item.id === template) ? template : undefined;
+  // Accept a template slug too (SEO landing pages link with ?template=<slug>),
+  // not just the database id the gallery uses.
+  const initialTemplateId = templates.find(
+    (item) => item.id === template || item.slug === template
+  )?.id;
   const candidateProfile =
     profile === "1" && session?.user?.id
       ? await prisma.candidateProfile.findUnique({ where: { userId: session.user.id } })
       : null;
+
+  const aiEnabled = Boolean(await getAiRuntimeConfig(session?.user?.id).catch(() => null));
 
   return (
     <div>
@@ -50,6 +57,7 @@ export default async function BuilderPage({
           </div>
         </div>
         <ResumeBuilder
+          aiEnabled={aiEnabled}
           templates={templates}
           canSave={Boolean(session?.user?.id)}
           initialTemplateId={initialTemplateId}

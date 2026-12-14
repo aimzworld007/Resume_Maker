@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ResumeBuilder } from "@/components/resume-builder";
+import { getAiRuntimeConfig } from "@/lib/ai-settings";
 import { SiteHeader } from "@/components/site-header";
 import { auth } from "@/lib/auth";
 import { getRuntimeConfig } from "@/lib/edge-config";
@@ -44,6 +45,8 @@ export default async function EditResumePage({
     notFound();
   }
 
+  const aiEnabled = Boolean(await getAiRuntimeConfig(session.user.id).catch(() => null));
+
   return (
     <div>
       <SiteHeader />
@@ -53,6 +56,7 @@ export default async function EditResumePage({
           <p className="mt-2 hidden text-muted-foreground sm:block">Update saved details, regenerate sections, and download the latest PDF.</p>
         </div>
         <ResumeBuilder
+        aiEnabled={aiEnabled}
           templates={templates}
           canSave
           resumeId={resume.id}

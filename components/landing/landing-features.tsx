@@ -1,7 +1,7 @@
-import { BarChart3, Download, LayoutTemplate, Sparkles } from "lucide-react";
+import { BarChart3, Download, LayoutTemplate, ListChecks } from "lucide-react";
 
 const features = [
-  { title: "AI writing", description: "Stronger words, faster.", icon: Sparkles },
+  { title: "Guided steps", description: "One small step at a time.", icon: ListChecks },
   { title: "ATS check", description: "Catch issues before applying.", icon: BarChart3 },
   { title: "Templates", description: "Political, UAE, executive & more.", icon: LayoutTemplate },
   { title: "PDF export", description: "Clean, ready to send.", icon: Download }
@@ -9,12 +9,12 @@ const features = [
 
 export function LandingFeatures() {
   return (
-    <section className="border-b py-14 sm:py-16">
+    <section className="border-b py-10 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 className="text-center text-3xl font-bold tracking-tight">Everything you need</h2>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
           {features.map(({ title, description, icon: Icon }) => (
-            <article key={title} className="rounded-2xl border bg-card p-5">
+            <article key={title} className="rounded-2xl border bg-card p-4 sm:p-5">
               <span className="inline-flex rounded-xl bg-primary/10 p-2.5 text-primary">
                 <Icon className="h-5 w-5" />
               </span>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ResumeBuilder } from "@/components/resume-builder";
+import { getAiRuntimeConfig } from "@/lib/ai-settings";
 import { Button } from "@/components/ui/button";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { auth } from "@/lib/auth";
@@ -35,6 +36,8 @@ export default async function ProfilePage() {
         }
       };
 
+  const aiEnabled = Boolean(await getAiRuntimeConfig(session.user.id).catch(() => null));
+
   return (
     <DashboardShell>
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -53,6 +56,7 @@ export default async function ProfilePage() {
       </div>
 
       <ResumeBuilder
+        aiEnabled={aiEnabled}
         templates={templates}
         canSave
         saveMode="profile"
