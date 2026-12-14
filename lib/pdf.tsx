@@ -1922,6 +1922,133 @@ function TaylorDivider({ teal }: { teal: boolean }) {
   return <View style={{ height: 1, backgroundColor: "#303030", marginVertical: teal ? 28 : 34 }} />;
 }
 
+function PoliticalResume({ data }: { data: ResumeData }) {
+  const navy = "#12284b";
+  const gold = "#c9a227";
+  const red = "#b42318";
+  const policyAreas = data.skills.length
+    ? data.skills
+    : ["Public Policy", "Community Outreach", "Campaign Strategy", "Public Speaking", "Fundraising", "Constituent Services"];
+  const experience = data.experience.length
+    ? data.experience
+    : [
+        {
+          id: "political-exp",
+          role: "Candidate / Public Office",
+          company: "Party / Constituency",
+          location: "City, Region",
+          startDate: "2024",
+          current: true,
+          bullets: [
+            "Add campaign, elected-office, party, or community leadership achievements with measurable public impact.",
+            "Highlight policies delivered, people served, funds raised, or votes and support earned."
+          ]
+        }
+      ];
+
+  return (
+    <Document title={`${data.personalInfo.fullName || "Resume"} Political Resume`}>
+      <Page size="A4" wrap={false} style={{ padding: 0, fontFamily: getPdfFont(data, "political"), fontSize: 9, color: getPdfTextColor(data), lineHeight: 1.35 }}>
+        <View style={{ flexDirection: "row", height: 6 }}>
+          <View style={{ flex: 1, backgroundColor: navy }} />
+          <View style={{ flex: 1, backgroundColor: gold }} />
+          <View style={{ flex: 1, backgroundColor: red }} />
+        </View>
+
+        <View style={{ backgroundColor: navy, color: "#ffffff", paddingHorizontal: 34, paddingVertical: 26, flexDirection: "row", gap: 18 }}>
+          {data.personalInfo.photo ? (
+            <Image src={data.personalInfo.photo} style={{ width: 72, height: 72, objectFit: "cover", border: "2px solid #ffffff" }} />
+          ) : null}
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: gold, fontSize: 8, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2 }}>Political Resume</Text>
+            <Text style={{ marginTop: 6, fontSize: 27, fontWeight: 700, textTransform: "uppercase", lineHeight: 1.05 }}>
+              {data.personalInfo.fullName || "Candidate Name"}
+            </Text>
+            <Text style={{ marginTop: 6, fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#dbeafe" }}>
+              {data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}
+            </Text>
+            <Text style={{ marginTop: 8, color: "#e5e7eb" }}>{getPdfContactItems(data).join(" | ")}</Text>
+          </View>
+        </View>
+
+        <View style={{ flexDirection: "row", gap: 24, paddingHorizontal: 34, paddingVertical: 24 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}` }]}>Public Service Profile</Text>
+            <Text style={{ marginTop: 6, fontSize: 9.6, lineHeight: 1.45 }}>
+              {data.summary ||
+                "A trusted public leader committed to transparent governance, community development, and delivering measurable results for constituents."}
+            </Text>
+
+            <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}`, marginTop: 18 }]}>Leadership &amp; Public Service</Text>
+            {experience.slice(0, 3).map((item) => (
+              <View key={item.id} style={{ marginTop: 9, paddingLeft: 10, borderLeft: `2px solid ${gold}` }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
+                  <View>
+                    <Text style={[styles.rowTitle, { fontWeight: 700 }]}>{item.role || "Role / Office"}</Text>
+                    <Text style={{ color: red, fontWeight: 700, marginTop: 2 }}>
+                      {[item.company || "Party / Organisation", item.location].filter(Boolean).join(" | ")}
+                    </Text>
+                  </View>
+                  <Text style={{ color: "#64748b", fontSize: 8 }}>
+                    {[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" - ")}
+                  </Text>
+                </View>
+                {item.bullets.filter(Boolean).slice(0, 3).map((bullet) => (
+                  <Text key={bullet} style={[styles.bullet, { marginTop: 3 }]}>- {bullet}</Text>
+                ))}
+              </View>
+            ))}
+
+            {data.projects.length ? (
+              <View>
+                <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}`, marginTop: 18 }]}>Key Initiatives</Text>
+                {data.projects.slice(0, 3).map((project) => (
+                  <View key={project.id} style={{ marginTop: 7 }}>
+                    <Text style={[styles.rowTitle, { fontWeight: 700 }]}>{project.name}</Text>
+                    <Text style={{ marginTop: 2 }}>{project.description}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            <CustomSections data={data} />
+          </View>
+
+          <View style={{ width: 168, borderLeft: "1px solid #e2e8f0", paddingLeft: 18 }}>
+            <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}` }]}>Policy Areas</Text>
+            <View style={{ marginTop: 7 }}>
+              {policyAreas.slice(0, 10).map((skill) => (
+                <Text key={skill} style={{ backgroundColor: navy, color: "#ffffff", paddingHorizontal: 6, paddingVertical: 3, marginBottom: 4, fontSize: 8, fontWeight: 700 }}>
+                  {skill}
+                </Text>
+              ))}
+            </View>
+
+            <Education data={data} />
+            <Certifications data={data} />
+            <Languages data={data} />
+            <PersonalDetails data={data} />
+
+            {data.references.length ? (
+              <View>
+                <Text style={[styles.heading, { color: navy, borderBottom: `2px solid ${gold}`, marginTop: 14 }]}>References</Text>
+                {data.references.slice(0, 3).map((reference) => (
+                  <View key={reference.id} style={{ marginTop: 6 }}>
+                    <Text style={{ fontWeight: 700 }}>{reference.name}</Text>
+                    <Text style={{ color: "#64748b", marginTop: 2 }}>{[reference.relation, reference.contact].filter(Boolean).join(" | ")}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            <Signature data={data} />
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
 export function ResumePdfDocument({
   data,
   layout = "modern"
@@ -1951,6 +2078,10 @@ export function ResumePdfDocument({
 
   if (layout === "uae-gulf") {
     return <UaeGulfResume data={data} />;
+  }
+
+  if (layout === "political") {
+    return <PoliticalResume data={data} />;
   }
 
   if (layout === "executive") {

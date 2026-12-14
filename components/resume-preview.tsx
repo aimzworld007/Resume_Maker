@@ -5,7 +5,9 @@ import {
   Github,
   Globe,
   GraduationCap,
+  Flag,
   Heart,
+  Landmark,
   Languages,
   Link as LinkIcon,
   Linkedin,
@@ -13,7 +15,8 @@ import {
   MapPin,
   MessageCircle,
   Sparkles,
-  UserRound
+  UserRound,
+  Users
 } from "lucide-react";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 import { cn } from "@/lib/utils";
@@ -1377,6 +1380,170 @@ function UaeGulfPreview({ data }: { data: ResumeData }) {
   );
 }
 
+function PoliticalPreview({ data }: { data: ResumeData }) {
+  const navy = "#12284b";
+  const gold = "#c9a227";
+  const red = "#b42318";
+  const policyAreas = data.skills.length
+    ? data.skills
+    : ["Public Policy", "Community Outreach", "Campaign Strategy", "Public Speaking", "Fundraising", "Constituent Services"];
+  const experience = data.experience.length
+    ? data.experience
+    : [
+        {
+          id: "political-exp",
+          role: "Candidate / Public Office",
+          company: "Party / Constituency",
+          location: "City, Region",
+          startDate: "2024",
+          current: true,
+          bullets: [
+            "Add campaign, elected-office, party, or community leadership achievements with measurable public impact.",
+            "Highlight policies delivered, people served, funds raised, or votes and support earned."
+          ]
+        }
+      ];
+
+  return (
+    <article
+      className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm"
+      style={getResumeStyle(data, "political")}
+    >
+      <div className="flex h-2">
+        <span className="flex-1" style={{ backgroundColor: navy }} />
+        <span className="flex-1" style={{ backgroundColor: gold }} />
+        <span className="flex-1" style={{ backgroundColor: red }} />
+      </div>
+
+      <header className="px-9 pb-6 pt-8 text-white" style={{ backgroundColor: navy }}>
+        <div className="flex items-start gap-5">
+          {data.personalInfo.photo ? (
+            <ProfilePhoto src={data.personalInfo.photo} className="h-24 w-24 shrink-0 border-2 border-white/70" />
+          ) : (
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center border-2 border-white/40 bg-white/10 text-3xl font-bold">
+              {(data.personalInfo.fullName || "P").slice(0, 1)}
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: gold }}>
+              <Landmark className="h-3.5 w-3.5" />
+              Political Resume
+            </p>
+            <h1 className="mt-2 font-serif text-4xl font-bold uppercase leading-none">
+              {data.personalInfo.fullName || "Candidate Name"}
+            </h1>
+            <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-white/85">
+              {data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}
+            </p>
+            <div className="mt-3">
+              <ContactItems data={data} inverse compact />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div className="grid gap-7 px-9 py-7 sm:grid-cols-[1fr_210px]">
+        <main>
+          <section>
+            <SectionHeading data={data} title="Public Service Profile" icon={Flag} className="border-b-2 pb-2" />
+            <p className="mt-3 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
+              {data.summary ||
+                "A trusted public leader committed to transparent governance, community development, and delivering measurable results for constituents."}
+            </p>
+          </section>
+
+          <section className="mt-6">
+            <SectionHeading data={data} title="Leadership & Public Service" icon={Landmark} className="border-b-2 pb-2" />
+            <div className="mt-3 space-y-4">
+              {experience.slice(0, 3).map((item) => (
+                <div key={item.id} className="relative border-l-2 pl-4" style={{ borderColor: gold }}>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900">{item.role || "Role / Office"}</h3>
+                      <p className="text-xs font-semibold" style={{ color: red }}>
+                        {[item.company || "Party / Organisation", item.location].filter(Boolean).join(" | ")}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-right text-xs font-semibold text-slate-500">
+                      {[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" - ")}
+                    </p>
+                  </div>
+                  <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-5 text-slate-700" style={{ color: getTextColor(data) }}>
+                    {item.bullets.filter(Boolean).slice(0, 3).map((bullet) => (
+                      <li key={bullet}>{bullet}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {data.projects.length ? (
+            <section className="mt-6">
+              <SectionHeading data={data} title="Key Initiatives" icon={Sparkles} className="border-b-2 pb-2" />
+              <div className="mt-3 space-y-3">
+                {data.projects.slice(0, 3).map((project) => (
+                  <div key={project.id}>
+                    <p className="text-sm font-bold text-slate-900">{project.name}</p>
+                    <p className="text-sm leading-5 text-slate-700" style={{ color: getTextColor(data) }}>{project.description}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <div className="mt-6 space-y-5">
+            <CustomSectionsBlock data={data} />
+          </div>
+        </main>
+
+        <aside className="space-y-6 border-slate-200 sm:border-l sm:pl-5">
+          <section>
+            <SectionHeading data={data} title="Policy Areas" icon={Flag} />
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {policyAreas.slice(0, 10).map((skill) => (
+                <span key={skill} className="rounded-sm px-2 py-1 text-[10px] font-semibold text-white" style={{ backgroundColor: navy }}>
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </section>
+
+          <EducationBlock data={data} />
+          <CertificationsBlock data={data} />
+
+          {data.languages.length ? (
+            <div>
+              <SectionHeading data={data} title="Languages" icon={Languages} />
+              <div className="mt-2 text-sm text-slate-700" style={{ color: getTextColor(data) }}>
+                <SmartLanguageList data={data} compact />
+              </div>
+            </div>
+          ) : null}
+
+          <PersonalDetailsBlock data={data} />
+
+          {data.references.length ? (
+            <section>
+              <SectionHeading data={data} title="References" icon={Users} />
+              <div className="mt-2 space-y-2 text-sm">
+                {data.references.slice(0, 3).map((reference) => (
+                  <div key={reference.id}>
+                    <p className="font-semibold text-slate-900">{reference.name}</p>
+                    <p className="text-xs text-slate-600">{[reference.relation, reference.contact].filter(Boolean).join(" | ")}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <SignatureBlock data={data} />
+        </aside>
+      </div>
+    </article>
+  );
+}
+
 export function ResumePreview({
   data,
   layout = "modern"
@@ -1413,6 +1580,10 @@ export function ResumePreview({
 
   if (layout === "uae-gulf") {
     return <UaeGulfPreview data={data} />;
+  }
+
+  if (layout === "political") {
+    return <PoliticalPreview data={data} />;
   }
 
   if (layout === "executive") {
