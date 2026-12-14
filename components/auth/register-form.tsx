@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GoogleSmartLogin } from "@/components/auth/google-smart-login";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MathCaptcha, type MathCaptchaValue } from "@/components/auth/math-captcha";
 
 function getErrorMessage(error: unknown) {
   if (typeof error === "string") return error;
@@ -34,6 +35,8 @@ export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
   const [notice, setNotice] = useState("");
   const [showEmailForm, setShowEmailForm] = useState(!googleClientId);
   const [isPending, startTransition] = useTransition();
+  const [captcha, setCaptcha] = useState<MathCaptchaValue>({ token: "", answer: "" });
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   function register(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,7 +46,7 @@ export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
       const response = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password })
+        body: JSON.stringify({ name, email, password, captchaToken: captcha.token, captchaAnswer: captcha.answer })
       });
       const body = await response.json();
       if (!response.ok) {
@@ -51,6 +54,8 @@ export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
           const result = await signIn("credentials", {
             email,
             password,
+            captchaToken: captcha.token,
+            captchaAnswer: captcha.answer,
             redirect: false,
             callbackUrl: "/dashboard"
           }).catch(() => null);
@@ -62,6 +67,7 @@ export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
         }
 
         setError(getErrorMessage(body.error ?? body));
+        setCaptchaKey((key) => key + 1);
         return;
       }
 
@@ -74,6 +80,8 @@ export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
       const result = await signIn("credentials", {
         email,
         password,
+        captchaToken: captcha.token,
+        captchaAnswer: captcha.answer,
         redirect: false,
         callbackUrl: "/dashboard"
       }).catch(() => null);
@@ -124,6 +132,7 @@ export function RegisterForm({ googleClientId }: { googleClientId?: string }) {
                 <Label htmlFor="register-password">Password</Label>
                 <Input id="register-password" value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="new-password" minLength={8} required />
               </div>
+              <MathCaptcha key={captchaKey} id="register-captcha" onChange={setCaptcha} />
             </>
           )}
           {notice ? <p className="rounded-md bg-secondary p-3 text-sm text-secondary-foreground">{notice}</p> : null}

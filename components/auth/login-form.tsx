@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GoogleSmartLogin } from "@/components/auth/google-smart-login";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MathCaptcha, type MathCaptchaValue } from "@/components/auth/math-captcha";
 
 function getInternalRedirect(url: string | null | undefined, fallback: string) {
   if (!url) return fallback;
@@ -41,6 +42,8 @@ export function LoginForm({
   const [error, setError] = useState("");
   const [showEmailForm, setShowEmailForm] = useState(!googleClientId);
   const [isPending, startTransition] = useTransition();
+  const [captcha, setCaptcha] = useState<MathCaptchaValue>({ token: "", answer: "" });
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,6 +52,8 @@ export function LoginForm({
       const result = await signIn("credentials", {
         email,
         password,
+        captchaToken: captcha.token,
+        captchaAnswer: captcha.answer,
         redirect: false,
         callbackUrl
       }).catch(() => null);
@@ -56,9 +61,10 @@ export function LoginForm({
       if (!result || result.error) {
         setError(
           result?.error === "CredentialsSignin"
-            ? "Invalid email or password."
+            ? "Invalid email/password, or security answer incorrect. Try the new question."
             : `Login failed${result?.error ? `: ${result.error}` : ""}. Check server auth settings.`
         );
+        setCaptchaKey((key) => key + 1);
         return;
       }
 
@@ -109,6 +115,7 @@ export function LoginForm({
                 </div>
                 <Input id="login-password" value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="current-password" required />
               </div>
+              <MathCaptcha key={captchaKey} id="login-captcha" onChange={setCaptcha} />
             </>
           )}
           {error ? <p className="text-sm text-destructive">{error}</p> : null}

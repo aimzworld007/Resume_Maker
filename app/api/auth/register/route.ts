@@ -7,6 +7,7 @@ import { hashEmailChangeToken, hashPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 import { createUniqueUsername } from "@/lib/username";
+import { verifyMathCaptcha } from "@/lib/math-captcha";
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters.").max(120),
@@ -58,6 +59,10 @@ export async function POST(request: Request) {
       "Please check your registration details.";
 
     return NextResponse.json({ error, fieldErrors }, { status: 400 });
+  }
+
+  if (!verifyMathCaptcha(parsed.data.captchaToken, parsed.data.captchaAnswer)) {
+    return NextResponse.json({ error: "Security answer is incorrect. Please try the new question." }, { status: 400 });
   }
 
   const email = parsed.data.email.toLowerCase();
