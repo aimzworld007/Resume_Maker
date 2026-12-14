@@ -12,10 +12,13 @@ import { prisma } from "@/lib/prisma";
 import { authSecret, getAdminCredentials, getGoogleOAuthCredentials } from "@/lib/env";
 import { authorizeGoogleSmartLogin } from "@/lib/google-smart-login";
 import { ensureUserUsername } from "@/lib/username";
+import { verifyMathCaptcha } from "@/lib/math-captcha";
 
 const credentialsSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(8)
+  password: z.string().min(8),
+  captchaToken: z.string().optional(),
+  captchaAnswer: z.string().optional()
 });
 
 const googleSmartLoginSchema = z.object({
@@ -47,6 +50,7 @@ const providers: NextAuthConfig["providers"] = [
 
       const parsed = credentialsSchema.safeParse(credentials);
       if (!parsed.success) return null;
+      if (!verifyMathCaptcha(parsed.data.captchaToken, parsed.data.captchaAnswer)) return null;
 
       const email = parsed.data.email.trim().toLowerCase();
       const adminCredentials = getAdminCredentials();
