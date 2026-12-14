@@ -201,6 +201,7 @@ function normalizeResumeData(data: ResumeData): ResumeData {
       signatureSize: data.customization?.signatureSize ?? "small"
     },
     customSections: data.customSections ?? [],
+    politicalProfile: { activities: [], ...(data.politicalProfile ?? {}) },
     hobbies: data.hobbies ?? []
   };
 }
@@ -243,6 +244,22 @@ function hasMeaningfulResumeData(data: ResumeData) {
   const hasCustomSections = (data.customSections ?? []).some((section) =>
     [section.title, ...(section.fields ?? []).flatMap((field) => [field.label, field.value])].some(hasText)
   );
+  const politicalProfile = data.politicalProfile ?? { activities: [] };
+  const hasPoliticalProfile = [
+    politicalProfile.fathersName,
+    politicalProfile.mothersName,
+    politicalProfile.district,
+    politicalProfile.upazila,
+    politicalProfile.union,
+    politicalProfile.postOffice,
+    politicalProfile.village,
+    politicalProfile.presentAddress,
+    politicalProfile.partyOrOrganisation,
+    politicalProfile.constituency,
+    politicalProfile.currentPosition,
+    politicalProfile.personalStatement,
+    ...(politicalProfile.activities ?? []).flatMap((item) => [item.title, item.organisation, item.period, item.description])
+  ].some(hasText);
 
   return [
     hasPersonalInfo,
@@ -256,7 +273,8 @@ function hasMeaningfulResumeData(data: ResumeData) {
     hasCertifications,
     hasLanguages,
     hasReferences,
-    hasCustomSections
+    hasCustomSections,
+    hasPoliticalProfile
   ].some(Boolean);
 }
 
@@ -285,6 +303,14 @@ function compactOptionalResumeData(data: ResumeData): ResumeData {
     certifications: (data.certifications ?? []).filter((item) => [item.name, item.issuer, item.issuedAt].some(hasText)),
     languages: (data.languages ?? []).filter((item) => [item.name, item.proficiency].some(hasText)),
     references: (data.references ?? []).filter((item) => [item.name, item.relation, item.contact].some(hasText)),
+    politicalProfile: data.politicalProfile
+      ? {
+          ...data.politicalProfile,
+          activities: (data.politicalProfile.activities ?? []).filter((item) =>
+            [item.title, item.organisation, item.period, item.description].some(hasText)
+          )
+        }
+      : data.politicalProfile,
     customSections: (data.customSections ?? [])
       .map((section) => ({
         ...section,
@@ -461,6 +487,7 @@ export function ResumeBuilder({
   const languageFields = useFieldArray({ control: form.control, name: "data.languages" });
   const referenceFields = useFieldArray({ control: form.control, name: "data.references" });
   const customSectionFields = useFieldArray({ control: form.control, name: "data.customSections" });
+  const politicalActivityFields = useFieldArray({ control: form.control, name: "data.politicalProfile.activities" });
 
   const data = useWatch({ control: form.control, name: "data" });
   const title = useWatch({ control: form.control, name: "title" });
@@ -1718,6 +1745,130 @@ export function ResumeBuilder({
             <Input placeholder="Passport number" {...form.register("data.personalDetails.passportNo")} />
           </CardContent>
         </Card>
+
+        {layout === "political" ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-2">
+                  Political Profile <OptionalBadge />
+                </span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    politicalActivityFields.append({
+                      id: uid("political-activity"),
+                      title: "",
+                      organisation: "",
+                      period: "",
+                      description: ""
+                    })
+                  }
+                >
+                  Add Activity
+                </Button>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <p className="text-sm text-muted-foreground">
+                Political CV details like family and home area, party or organisation, constituency, political and social
+                activities, and your personal statement. Leave anything blank that you do not want to show.
+              </p>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-2">
+                  <Label>Father&apos;s Name</Label>
+                  <Input placeholder="Father's name" {...form.register("data.politicalProfile.fathersName")} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Mother&apos;s Name</Label>
+                  <Input placeholder="Mother's name" {...form.register("data.politicalProfile.mothersName")} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>District</Label>
+                  <Input placeholder="District" {...form.register("data.politicalProfile.district")} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Upazila</Label>
+                  <Input placeholder="Upazila" {...form.register("data.politicalProfile.upazila")} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Union</Label>
+                  <Input placeholder="Union" {...form.register("data.politicalProfile.union")} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Post Office</Label>
+                  <Input placeholder="Post office" {...form.register("data.politicalProfile.postOffice")} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Village</Label>
+                  <Input placeholder="Village" {...form.register("data.politicalProfile.village")} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Present / UAE Address</Label>
+                  <Input placeholder="Present address, e.g. Dubai, UAE" {...form.register("data.politicalProfile.presentAddress")} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Party / Organisation</Label>
+                  <Input placeholder="Party, alliance, or organisation" {...form.register("data.politicalProfile.partyOrOrganisation")} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Constituency / Area</Label>
+                  <Input placeholder="Constituency or community area" {...form.register("data.politicalProfile.constituency")} />
+                </div>
+                <div className="grid gap-2 sm:col-span-2">
+                  <Label>Current Political Position</Label>
+                  <Input placeholder="e.g. Founding Member, Media & IT Lead, Community Leader" {...form.register("data.politicalProfile.currentPosition")} />
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-semibold">Political &amp; Social Activities</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Add party roles, movement support, expatriate welfare, social work, scouting, or community leadership.
+                  </p>
+                </div>
+                {politicalActivityFields.fields.map((field, index) => (
+                  <div key={field.id} className="space-y-3 rounded-md border p-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Input
+                        placeholder="Activity / role title"
+                        aria-invalid={Boolean(getFieldMessage(`data.politicalProfile.activities.${index}.title` as FieldPath<ResumeFormInput>))}
+                        className={invalidFieldClass(`data.politicalProfile.activities.${index}.title` as FieldPath<ResumeFormInput>)}
+                        {...form.register(`data.politicalProfile.activities.${index}.title`)}
+                      />
+                      <Input placeholder="Organisation / movement" {...form.register(`data.politicalProfile.activities.${index}.organisation`)} />
+                      <Input placeholder="Period, e.g. 2024 to Present" {...form.register(`data.politicalProfile.activities.${index}.period`)} />
+                      <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={() => politicalActivityFields.remove(index)}>
+                        <X className="h-4 w-4" />
+                        Remove activity
+                      </Button>
+                    </div>
+                    <FieldError path={`data.politicalProfile.activities.${index}.title` as FieldPath<ResumeFormInput>} />
+                    <Textarea
+                      placeholder="What you did and the impact: expatriate rights, welfare, youth leadership, democratic reform..."
+                      {...form.register(`data.politicalProfile.activities.${index}.description`)}
+                    />
+                  </div>
+                ))}
+                {!politicalActivityFields.fields.length ? (
+                  <p className="text-sm text-muted-foreground">No political or social activities added yet. Use Add Activity above.</p>
+                ) : null}
+              </div>
+
+              <div className="grid gap-2">
+                <Label>Personal Statement</Label>
+                <Textarea
+                  placeholder="As a socially conscious expatriate and political activist, I have devoted my career to advocating for justice, expatriate welfare, and democratic reform..."
+                  {...form.register("data.politicalProfile.personalStatement")}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        ) : null}
 
         <Card>
           <CardHeader>

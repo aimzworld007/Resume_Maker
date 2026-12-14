@@ -43,27 +43,16 @@ export function LandingFooter() {
           <Copyright className="h-4 w-4" />
           <span>Build with</span>
           <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-label="love" />
-          <span>by</span>
-          <a
-            href="https://www.ainulislam.info"
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-foreground hover:text-primary"
-          >
-            Ainul Islam
-          </a>
-        </div>
-        <p className="mt-3 text-center text-sm text-muted-foreground">
-          Developed by{" "}
+          <span>&amp; Developed by</span>
           <a
             href="https://naxasit.com"
             target="_blank"
             rel="noreferrer"
             className="font-medium text-foreground hover:text-primary"
           >
-            Naxas IT (naxasit.com)
+            Naxas IT
           </a>
-        </p>
+        </div>
       </div>
     </footer>
   );
