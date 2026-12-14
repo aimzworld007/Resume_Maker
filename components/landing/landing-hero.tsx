@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResumePreview } from "@/components/resume-preview";
+import { DecorativePreview } from "@/components/lazy-preview";
 import { johnDoeResumeData } from "@/lib/sample-resume";
 
 const benefits = ["Free PDF", "AI help", "Start as guest"];
@@ -38,7 +39,7 @@ export function LandingHero() {
         </div>
 
         <div className="mx-auto w-full max-w-[560px] rounded-2xl border bg-background p-2 shadow-xl shadow-primary/10 sm:p-4">
-          <ResumePreview data={johnDoeResumeData} layout="political" />
+          <DecorativePreview><ResumePreview data={johnDoeResumeData} layout="political" /></DecorativePreview>
         </div>
       </div>
     </section>

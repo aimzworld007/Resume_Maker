@@ -6,6 +6,7 @@ import { ArrowRight, Download, Eye, Grid3X3, Layers3, List, Search, Sparkles } f
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ResumePreview } from "@/components/resume-preview";
+import { DecorativePreview, LazyPreview } from "@/components/lazy-preview";
 import { johnDoeResumeData } from "@/lib/sample-resume";
 import { getLayoutForTemplate } from "@/lib/template-layout";
 import { cn } from "@/lib/utils";
@@ -235,9 +236,9 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
                   )}
                   aria-label={`Preview ${template.name}`}
                 >
-                  <div className="absolute left-1/2 top-0 w-[760px] origin-top -translate-x-1/2 scale-[0.2] transition-transform duration-500 min-[420px]:scale-[0.24] sm:scale-[0.31] sm:group-hover:scale-[0.35]">
+                  <LazyPreview className="absolute left-1/2 top-0 h-full w-[760px] origin-top -translate-x-1/2 scale-[0.2] transition-transform duration-500 min-[420px]:scale-[0.24] sm:scale-[0.31] sm:group-hover:scale-[0.35]">
                     <ResumePreview data={johnDoeResumeData} layout={layout} />
-                  </div>
+                  </LazyPreview>
                   <span className="absolute left-3 top-3 rounded-md bg-background/95 px-2 py-1 text-xs font-semibold shadow-sm">
                     {categoryName}
                   </span>
@@ -326,7 +327,7 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
           </div>
         </div>
         <div className="bg-secondary/30 p-2 sm:p-6">
-          <ResumePreview data={johnDoeResumeData} layout={selectedLayout} />
+          <DecorativePreview><ResumePreview data={johnDoeResumeData} layout={selectedLayout} /></DecorativePreview>
         </div>
       </section>
     </div>

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResumePreview } from "@/components/resume-preview";
+import { DecorativePreview } from "@/components/lazy-preview";
 import { getLayoutForTemplate } from "@/lib/template-layout";
 import { cn } from "@/lib/utils";
 import type { ResumeData, TemplateSummary } from "@/types/resume";
@@ -92,7 +93,7 @@ export function TemplateCarousel({
                 <div className="relative aspect-[0.707/1] overflow-hidden rounded-lg border bg-white">
                   {renderPreview ? (
                     <div className="pointer-events-none absolute left-0 top-0 w-[760px] origin-top-left scale-[0.29] min-[420px]:scale-[0.33] sm:scale-[0.218]">
-                      <ResumePreview data={previewData} layout={layout} />
+                      <DecorativePreview><ResumePreview data={previewData} layout={layout} /></DecorativePreview>
                     </div>
                   ) : (
                     <div className="absolute inset-3 flex flex-col gap-2 rounded border border-slate-100 bg-slate-50 p-3">

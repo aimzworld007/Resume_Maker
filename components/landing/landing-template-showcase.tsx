@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResumePreview } from "@/components/resume-preview";
+import { DecorativePreview, LazyPreview } from "@/components/lazy-preview";
 import { johnDoeResumeData } from "@/lib/sample-resume";
 import { getLayoutForTemplate } from "@/lib/template-layout";
 import { cn } from "@/lib/utils";
@@ -47,9 +48,9 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
                   aria-pressed={active}
                 >
                   <div className="relative aspect-[0.707/1] overflow-hidden rounded-xl border bg-white">
-                    <div className="pointer-events-none absolute left-0 top-0 w-[760px] origin-top-left scale-[0.2] min-[420px]:scale-[0.24] sm:scale-[0.35] xl:scale-[0.28]">
+                    <LazyPreview className="pointer-events-none absolute left-0 top-0 h-full w-[760px] origin-top-left scale-[0.2] min-[420px]:scale-[0.24] sm:scale-[0.35] xl:scale-[0.28]">
                       <ResumePreview data={johnDoeResumeData} layout={layout} />
-                    </div>
+                    </LazyPreview>
                     {active ? (
                       <span className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
                         <Check className="h-4 w-4" />
@@ -65,7 +66,7 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
           <aside className="rounded-2xl border bg-background p-4 shadow-xl shadow-primary/10 lg:sticky lg:top-24 sm:p-6">
             <h3 className="text-2xl font-bold">{selectedTemplate.name}</h3>
             <div className="mt-5 overflow-hidden rounded-xl border bg-secondary/30 p-3">
-              <ResumePreview data={johnDoeResumeData} layout={selectedLayout} />
+              <DecorativePreview><ResumePreview data={johnDoeResumeData} layout={selectedLayout} /></DecorativePreview>
             </div>
             <Button asChild size="lg" className="mt-6 w-full">
               <Link href={`/builder?template=${encodeURIComponent(selectedTemplate.id)}&step=template`}>
