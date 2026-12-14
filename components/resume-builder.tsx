@@ -463,6 +463,7 @@ const requiredStepFields: Record<BuilderStepId, Array<FieldPath<ResumeFormInput>
   projects: [],
   extras: [],
   template: [],
+  signature: [],
   customize: [],
   review: []
 };
