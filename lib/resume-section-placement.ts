@@ -32,7 +32,8 @@ const sidebarLayouts = new Set<ResumeLayout>([
   "3d-template",
   "premium-baxter",
   "premium-taylor-mono",
-  "premium-taylor-teal"
+  "premium-taylor-teal",
+  "political"
 ]);
 
 const defaultTwoColumnPlacement: Record<ResumeSectionKey, ResumeSectionPlacement> = {

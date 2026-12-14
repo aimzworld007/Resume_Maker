@@ -23,7 +23,8 @@ const categoryOptions = [
   "Executive",
   "UAE",
   "DOCX",
-  "3D"
+  "3D",
+  "Political"
 ] as const;
 
 type Category = (typeof categoryOptions)[number];

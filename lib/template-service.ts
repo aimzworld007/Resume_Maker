@@ -18,7 +18,8 @@ const preferredTemplateByLayout = new Map([
   ["docx-pro", "pro-resume-template"],
   ["3d-template", "3d-template"],
   ["premium-taylor-mono", "premium-taylor-mono"],
-  ["premium-taylor-teal", "premium-taylor-teal"]
+  ["premium-taylor-teal", "premium-taylor-teal"],
+  ["political", "political-resume"]
 ]);
 
 const retiredTemplateSlugs = new Set([
@@ -72,4 +73,4 @@ export const getActiveTemplates = unstable_cache(async () => {
     console.error("Unable to load templates from database. Falling back to bundled templates.", error);
     return uniqueTemplatesByLayout(defaultTemplateSummaries);
   }
-}, ["active-templates-v2"], { revalidate: 60 });
+}, ["active-templates-v3"], { revalidate: 60 });

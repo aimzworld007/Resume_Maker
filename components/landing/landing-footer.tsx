@@ -53,6 +53,17 @@ export function LandingFooter() {
             Ainul Islam
           </a>
         </div>
+        <p className="mt-3 text-center text-sm text-muted-foreground">
+          Developed by{" "}
+          <a
+            href="https://naxasit.com"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-foreground hover:text-primary"
+          >
+            Naxas IT (naxasit.com)
+          </a>
+        </p>
       </div>
     </footer>
   );

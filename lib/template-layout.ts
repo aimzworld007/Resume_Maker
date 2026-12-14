@@ -48,6 +48,9 @@ export function getLayoutForTemplate(slug?: string | null): ResumeLayout {
       return "premium-taylor-mono";
     case "premium-taylor-teal":
       return "premium-taylor-teal";
+    case "political":
+    case "political-resume":
+      return "political";
     default:
       return "modern";
   }
