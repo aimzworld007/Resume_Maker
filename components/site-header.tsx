@@ -23,8 +23,7 @@ export async function SiteHeader() {
         <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
           <Link href="/templates">Templates</Link>
           <Link href="/builder">Builder</Link>
-          <Link href="/resume-tools#ats-score">ATS Score</Link>
-          <Link href="/resume-tools#cover-letter">Cover Letter</Link>
+          <Link href="/resume-tools">Tools</Link>
           {isLoggedIn ? <Link href="/dashboard">Dashboard</Link> : null}
           <a href={donateUrl} target="_blank" rel="noreferrer">Donate</a>
         </nav>

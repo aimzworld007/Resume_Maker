@@ -3,10 +3,9 @@ import { Copyright, FileText, Heart } from "lucide-react";
 import { donateUrl } from "@/lib/donate";
 
 const footerLinks = [
-  { href: "/builder", label: "Resume Builder" },
+  { href: "/builder", label: "Builder" },
   { href: "/templates", label: "Templates" },
-  { href: "/resume-tools#ats-score", label: "Check ATS Score" },
-  { href: "/resume-tools#cover-letter", label: "Make Cover Letter" },
+  { href: "/resume-tools", label: "Tools" },
   { href: "/login", label: "Login" },
   { href: "/pos", label: "Privacy Policy" },
   { href: "/tos", label: "Terms" },
@@ -16,14 +15,13 @@ const footerLinks = [
 export function LandingFooter() {
   return (
     <footer className="border-t bg-secondary/35">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div>
             <Link href="/" className="inline-flex items-center gap-2 font-semibold">
               <FileText className="h-5 w-5 text-primary" />
               AI Resume Builder
             </Link>
-            <p className="mt-2 text-sm text-muted-foreground">Build, review, and export professional resumes in one place.</p>
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
             {footerLinks.map((link) =>
@@ -39,7 +37,7 @@ export function LandingFooter() {
             )}
           </nav>
         </div>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-1.5 border-t pt-6 text-sm text-muted-foreground">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5 border-t pt-5 text-sm text-muted-foreground">
           <Copyright className="h-4 w-4" />
           <span>Build with</span>
           <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-label="love" />
