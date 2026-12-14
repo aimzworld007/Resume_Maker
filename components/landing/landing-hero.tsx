@@ -5,7 +5,7 @@ import { ResumePreview } from "@/components/resume-preview";
 import { DecorativePreview } from "@/components/lazy-preview";
 import { johnDoeResumeData } from "@/lib/sample-resume";
 
-const benefits = ["Free PDF", "AI help", "Start as guest"];
+const benefits = ["Free PDF", "ATS check", "Start as guest"];
 
 export function LandingHero() {
   return (

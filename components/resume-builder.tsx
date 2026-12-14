@@ -13,6 +13,8 @@ import {
   FileSignature,
   FileText,
   FileUp,
+  FolderKanban,
+  GraduationCap,
   HelpCircle,
   ImagePlus,
   LayoutTemplate,
@@ -24,6 +26,7 @@ import {
   PencilLine,
   Save,
   Type,
+  Users,
   UserPlus,
   Wand2,
   X
@@ -149,11 +152,15 @@ type ImportSource = (typeof importOptions)[number]["id"];
 const builderSteps = [
   { id: "template", title: "Template", icon: LayoutTemplate, optional: false },
   { id: "start", title: "Start", icon: FileUp, optional: false },
-  { id: "profile", title: "Details", icon: PencilLine, optional: false },
-  { id: "experience", title: "Experience", icon: FileText, optional: true },
-  { id: "education", title: "Education & Extras", icon: ListPlus, optional: true },
-  { id: "customize", title: "Customize", icon: Palette, optional: true },
-  { id: "review", title: "Review", icon: BarChart3, optional: false }
+  { id: "profile", title: "Personal", icon: PencilLine, optional: false },
+  { id: "details", title: "More details", icon: ListPlus, optional: true },
+  { id: "summary", title: "Summary", icon: Type, optional: false },
+  { id: "experience", title: "Experience", icon: Briefcase, optional: true },
+  { id: "education", title: "Education", icon: GraduationCap, optional: true },
+  { id: "projects", title: "Projects", icon: FolderKanban, optional: true },
+  { id: "extras", title: "Extras", icon: Users, optional: true },
+  { id: "customize", title: "Design", icon: Palette, optional: true },
+  { id: "review", title: "Finish", icon: BarChart3, optional: false }
 ] as const;
 
 type BuilderStepId = (typeof builderSteps)[number]["id"];
@@ -413,9 +420,13 @@ const signatureSizeOptions = [
 
 const requiredStepFields: Record<BuilderStepId, Array<FieldPath<ResumeFormInput>>> = {
   start: [],
-  profile: ["data.personalInfo.fullName", "data.personalInfo.email", "data.summary"],
+  profile: ["data.personalInfo.fullName", "data.personalInfo.email"],
+  details: [],
+  summary: ["data.summary"],
   experience: ["data.experience"],
   education: ["data.education"],
+  projects: [],
+  extras: [],
   template: [],
   customize: [],
   review: []
@@ -429,6 +440,7 @@ export function ResumeBuilder({
   initialStep,
   resumeId,
   saveMode = "resume",
+  aiEnabled = false,
   runtimeConfig = defaultBuilderConfig
 }: {
   templates: TemplateSummary[];
@@ -438,6 +450,7 @@ export function ResumeBuilder({
   initialStep?: string;
   resumeId?: string;
   saveMode?: "resume" | "profile";
+  aiEnabled?: boolean;
   runtimeConfig?: BuilderRuntimeConfig;
 }) {
   const router = useRouter();
@@ -910,6 +923,7 @@ export function ResumeBuilder({
     section?: AiRewriteSection;
     onApply: (text: string) => void;
   }) {
+    if (!aiEnabled) return null;
     const pending = aiFieldPending === id;
 
     return (
@@ -1019,8 +1033,12 @@ export function ResumeBuilder({
     if (currentStep === "education") {
       form.setValue("data.education", [], { shouldDirty: true, shouldValidate: true });
       form.setValue("data.certifications", [], { shouldDirty: true, shouldValidate: true });
+    }
+    if (currentStep === "projects") {
       form.setValue("data.projects", [], { shouldDirty: true, shouldValidate: true });
       form.setValue("data.languages", [], { shouldDirty: true, shouldValidate: true });
+    }
+    if (currentStep === "extras") {
       form.setValue("data.references", [], { shouldDirty: true, shouldValidate: true });
       form.setValue("data.customSections", [], { shouldDirty: true, shouldValidate: true });
     }
@@ -1335,7 +1353,7 @@ export function ResumeBuilder({
   const displayPreviewData = showSamplePreview ? johnDoeResumeData : previewData;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-36 md:pb-20 xl:gap-8 xl:pb-0 xl:grid-cols-[minmax(480px,640px)_minmax(680px,1fr)] 2xl:grid-cols-[minmax(560px,720px)_minmax(760px,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-24 md:pb-20 xl:gap-8 xl:gap-8 xl:pb-0 xl:grid-cols-[minmax(480px,640px)_minmax(680px,1fr)] 2xl:grid-cols-[minmax(560px,720px)_minmax(760px,1fr)]">
       <ProfilePhotoCropDialog
         open={isPhotoCropOpen}
         source={photoCropSource}
@@ -1379,13 +1397,13 @@ export function ResumeBuilder({
         onSubmit={submitForm}
         className="space-y-4"
       >
-        <div className="rounded-xl border bg-card p-4 shadow-sm">
+        <div className="rounded-xl border bg-card p-3 shadow-sm sm:p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-semibold">
                 Step {currentStepIndex + 1} of {builderSteps.length}: {activeStep.title}
               </p>
-              <p className="hidden text-xs text-muted-foreground sm:block">Template, import or preset, details/photo, experience, education/extras, customize, review/download.</p>
+              <p className="hidden text-xs text-muted-foreground sm:block">One small step at a time. Preview & download at the end.</p>
             </div>
             <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
               {progressPercentage}%
@@ -1639,8 +1657,9 @@ export function ResumeBuilder({
           </>
         ) : null}
 
-        {currentStep === "profile" ? (
+        {(currentStep === "profile" || currentStep === "details" || currentStep === "summary") ? (
           <>
+        {currentStep === "profile" ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">Personal Information <span className="text-xs font-normal text-primary">Basic CV essentials</span></CardTitle>
@@ -1732,7 +1751,9 @@ export function ResumeBuilder({
             </div>
           </CardContent>
         </Card>
+        ) : null}
 
+        {currentStep === "details" ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">Additional Personal Details <OptionalBadge /></CardTitle>
@@ -1745,8 +1766,9 @@ export function ResumeBuilder({
             <Input placeholder="Passport number" {...form.register("data.personalDetails.passportNo")} />
           </CardContent>
         </Card>
+        ) : null}
 
-        {layout === "political" ? (
+        {layout === "political" && currentStep === "details" ? (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between gap-3">
@@ -1870,6 +1892,7 @@ export function ResumeBuilder({
           </Card>
         ) : null}
 
+        {currentStep === "summary" ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -1994,6 +2017,7 @@ export function ResumeBuilder({
             </div>
           </CardContent>
         </Card>
+        ) : null}
           </>
         ) : null}
 
@@ -2102,8 +2126,9 @@ export function ResumeBuilder({
           </>
         ) : null}
 
-        {currentStep === "education" ? (
+        {(currentStep === "education" || currentStep === "projects" || currentStep === "extras") ? (
           <>
+        {currentStep === "education" ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
@@ -2160,7 +2185,9 @@ export function ResumeBuilder({
             {!educationFields.fields.length ? <p className="text-sm text-muted-foreground">No education added. This section is optional.</p> : null}
           </CardContent>
         </Card>
+        ) : null}
 
+        {currentStep === "education" ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
@@ -2207,7 +2234,9 @@ export function ResumeBuilder({
             {!certificationFields.fields.length ? <p className="text-sm text-muted-foreground">No certifications added.</p> : null}
           </CardContent>
         </Card>
+        ) : null}
 
+        {currentStep === "projects" ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
@@ -2270,7 +2299,9 @@ export function ResumeBuilder({
             {!projectFields.fields.length ? <p className="text-sm text-muted-foreground">No projects added.</p> : null}
           </CardContent>
         </Card>
+        ) : null}
 
+        {currentStep === "projects" ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
@@ -2371,7 +2402,9 @@ export function ResumeBuilder({
             {!languageFields.fields.length ? <p className="text-sm text-muted-foreground">No languages added.</p> : null}
           </CardContent>
         </Card>
+        ) : null}
 
+        {currentStep === "extras" ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
@@ -2426,7 +2459,9 @@ export function ResumeBuilder({
             {!referenceFields.fields.length ? <p className="text-sm text-muted-foreground">No references added.</p> : null}
           </CardContent>
         </Card>
+        ) : null}
 
+        {currentStep === "extras" ? (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
@@ -2516,6 +2551,7 @@ export function ResumeBuilder({
             ) : null}
           </CardContent>
         </Card>
+        ) : null}
           </>
         ) : null}
 
@@ -2774,6 +2810,7 @@ export function ResumeBuilder({
 
         {currentStep === "review" ? (
           <>
+        {aiEnabled ? (
         <AiEnhancementPanel
           data={previewData}
           targetRole={form.watch("data.personalInfo.headline")}
@@ -2783,6 +2820,7 @@ export function ResumeBuilder({
           onApplyResume={applyAiData}
           onApplyLayout={applyAiLayout}
         />
+        ) : null}
 
         {runtimeConfig.features.ats ? (
           <AtsPanel data={previewData} resumeId={resumeId} canUse />
@@ -2795,12 +2833,12 @@ export function ResumeBuilder({
         ) : null}
         </div>
 
-        <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card/95 p-3 shadow-lg backdrop-blur">
-          <div className="min-w-0">
+        <div className="sticky bottom-[calc(68px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 rounded-2xl border bg-card/95 p-2 shadow-lg backdrop-blur md:bottom-3 sm:gap-3 sm:p-3">
+          <div className="hidden min-w-0 sm:block">
             <p className="text-sm font-semibold">{activeStep.title}</p>
             <p className="text-xs text-muted-foreground">{progressPercentage}% of your resume setup complete</p>
           </div>
-          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <div className="flex w-full gap-2 sm:w-auto">
             <Button
               type="button"
               variant="outline"
@@ -2818,7 +2856,7 @@ export function ResumeBuilder({
             ) : null}
             {currentStep !== "review" ? (
               <Button type="button" onClick={goNext} className="min-w-[132px] flex-1 sm:flex-none">
-                Next{nextStep ? `: ${nextStep.title}` : ""}
+                Next
                 <ChevronRight className="h-4 w-4" />
               </Button>
             ) : null}
@@ -2832,7 +2870,7 @@ export function ResumeBuilder({
           </p>
         ) : null}
 
-        <div className="flex flex-wrap gap-2">
+        <div className={cn("flex flex-wrap gap-2", currentStep !== "review" && "hidden xl:flex")}>
           {canSave && saveMode === "resume" ? (
             <Button type="button" variant="outline" onClick={applyProfile}>
               Apply Profile
@@ -2861,10 +2899,11 @@ export function ResumeBuilder({
         </div>
       </form>
 
-      <div id="resume-preview" className="scroll-mt-32 xl:sticky xl:top-20 xl:self-start">
+      <div id="resume-preview" className={cn("scroll-mt-32 xl:sticky xl:top-20 xl:block xl:self-start", currentStep !== "review" && "hidden", currentStep === "review" && "order-first xl:order-none")}>
         <ResumePreview data={displayPreviewData} layout={layout} />
       </div>
 
+      {currentStep === "review" ? (
       <div className="fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 flex gap-2 md:bottom-3 rounded-full border bg-background/95 p-2 shadow-xl backdrop-blur xl:hidden">
         <Button asChild variant="outline" className="flex-1 rounded-full">
           <a href="#resume-preview">Preview</a>
@@ -2874,6 +2913,7 @@ export function ResumeBuilder({
           Download PDF
         </Button>
       </div>
+      ) : null}
     </div>
   );
 }
