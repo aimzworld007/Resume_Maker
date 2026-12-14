@@ -129,10 +129,15 @@ function getPdfContactItems(data: ResumeData) {
   return [
     data.personalInfo.email && `Email: ${data.personalInfo.email}`,
     data.personalInfo.phone && `WhatsApp: ${data.personalInfo.phone}`,
-    data.personalInfo.location && `Location: ${data.personalInfo.location}`,
-    data.personalInfo.website && `Web: ${data.personalInfo.website}`,
-    data.personalInfo.linkedin && `LinkedIn: ${data.personalInfo.linkedin}`,
-    data.personalInfo.github && `GitHub: ${data.personalInfo.github}`
+    (data.personalInfo.location || data.personalInfo.country) &&
+      `Location: ${[data.personalInfo.location, data.personalInfo.country].filter(Boolean).join(", ")}`,
+    ...(data.personalInfo.socialLinks?.length
+      ? data.personalInfo.socialLinks.filter((link) => link.url?.trim()).map((link) => `${link.type}: ${link.url}`)
+      : [
+          data.personalInfo.website && `Web: ${data.personalInfo.website}`,
+          data.personalInfo.linkedin && `LinkedIn: ${data.personalInfo.linkedin}`,
+          data.personalInfo.github && `GitHub: ${data.personalInfo.github}`
+        ])
   ].filter(Boolean) as string[];
 }
 
