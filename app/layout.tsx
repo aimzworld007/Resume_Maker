@@ -3,6 +3,7 @@ import { Roboto } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
 const roboto = Roboto({
@@ -14,7 +15,11 @@ const googleAnalyticsId = "G-JN83Y148G8";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  viewportFit: "cover"
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#020617" }
+  ]
 };
 
 export const metadata: Metadata = {
@@ -84,6 +89,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={roboto.className}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
+          <div aria-hidden className="h-[calc(60px+env(safe-area-inset-bottom))] md:hidden" />
+          <MobileBottomNav />
         </ThemeProvider>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`}

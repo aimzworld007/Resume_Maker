@@ -54,7 +54,7 @@ export function TemplateCarousel({
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="truncate text-lg font-semibold">{selectedTemplate.name}</p>
-          <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{selectedTemplate.description}</p>
+          <p className="mt-1 line-clamp-1 text-sm text-muted-foreground sm:line-clamp-2">{selectedTemplate.description}</p>
         </div>
         <div className="flex shrink-0 gap-2">
           <Button type="button" variant="outline" size="icon" onClick={() => move(-1)} aria-label="Previous template">
@@ -66,10 +66,10 @@ export function TemplateCarousel({
         </div>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border bg-gradient-to-br from-secondary/70 via-background to-primary/5 px-4 py-5 shadow-inner">
+      <div className="relative -mx-4 overflow-hidden border-y bg-gradient-to-br from-secondary/70 via-background to-primary/5 px-0 py-4 shadow-inner sm:mx-0 sm:rounded-xl sm:border sm:px-4 sm:py-5">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-background/90 to-transparent" />
         <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-background/90 to-transparent" />
-        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[calc(50%_-_88px)] pb-2 pt-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-[calc(50%_-_34vw)] pb-2 pt-1 sm:gap-4 sm:px-[calc(50%_-_88px)] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {templates.map((template, index) => {
             const active = template.id === selectedTemplate.id;
             const layout = getLayoutForTemplate(template.slug);
@@ -84,14 +84,14 @@ export function TemplateCarousel({
                 type="button"
                 onClick={() => onSelect(template)}
                 className={cn(
-                  "group w-44 shrink-0 snap-center rounded-xl border bg-background p-2 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-lg",
+                  "group w-[68vw] max-w-60 shrink-0 snap-center rounded-xl border bg-background p-2 sm:w-44 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-lg",
                   active && "-translate-y-1 border-primary ring-2 ring-primary/20 shadow-xl"
                 )}
                 aria-pressed={active}
               >
                 <div className="relative aspect-[0.707/1] overflow-hidden rounded-lg border bg-white">
                   {renderPreview ? (
-                    <div className="pointer-events-none absolute left-0 top-0 w-[760px] origin-top-left scale-[0.218]">
+                    <div className="pointer-events-none absolute left-0 top-0 w-[760px] origin-top-left scale-[0.29] min-[420px]:scale-[0.33] sm:scale-[0.218]">
                       <ResumePreview data={previewData} layout={layout} />
                     </div>
                   ) : (
@@ -123,7 +123,7 @@ export function TemplateCarousel({
       </div>
 
       <p className="text-center text-xs text-muted-foreground">
-        {selectedIndex + 1} of {templates.length} templates · Use the arrows or swipe to browse
+        {selectedIndex + 1} / {templates.length} · Swipe to browse
       </p>
     </div>
   );

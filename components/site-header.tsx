@@ -48,20 +48,6 @@ export async function SiteHeader() {
           )}
         </div>
       </div>
-      <nav
-        className="flex gap-1 overflow-x-auto border-t px-4 py-2 text-sm [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
-        aria-label="Mobile"
-      >
-        <Link href="/templates" className="shrink-0 rounded-full bg-secondary px-4 py-2 font-medium">Templates</Link>
-        <Link href="/builder" className="shrink-0 rounded-full bg-secondary px-4 py-2 font-medium">Builder</Link>
-        <Link href="/resume-tools" className="shrink-0 rounded-full bg-secondary px-4 py-2 font-medium">Tools</Link>
-        {isLoggedIn ? (
-          <Link href="/dashboard" className="shrink-0 rounded-full bg-secondary px-4 py-2 font-medium">Dashboard</Link>
-        ) : (
-          <Link href="/register" className="shrink-0 rounded-full bg-secondary px-4 py-2 font-medium">Register</Link>
-        )}
-        <a href={donateUrl} target="_blank" rel="noreferrer" className="shrink-0 rounded-full bg-secondary px-4 py-2 font-medium">Donate</a>
-      </nav>
     </header>
   );
 }
