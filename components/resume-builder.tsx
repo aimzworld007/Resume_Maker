@@ -57,12 +57,12 @@ import { useLanguage, type TranslationKey } from "@/lib/i18n";
 
 const AtsPanel = dynamic(() => import("@/components/ats-panel").then((mod) => mod.AtsPanel), {
   ssr: false,
-  loading: () => <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">Loading ATS tools...</p>
+  loading: () => <BuilderLoadingText messageKey="builder.loadingAts" />
 });
 
 const CoverLetterPanel = dynamic(() => import("@/components/cover-letter-panel").then((mod) => mod.CoverLetterPanel), {
   ssr: false,
-  loading: () => <p className="rounded-md bg-secondary p-3 text-sm text-muted-foreground">Loading cover letter tools...</p>
+  loading: () => <BuilderLoadingText messageKey="builder.loadingCoverLetter" />
 });
 
 type BuilderRuntimeConfig = {
@@ -622,7 +622,7 @@ export function ResumeBuilder({
     });
     setLayout(draft.layout);
     setPreviewData(draftData);
-    setMessage(draft.serverId ? "Synced draft restored." : "Local draft restored.");
+    setMessage(draft.serverId ? t("builder.msg.syncedDraftRestored") : t("builder.msg.localDraftRestored"));
   }, [form, resumeId, runtimeConfig.features.guestDrafts, saveMode]);
 
   useEffect(() => {
@@ -726,7 +726,7 @@ export function ResumeBuilder({
     const normalizedData = normalizeResumeData(aiData);
     form.setValue("data", normalizedData, { shouldValidate: true, shouldDirty: true });
     form.setValue("title", buildResumeTitle(normalizedData));
-    setMessage("AI draft generated. Review it, pick a layout, then download or save.");
+    setMessage(t("builder.msg.aiDraftGenerated"));
   }
 
   function applyImportedData(importedData: ResumeData, source: ImportSource, extractedCharacters?: number) {
@@ -755,12 +755,12 @@ export function ResumeBuilder({
       const body = await response.json();
 
       if (!response.ok) {
-        throw new Error(body.error ?? "Unable to import this CV.");
+        throw new Error(body.error ?? t("builder.msg.unableImport"));
       }
 
       applyImportedData(body.data as ResumeData, source, body.extractedCharacters);
     } catch (error) {
-      setImportError(error instanceof Error ? error.message : "Unable to import this CV.");
+      setImportError(error instanceof Error ? error.message : t("builder.msg.unableImport"));
     } finally {
       setImportSource(null);
     }
@@ -803,7 +803,7 @@ export function ResumeBuilder({
       shouldValidate: true
     });
     form.setValue("title", buildResumeTitle({ ...(form.getValues("data") as ResumeData), personalInfo: { ...form.getValues("data").personalInfo, headline: preset.title } }));
-    setMessage(`${preset.title} profile applied. You can edit the summary and skills.`);
+    setMessage(`${preset.title}${t("builder.msg.professionAppliedSuffix")}`);
   }
 
   function splitListText(text: string) {
@@ -816,13 +816,13 @@ export function ResumeBuilder({
   function applyAiSection(section: AiRewriteSection, text: string) {
     if (section === "summary") {
       form.setValue("data.summary", text, { shouldDirty: true, shouldValidate: true });
-      setMessage("Summary rewritten.");
+      setMessage(t("builder.msg.summaryRewritten"));
       return;
     }
 
     if (section === "skills") {
       form.setValue("data.skills", splitListText(text), { shouldDirty: true, shouldValidate: true });
-      setMessage("Skills rewritten.");
+      setMessage(t("builder.msg.skillsRewritten"));
       return;
     }
 
@@ -832,7 +832,7 @@ export function ResumeBuilder({
       return;
     }
 
-    setMessage("AI rewrite ready. Copy the result into the section you want to update.");
+    setMessage(t("builder.msg.aiRewriteReady"));
   }
 
   function applyAiSkills(skills: string[]) {
@@ -840,7 +840,7 @@ export function ResumeBuilder({
       shouldDirty: true,
       shouldValidate: true
     });
-    setMessage("ATS keywords added to skills.");
+    setMessage(t("builder.msg.atsKeywordsAdded"));
   }
 
   function applyAiBullets(bullets: string[]) {
@@ -864,7 +864,7 @@ export function ResumeBuilder({
         shouldValidate: true
       });
     }
-    setMessage("AI bullets added to experience.");
+    setMessage(t("builder.msg.aiBulletsAdded"));
   }
 
   function applyAiLayout(nextLayout: ResumeLayout, rationale?: string) {
@@ -873,7 +873,7 @@ export function ResumeBuilder({
     if (template) {
       form.setValue("templateId", template.id, { shouldDirty: true, shouldValidate: true });
     }
-    setMessage(rationale ?? "Template recommendation applied.");
+    setMessage(rationale ?? t("builder.msg.templateRecommendationApplied"));
   }
 
   function stepIndex(stepId = currentStep) {
@@ -884,7 +884,7 @@ export function ResumeBuilder({
     const state = form.getFieldState(path, form.formState);
     const message = state.error?.message;
 
-    return state.invalid ? (typeof message === "string" ? message : "This field is required.") : "";
+    return state.invalid ? (typeof message === "string" ? message : t("builder.msg.fieldRequired")) : "";
   }
 
   function invalidFieldClass(path: FieldPath<ResumeFormInput>) {
@@ -928,17 +928,17 @@ export function ResumeBuilder({
         });
         const body = await response.json().catch(() => null);
         if (!response.ok) {
-          setAiFieldError(body?.error ?? "AI suggestion is unavailable. Continue manually and try again later.");
+          setAiFieldError(body?.error ?? t("builder.msg.aiUnavailable"));
           return;
         }
         if (body?.text) {
           onApply(body.text);
-          setMessage(`${label} suggestion applied. Review it before saving or downloading.`);
+          setMessage(`${label}${t("builder.msg.suggestionAppliedSuffix")}`);
         } else {
-          setAiFieldError("AI did not return a usable suggestion. Continue manually and try again later.");
+          setAiFieldError(t("builder.msg.aiNoSuggestion"));
         }
       } catch {
-        setAiFieldError("AI suggestion is unavailable. Continue manually and try again later.");
+        setAiFieldError(t("builder.msg.aiUnavailable"));
       } finally {
         setAiFieldPending("");
       }
@@ -973,7 +973,7 @@ export function ResumeBuilder({
         onClick={() => suggestFieldValue({ id, label, value, section, onApply })}
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
-        <span className="hidden sm:inline">{hasText(value) ? "Improve" : "Auto-fill"}</span>
+        <span className="hidden sm:inline">{hasText(value) ? t("builder.improve") : t("builder.autoFill")}</span>
       </Button>
     );
   }
@@ -1049,7 +1049,7 @@ export function ResumeBuilder({
 
   function goNext() {
     if (currentStep === "start" && !startingPoint) {
-      setMessage("Choose Import existing CV or Select profession to continue.");
+      setMessage(t("builder.msg.chooseStartFirst"));
       return;
     }
     const next = builderSteps[Math.min(stepIndex() + 1, builderSteps.length - 1)];
@@ -1135,11 +1135,11 @@ export function ResumeBuilder({
     const allowedType = file.type === "image/jpeg" || file.type === "image/png" || file.type === "image/webp";
     const allowedExtension = extension === "jpg" || extension === "jpeg" || extension === "png" || extension === "webp";
     if (!allowedType || !allowedExtension) {
-      setMessage("Profile photo must be a JPG, PNG, or WebP file.");
+      setMessage(t("builder.msg.photoType"));
       return;
     }
     if (file.size > 8_000_000) {
-      setMessage("Profile photo must be under 8 MB.");
+      setMessage(t("builder.msg.photoSize"));
       return;
     }
 
@@ -1147,7 +1147,7 @@ export function ResumeBuilder({
     reader.onload = () => {
       setPhotoCropSource(String(reader.result));
       setIsPhotoCropOpen(true);
-      setMessage("Adjust the crop, then save the profile photo.");
+      setMessage(t("builder.msg.adjustCrop"));
     };
     reader.readAsDataURL(file);
   }
@@ -1159,11 +1159,11 @@ export function ResumeBuilder({
         shouldValidate: true
       });
       setPhotoCropSource(photoDataUrl);
-      setMessage("Cropped profile photo added to this CV. Create an account later to keep it for editing and sharing.");
+      setMessage(t("builder.msg.photoAddedGuest"));
       return;
     }
 
-    setMessage("Uploading profile photo...");
+    setMessage(t("builder.msg.uploadingPhoto"));
     const blob = await fetch(photoDataUrl).then((response) => response.blob());
     const formData = new FormData();
     formData.set("photo", blob, "profile-photo.jpg");
@@ -1173,7 +1173,7 @@ export function ResumeBuilder({
     });
     const body = await response.json().catch(() => null);
     if (!response.ok || !body?.photo) {
-      setMessage(body?.error ?? "Unable to upload the profile photo.");
+      setMessage(body?.error ?? t("builder.msg.photoUploadFailed"));
       return;
     }
 
@@ -1182,7 +1182,7 @@ export function ResumeBuilder({
       shouldValidate: true
     });
     setPhotoCropSource(body.photo);
-    setMessage("Cropped profile photo added to your CV.");
+    setMessage(t("builder.msg.photoAdded"));
   }
 
   async function removePhoto() {
@@ -1190,24 +1190,24 @@ export function ResumeBuilder({
       const response = await fetch("/api/account/photo", { method: "DELETE" });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        setMessage(body?.error ?? "Unable to remove the profile photo.");
+        setMessage(body?.error ?? t("builder.msg.photoRemoveFailed"));
         return;
       }
     }
 
     form.setValue("data.personalInfo.photo", "", { shouldDirty: true });
     setPhotoCropSource("");
-    setMessage("Profile photo removed.");
+    setMessage(t("builder.msg.photoRemoved"));
   }
 
   function uploadSignature(file?: File) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      setMessage("Please upload an image file for the signature.");
+      setMessage(t("builder.msg.signatureImageOnly"));
       return;
     }
     if (file.size > 800_000) {
-      setMessage("Signature image must be under 800 KB.");
+      setMessage(t("builder.msg.signatureSizeLimit"));
       return;
     }
 
@@ -1217,7 +1217,7 @@ export function ResumeBuilder({
         shouldDirty: true,
         shouldValidate: true
       });
-      setMessage("Signature added to your CV.");
+      setMessage(t("builder.msg.signatureAdded"));
     };
     reader.readAsDataURL(file);
   }
@@ -1235,11 +1235,11 @@ export function ResumeBuilder({
         });
         const body = await readJsonResponse(response);
         if (!response.ok) {
-          setMessage(body?.error ?? "Unable to save profile.");
+          setMessage(body?.error ?? t("builder.msg.profileSaveFailed"));
           return;
         }
 
-        setMessage("Profile saved.");
+        setMessage(t("builder.msg.profileSaved"));
         router.refresh();
         return;
       }
@@ -1253,7 +1253,7 @@ export function ResumeBuilder({
       });
       const body = await readJsonResponse(response);
       if (!response.ok) {
-        setMessage(body?.error ?? "Unable to save resume.");
+        setMessage(body?.error ?? t("builder.msg.resumeSaveFailed"));
         return;
       }
 
@@ -1263,7 +1263,7 @@ export function ResumeBuilder({
         saveCurrentLocalDraft();
       }
 
-      setMessage(targetId ? "Resume updated." : "Resume saved.");
+      setMessage(targetId ? t("builder.msg.resumeUpdated") : t("builder.msg.resumeSaved"));
       if (!resumeId && body.resume?.id) {
         router.push(`/builder/${body.resume.id}?step=${currentStep}`);
       } else {
@@ -1278,7 +1278,7 @@ export function ResumeBuilder({
     form.setValue("data", compactData, { shouldDirty: true, shouldValidate: true });
     const valid = await form.trigger();
     if (!valid) {
-      setMessage("Complete the required resume fields before saving.");
+      setMessage(t("builder.msg.completeFieldsSave"));
       goToStep(firstInvalidStep());
       return;
     }
@@ -1291,14 +1291,14 @@ export function ResumeBuilder({
     const response = await fetch("/api/profile");
     const body = await response.json().catch(() => null);
     if (!response.ok || !body?.profile?.data) {
-      setMessage(response.status === 404 || !body?.profile ? "Create your CV profile first." : "Unable to load your profile.");
+      setMessage(response.status === 404 || !body?.profile ? t("builder.msg.createProfileFirst") : t("builder.msg.profileLoadFailed"));
       return;
     }
 
     const profileData = normalizeResumeData(body.profile.data as ResumeData);
     form.setValue("data", profileData, { shouldDirty: true, shouldValidate: true });
     setPreviewData(profileData);
-    setMessage("Profile data applied to this resume. Review it before saving.");
+    setMessage(t("builder.msg.profileApplied"));
   }
 
   async function updateProfileFromCurrentResume() {
@@ -1306,7 +1306,7 @@ export function ResumeBuilder({
     form.setValue("data", compactData, { shouldDirty: true, shouldValidate: true });
     const valid = await form.trigger("data");
     if (!valid) {
-      setMessage("Complete the required resume fields before updating your profile.");
+      setMessage(t("builder.msg.completeFieldsProfile"));
       goToStep(firstInvalidStep());
       return;
     }
@@ -1318,7 +1318,7 @@ export function ResumeBuilder({
       body: JSON.stringify(compactData)
     });
     const body = await response.json().catch(() => null);
-    setMessage(response.ok ? "Profile updated from this resume." : body?.error ?? "Unable to update your profile.");
+    setMessage(response.ok ? t("builder.msg.profileUpdated") : body?.error ?? t("builder.msg.profileUpdateFailed"));
   }
 
   function selectTemplate(templateId: string) {
@@ -1345,7 +1345,7 @@ export function ResumeBuilder({
     form.setValue("data", compactData, { shouldDirty: true, shouldValidate: true });
     const valid = await form.trigger("data");
     if (!valid) {
-      setMessage("Complete the required resume fields before PDF export.");
+      setMessage(t("builder.msg.completeFieldsPdf"));
       goToStep(firstInvalidStep());
       return;
     }
@@ -1359,7 +1359,7 @@ export function ResumeBuilder({
       });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        setMessage(typeof body?.error === "string" ? body.error : "Unable to generate the PDF. Please try again.");
+        setMessage(typeof body?.error === "string" ? body.error : t("builder.msg.pdfFailed"));
         return;
       }
 
@@ -1376,7 +1376,7 @@ export function ResumeBuilder({
         openAccountReminder();
       }
     } catch {
-      setMessage("Unable to generate the PDF. Please check your connection and try again.");
+      setMessage(t("builder.msg.pdfFailedConnection"));
     }
   }
 
@@ -1413,17 +1413,17 @@ export function ResumeBuilder({
             <Button asChild onClick={() => saveCurrentLocalDraft()}>
               <Link href="/register">
                 <UserPlus className="h-4 w-4" />
-                Create Account
+                {t("builder.createAccount")}
               </Link>
             </Button>
             <Button asChild variant="outline" onClick={() => saveCurrentLocalDraft()}>
               <Link href="/login?callbackUrl=/dashboard">
                 <LogIn className="h-4 w-4" />
-                Login
+                {t("nav.login")}
               </Link>
             </Button>
             <Button type="button" variant="ghost" onClick={() => setIsAccountReminderOpen(false)}>
-              Skip for Now
+              {t("builder.skipForNow")}
             </Button>
           </div>
         </DialogContent>
@@ -1438,7 +1438,7 @@ export function ResumeBuilder({
               <p className="text-sm font-semibold">
                 {t("builder.step")} {currentStepIndex + 1} {t("builder.of")} {builderSteps.length}: {t(`step.${activeStep.id}` as TranslationKey)}
               </p>
-              <p className="hidden text-xs text-muted-foreground sm:block">One small step at a time. Preview & download at the end.</p>
+              <p className="hidden text-xs text-muted-foreground sm:block">{t("builder.stepHint")}</p>
             </div>
             <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
               {progressPercentage}%
@@ -1447,7 +1447,7 @@ export function ResumeBuilder({
           <div
             className="mb-4 h-2 overflow-hidden rounded-full bg-secondary"
             role="progressbar"
-            aria-label="Resume builder progress"
+            aria-label={t("builder.progressAria")}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={progressPercentage}
@@ -1488,7 +1488,7 @@ export function ResumeBuilder({
                   <span>
                     <span className="block">{t(`step.${step.id}` as TranslationKey)}</span>
                     <span className={cn("hidden text-[10px] font-normal opacity-70 sm:block", active && "text-primary-foreground")}>
-                      {step.optional ? "Optional" : `Step ${index + 1}`}
+                      {step.optional ? t("builder.optional") : `${t("builder.step")} ${index + 1}`}
                     </span>
                   </span>
                 </button>
@@ -1502,12 +1502,12 @@ export function ResumeBuilder({
           <>
         <Card>
           <CardHeader>
-            <CardTitle>Do you have an existing CV?</CardTitle>
+            <CardTitle>{t("builder.haveExistingCv")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="rounded-md border bg-secondary/50 p-3">
-              <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">Selected Template</p>
-              <p className="mt-1 text-sm font-semibold">{selectedTemplate?.name ?? "Resume template"}</p>
+              <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">{t("builder.selectedTemplate")}</p>
+              <p className="mt-1 text-sm font-semibold">{selectedTemplate?.name ?? t("builder.resumeTemplateFallback")}</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <button
@@ -1526,9 +1526,9 @@ export function ResumeBuilder({
                   <FileUp className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block text-base font-semibold">Yes, import my CV</span>
+                  <span className="block text-base font-semibold">{t("builder.yesImport")}</span>
                   <span className="mt-1 block text-sm leading-5 text-muted-foreground">
-                    Upload PDF, LinkedIn PDF, DOCX or TXT — we fill the fields for you.
+                    {t("builder.yesImportDesc")}
                   </span>
                 </span>
               </button>
@@ -1548,15 +1548,15 @@ export function ResumeBuilder({
                   <Briefcase className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block text-base font-semibold">No, create new CV</span>
+                  <span className="block text-base font-semibold">{t("builder.noCreateNew")}</span>
                   <span className="mt-1 block text-sm leading-5 text-muted-foreground">
-                    Choose your profession profile, or custom, then fill step by step.
+                    {t("builder.noCreateNewDesc")}
                   </span>
                 </span>
               </button>
             </div>
             <div className="rounded-md border bg-secondary/50 p-3">
-              <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">Auto CV Title</p>
+              <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">{t("builder.autoCvTitle")}</p>
               <p className="mt-1 text-sm font-semibold">{generatedTitle}</p>
             </div>
           </CardContent>
@@ -1568,10 +1568,10 @@ export function ResumeBuilder({
               <CardTitle className="flex flex-wrap items-center justify-between gap-3">
                 <span className="flex items-center gap-2">
                   <FileUp className="h-5 w-5" />
-                  Import Existing CV
+                  {t("builder.importExistingTitle")}
                 </span>
                 <span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                  Quick start
+                  {t("builder.quickStart")}
                 </span>
               </CardTitle>
             </CardHeader>
@@ -1591,15 +1591,15 @@ export function ResumeBuilder({
                           <Icon className="h-5 w-5 text-primary" />
                         </span>
                         <div>
-                          <p className="font-semibold">{option.title}</p>
-                          <p className="mt-1 text-sm leading-5 text-muted-foreground">{option.description}</p>
+                          <p className="font-semibold">{t(`builder.import.${option.id}.title` as TranslationKey)}</p>
+                          <p className="mt-1 text-sm leading-5 text-muted-foreground">{t(`builder.import.${option.id}.desc` as TranslationKey)}</p>
                         </div>
                       </div>
                       <div className="mt-4 flex flex-wrap gap-2">
                         <Button asChild type="button" variant={option.id === "linkedin" ? "default" : "outline"} size="sm" disabled={Boolean(importSource)}>
                           <label>
                             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-                            {loading ? "Importing..." : "Choose File"}
+                            {loading ? t("builder.importing") : t("builder.chooseFile")}
                             <input
                               type="file"
                               accept={option.accept}
@@ -1617,7 +1617,7 @@ export function ResumeBuilder({
                             <DialogTrigger asChild>
                               <Button type="button" variant="ghost" size="sm">
                                 <HelpCircle className="h-4 w-4" />
-                                How to export
+                                {t("builder.howToExport")}
                               </Button>
                             </DialogTrigger>
                             <DialogContent>
@@ -1627,12 +1627,12 @@ export function ResumeBuilder({
                               </DialogDescription>
                               <div className="grid gap-3 text-sm leading-6">
                                 <div className="rounded-md border bg-secondary/40 p-3">
-                                  <p className="font-semibold">Steps from LinkedIn</p>
+                                  <p className="font-semibold">{t("builder.linkedinStepsTitle")}</p>
                                   <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
-                                    <li>Open your LinkedIn profile while signed in.</li>
-                                    <li>Select More near your profile headline.</li>
-                                    <li>Choose Save to PDF.</li>
-                                    <li>Upload that PDF here using Import LinkedIn CV.</li>
+                                    <li>{t("builder.linkedinStep1")}</li>
+                                    <li>{t("builder.linkedinStep2")}</li>
+                                    <li>{t("builder.linkedinStep3")}</li>
+                                    <li>{t("builder.linkedinStep4")}</li>
                                   </ol>
                                 </div>
                                 <p className="text-muted-foreground">
@@ -1657,14 +1657,14 @@ export function ResumeBuilder({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Briefcase className="h-5 w-5" />
-                Select Profession or Custom
+                {t("builder.selectProfessionCustom")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-2">
                 <div className="flex items-center gap-2">
-                  <Label htmlFor="profession">Profession</Label>
-                  <FieldHelp text="Choose a preset to quickly fill a suggested summary and skill set, or keep Manual for a custom CV." />
+                  <Label htmlFor="profession">{t("builder.profession")}</Label>
+                  <FieldHelp text={t("builder.professionHelp")} />
                 </div>
                 <div className="relative">
                   <Briefcase className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -1674,7 +1674,7 @@ export function ResumeBuilder({
                     value={selectedProfessionId}
                     onChange={(event) => applyProfessionPreset(event.target.value)}
                   >
-                    <option value="">Custom profile (fill myself)</option>
+                    <option value="">{t("builder.customProfile")}</option>
                     {professionOptions.map((profession) => (
                       <option key={profession.id} value={profession.id}>
                         {profession.title}
@@ -1697,14 +1697,14 @@ export function ResumeBuilder({
         {currentStep === "profile" ? (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">{t("builder.personalInfo")} <span className="text-xs font-normal text-primary">Basic CV essentials</span></CardTitle>
+            <CardTitle className="flex items-center gap-2">{t("builder.personalInfo")} <span className="text-xs font-normal text-primary">{t("builder.basicEssentials")}</span></CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-secondary">
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photo} alt="CV profile" className="h-full w-full object-cover object-center" />
+                  <img src={photo} alt={t("builder.cvProfileAlt")} className="h-full w-full object-cover object-center" />
                 ) : (
                   <ImagePlus className="h-5 w-5 text-muted-foreground" />
                 )}
@@ -1713,7 +1713,7 @@ export function ResumeBuilder({
                 <Button asChild type="button" variant="outline">
                   <label>
                     <ImagePlus className="h-4 w-4" />
-                    Upload Photo
+                    {t("builder.uploadPhoto")}
                     <input
                       type="file"
                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
@@ -1734,7 +1734,7 @@ export function ResumeBuilder({
                       setIsPhotoCropOpen(true);
                     }}
                   >
-                    Crop Photo
+                    {t("builder.cropPhoto")}
                   </Button>
                 ) : null}
                 {photo ? (
@@ -1744,14 +1744,14 @@ export function ResumeBuilder({
                     onClick={removePhoto}
                   >
                     <X className="h-4 w-4" />
-                    Remove
+                    {t("builder.remove")}
                   </Button>
                 ) : null}
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <Label>Full Name *</Label>
+                <Label>{t("builder.fullName")}</Label>
                 <Input
                   placeholder="Your full name"
                   aria-invalid={Boolean(getFieldMessage("data.personalInfo.fullName"))}
@@ -1761,7 +1761,7 @@ export function ResumeBuilder({
                 <FieldError path="data.personalInfo.fullName" />
               </div>
               <div className="grid gap-2">
-                <Label>Job Title / Profession</Label>
+                <Label>{t("builder.jobTitle")}</Label>
                 <div className="flex gap-2">
                 <Input placeholder="e.g. Sales Executive" {...form.register("data.personalInfo.headline")} />
                 <AiSuggestButton
@@ -1774,7 +1774,7 @@ export function ResumeBuilder({
                 </div>
               </div>
               <div className="grid gap-2">
-                <Label>Email *</Label>
+                <Label>{t("builder.email")}</Label>
                 <Input
                   type="email"
                   placeholder="you@example.com"
@@ -1785,17 +1785,17 @@ export function ResumeBuilder({
                 <FieldError path="data.personalInfo.email" />
               </div>
               <div className="grid gap-2">
-                <Label>Mobile / WhatsApp</Label>
+                <Label>{t("builder.mobileWhatsapp")}</Label>
                 <Input type="tel" placeholder="+971 5X XXX XXXX" {...form.register("data.personalInfo.phone")} />
               </div>
               <div className="grid gap-2">
-                <Label>Current Location (City)</Label>
+                <Label>{t("builder.currentCity")}</Label>
                 <Input placeholder="e.g. Dubai" {...form.register("data.personalInfo.location")} />
               </div>
               <div className="grid gap-2">
-                <Label>Country</Label>
+                <Label>{t("builder.country")}</Label>
                 <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalInfo.country")}>
-                  <option value="">Select country</option>
+                  <option value="">{t("builder.selectCountry")}</option>
                   {countryOptions.map((country) => (
                     <option key={country} value={country}>{country}</option>
                   ))}
@@ -1805,11 +1805,11 @@ export function ResumeBuilder({
             <div className="space-y-3 rounded-lg border bg-secondary/30 p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold">Social Links</p>
-                  <p className="text-xs text-muted-foreground">Choose which links to show on your CV.</p>
+                  <p className="text-sm font-semibold">{t("builder.socialLinks")}</p>
+                  <p className="text-xs text-muted-foreground">{t("builder.socialLinksDesc")}</p>
                 </div>
                 <Button type="button" variant="outline" size="sm" onClick={() => socialLinkFields.append({ id: uid("social"), type: "LinkedIn", url: "" })}>
-                  <ListPlus className="h-4 w-4" /> Add link
+                  <ListPlus className="h-4 w-4" /> {t("builder.addLink")}
                 </Button>
               </div>
               {socialLinkFields.fields.map((field, index) => (
@@ -1825,7 +1825,7 @@ export function ResumeBuilder({
                   </Button>
                 </div>
               ))}
-              {!socialLinkFields.fields.length ? <p className="text-sm text-muted-foreground">No links added. Tap Add link if you want LinkedIn, Facebook, website, etc.</p> : null}
+              {!socialLinkFields.fields.length ? <p className="text-sm text-muted-foreground">{t("builder.noLinks")}</p> : null}
             </div>
           </CardContent>
         </Card>
@@ -1838,16 +1838,16 @@ export function ResumeBuilder({
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
-              <Label>Nationality</Label>
+              <Label>{t("builder.nationality")}</Label>
               <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.nationality")}>
-                <option value="">Select nationality</option>
+                <option value="">{t("builder.selectNationality")}</option>
                 {nationalityOptions.map((nationality) => (
                   <option key={nationality} value={nationality}>{nationality}</option>
                 ))}
               </select>
             </div>
             <div className="grid gap-2">
-              <Label>Date of Birth</Label>
+              <Label>{t("builder.dateOfBirth")}</Label>
               <Input
                 type="date"
                 value={dobToInputValue(form.watch("data.personalDetails.dateOfBirth"))}
@@ -1855,12 +1855,12 @@ export function ResumeBuilder({
               />
             </div>
             <div className="grid gap-2">
-              <Label>Visa Status</Label>
+              <Label>{t("builder.visaStatus")}</Label>
               <Input placeholder="e.g. Employment visa" {...form.register("data.personalDetails.visaStatus")} />
             </div>
             <div className="grid gap-2">
               <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md border bg-background px-3 text-sm font-medium">
-                Add Driving License
+                {t("builder.addDrivingLicense")}
                 <input
                   type="checkbox"
                   className="h-5 w-5 accent-primary"
@@ -1875,7 +1875,7 @@ export function ResumeBuilder({
             </div>
             <div className="grid gap-2">
               <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md border bg-background px-3 text-sm font-medium">
-                Add Passport Number
+                {t("builder.addPassport")}
                 <input
                   type="checkbox"
                   className="h-5 w-5 accent-primary"
@@ -1913,7 +1913,7 @@ export function ResumeBuilder({
                     })
                   }
                 >
-                  Add Activity
+                  {t("builder.addActivity")}
                 </Button>
               </CardTitle>
             </CardHeader>
@@ -1925,47 +1925,47 @@ export function ResumeBuilder({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
-                  <Label>Father&apos;s Name</Label>
-                  <Input placeholder="Father's name" {...form.register("data.politicalProfile.fathersName")} />
+                  <Label>{t("builder.fathersName")}</Label>
+                  <Input placeholder={t("builder.fathersNamePh")} {...form.register("data.politicalProfile.fathersName")} />
                 </div>
                 <div className="grid gap-2">
-                  <Label>Mother&apos;s Name</Label>
-                  <Input placeholder="Mother's name" {...form.register("data.politicalProfile.mothersName")} />
+                  <Label>{t("builder.mothersName")}</Label>
+                  <Input placeholder={t("builder.mothersNamePh")} {...form.register("data.politicalProfile.mothersName")} />
                 </div>
                 <div className="grid gap-2">
-                  <Label>District</Label>
-                  <Input placeholder="District" {...form.register("data.politicalProfile.district")} />
+                  <Label>{t("builder.district")}</Label>
+                  <Input placeholder={t("builder.district")} {...form.register("data.politicalProfile.district")} />
                 </div>
                 <div className="grid gap-2">
-                  <Label>Upazila</Label>
-                  <Input placeholder="Upazila" {...form.register("data.politicalProfile.upazila")} />
+                  <Label>{t("builder.upazila")}</Label>
+                  <Input placeholder={t("builder.upazila")} {...form.register("data.politicalProfile.upazila")} />
                 </div>
                 <div className="grid gap-2">
-                  <Label>Union</Label>
-                  <Input placeholder="Union" {...form.register("data.politicalProfile.union")} />
+                  <Label>{t("builder.union")}</Label>
+                  <Input placeholder={t("builder.union")} {...form.register("data.politicalProfile.union")} />
                 </div>
                 <div className="grid gap-2">
-                  <Label>Post Office</Label>
-                  <Input placeholder="Post office" {...form.register("data.politicalProfile.postOffice")} />
+                  <Label>{t("builder.postOffice")}</Label>
+                  <Input placeholder={t("builder.postOfficePh")} {...form.register("data.politicalProfile.postOffice")} />
                 </div>
                 <div className="grid gap-2">
-                  <Label>Village</Label>
-                  <Input placeholder="Village" {...form.register("data.politicalProfile.village")} />
+                  <Label>{t("builder.village")}</Label>
+                  <Input placeholder={t("builder.village")} {...form.register("data.politicalProfile.village")} />
                 </div>
                 <div className="grid gap-2">
-                  <Label>Present / UAE Address</Label>
-                  <Input placeholder="Present address, e.g. Dubai, UAE" {...form.register("data.politicalProfile.presentAddress")} />
+                  <Label>{t("builder.presentAddress")}</Label>
+                  <Input placeholder={t("builder.presentAddressPh")} {...form.register("data.politicalProfile.presentAddress")} />
                 </div>
                 <div className="grid gap-2">
-                  <Label>Party / Organisation</Label>
-                  <Input placeholder="Party, alliance, or organisation" {...form.register("data.politicalProfile.partyOrOrganisation")} />
+                  <Label>{t("builder.partyOrganisation")}</Label>
+                  <Input placeholder={t("builder.partyOrganisationPh")} {...form.register("data.politicalProfile.partyOrOrganisation")} />
                 </div>
                 <div className="grid gap-2">
-                  <Label>Constituency / Area</Label>
-                  <Input placeholder="Constituency or community area" {...form.register("data.politicalProfile.constituency")} />
+                  <Label>{t("builder.constituency")}</Label>
+                  <Input placeholder={t("builder.constituencyPh")} {...form.register("data.politicalProfile.constituency")} />
                 </div>
                 <div className="grid gap-2 sm:col-span-2">
-                  <Label>Current Political Position</Label>
+                  <Label>{t("builder.currentPosition")}</Label>
                   <Input placeholder="e.g. Founding Member, Media & IT Lead, Community Leader" {...form.register("data.politicalProfile.currentPosition")} />
                 </div>
               </div>
@@ -1981,32 +1981,32 @@ export function ResumeBuilder({
                   <div key={field.id} className="space-y-3 rounded-md border p-3">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <Input
-                        placeholder="Activity / role title"
+                        placeholder={t("builder.activityTitlePh")}
                         aria-invalid={Boolean(getFieldMessage(`data.politicalProfile.activities.${index}.title` as FieldPath<ResumeFormInput>))}
                         className={invalidFieldClass(`data.politicalProfile.activities.${index}.title` as FieldPath<ResumeFormInput>)}
                         {...form.register(`data.politicalProfile.activities.${index}.title`)}
                       />
-                      <Input placeholder="Organisation / movement" {...form.register(`data.politicalProfile.activities.${index}.organisation`)} />
-                      <Input placeholder="Period, e.g. 2024 to Present" {...form.register(`data.politicalProfile.activities.${index}.period`)} />
+                      <Input placeholder={t("builder.organisationPh")} {...form.register(`data.politicalProfile.activities.${index}.organisation`)} />
+                      <Input placeholder={t("builder.periodPh")} {...form.register(`data.politicalProfile.activities.${index}.period`)} />
                       <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={() => politicalActivityFields.remove(index)}>
                         <X className="h-4 w-4" />
-                        Remove activity
+                        {t("builder.removeActivity")}
                       </Button>
                     </div>
                     <FieldError path={`data.politicalProfile.activities.${index}.title` as FieldPath<ResumeFormInput>} />
                     <Textarea
-                      placeholder="What you did and the impact: expatriate rights, welfare, youth leadership, democratic reform..."
+                      placeholder={t("builder.activityDescPh")}
                       {...form.register(`data.politicalProfile.activities.${index}.description`)}
                     />
                   </div>
                 ))}
                 {!politicalActivityFields.fields.length ? (
-                  <p className="text-sm text-muted-foreground">No political or social activities added yet. Use Add Activity above.</p>
+                  <p className="text-sm text-muted-foreground">{t("builder.noActivities")}</p>
                 ) : null}
               </div>
 
               <div className="grid gap-2">
-                <Label>Personal Statement</Label>
+                <Label>{t("builder.personalStatement")}</Label>
                 <Textarea
                   placeholder="As a socially conscious expatriate and political activist, I have devoted my career to advocating for justice, expatriate welfare, and democratic reform..."
                   {...form.register("data.politicalProfile.personalStatement")}
@@ -2021,8 +2021,8 @@ export function ResumeBuilder({
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               {t("builder.summary")}
-              <span className="text-xs font-normal text-primary">Basic CV essential</span>
-              <FieldHelp text="Keep your summary short: two to four sentences focused on experience, strengths, and target role." />
+              <span className="text-xs font-normal text-primary">{t("builder.basicEssential")}</span>
+              <FieldHelp text={t("builder.summaryHelp")} />
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -2046,8 +2046,8 @@ export function ResumeBuilder({
             </div>
             <div className="grid gap-2">
               <div className="flex items-center gap-2">
-                <Label htmlFor="skill-preset">Quick add skill set</Label>
-                <FieldHelp text="Choose a preset, type comma-separated skills, or leave skills blank if they do not strengthen this CV." />
+                <Label htmlFor="skill-preset">{t("builder.quickAddSkills")}</Label>
+                <FieldHelp text={t("builder.skillsHelp")} />
               </div>
               <select
                 id="skill-preset"
@@ -2064,9 +2064,9 @@ export function ResumeBuilder({
                   event.currentTarget.value = "";
                 }}
               >
-                <option value="">Choose a preset skill set</option>
+                <option value="">{t("builder.chooseSkillPreset")}</option>
                 {skillPresetGroups.map((preset) => (
-                  <option key={preset.id} value={preset.id}>{preset.title}</option>
+                  <option key={preset.id} value={preset.id}>{t(`builder.skillGroup.${preset.id}` as TranslationKey)}</option>
                 ))}
               </select>
               <div className="flex gap-2">
@@ -2084,7 +2084,7 @@ export function ResumeBuilder({
                 />
               </div>
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-muted-foreground">Optional. Choose a preset, type your own skills, or leave blank.</p>
+                <p className="text-xs text-muted-foreground">{t("builder.skillsNote")}</p>
                 <Button
                   type="button"
                   variant="ghost"
@@ -2092,14 +2092,14 @@ export function ResumeBuilder({
                   disabled={!form.watch("data.skills").length}
                   onClick={() => form.setValue("data.skills", [], { shouldDirty: true })}
                 >
-                  Skip skills
+                  {t("builder.skipSkills")}
                 </Button>
               </div>
             </div>
             <div className="grid gap-2">
               <div className="flex items-center gap-2">
-                <Label htmlFor="hobby-preset">Quick add hobbies</Label>
-                <FieldHelp text="Add hobbies only when they support the role or make the CV feel more relevant." />
+                <Label htmlFor="hobby-preset">{t("builder.quickAddHobbies")}</Label>
+                <FieldHelp text={t("builder.hobbiesHelp")} />
               </div>
               <select
                 id="hobby-preset"
@@ -2116,7 +2116,7 @@ export function ResumeBuilder({
                   event.currentTarget.value = "";
                 }}
               >
-                <option value="">Choose a hobby</option>
+                <option value="">{t("builder.chooseHobby")}</option>
                 {hobbyOptions.map((hobby) => (
                   <option key={hobby} value={hobby}>{hobby}</option>
                 ))}
@@ -2127,7 +2127,7 @@ export function ResumeBuilder({
                 onChange={(event) => form.setValue("data.hobbies", event.target.value.split(",").map((hobby) => hobby.trim()).filter(Boolean))}
               />
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-muted-foreground">Optional. Add hobbies only if they support your CV.</p>
+                <p className="text-xs text-muted-foreground">{t("builder.hobbiesNote")}</p>
                 <Button
                   type="button"
                   variant="ghost"
@@ -2135,7 +2135,7 @@ export function ResumeBuilder({
                   disabled={!(form.watch("data.hobbies") ?? []).length}
                   onClick={() => form.setValue("data.hobbies", [], { shouldDirty: true })}
                 >
-                  Skip hobbies
+                  {t("builder.skipHobbies")}
                 </Button>
               </div>
             </div>
@@ -2151,9 +2151,9 @@ export function ResumeBuilder({
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2">
-                Experience
+                {t("builder.experience")}
                 <OptionalBadge />
-                <FieldHelp text="Add relevant jobs only. Use short achievement-focused bullets that start with action words." />
+                <FieldHelp text={t("builder.experienceHelp")} />
               </span>
               <Button
                 type="button"
@@ -2171,7 +2171,7 @@ export function ResumeBuilder({
                   })
                 }
               >
-                Add
+                {t("builder.add")}
               </Button>
             </CardTitle>
           </CardHeader>
@@ -2180,7 +2180,7 @@ export function ResumeBuilder({
               <div key={field.id} className="space-y-3 rounded-md border p-3">
                 <div className="flex justify-end">
                   <Button type="button" variant="ghost" size="sm" onClick={() => experienceFields.remove(index)}>
-                    Remove
+                    {t("builder.remove")}
                   </Button>
                 </div>
                 <div className="grid gap-2">
@@ -2243,7 +2243,7 @@ export function ResumeBuilder({
               </div>
             ))}
             {!experienceFields.fields.length ? (
-              <p className="text-sm text-muted-foreground">No experience added. This is optional, so you can continue with a basic or fresher CV.</p>
+              <p className="text-sm text-muted-foreground">{t("builder.noExperience")}</p>
             ) : null}
           </CardContent>
         </Card>
@@ -2269,7 +2269,7 @@ export function ResumeBuilder({
                   })
                 }
               >
-                Add
+                {t("builder.add")}
               </Button>
             </CardTitle>
           </CardHeader>
@@ -2278,7 +2278,7 @@ export function ResumeBuilder({
               <div key={field.id} className="space-y-3 rounded-md border p-3">
                 <div className="flex justify-end">
                   <Button type="button" variant="ghost" size="sm" onClick={() => educationFields.remove(index)}>
-                    Remove
+                    {t("builder.remove")}
                   </Button>
                 </div>
                 <div className="grid gap-2">
@@ -2306,7 +2306,7 @@ export function ResumeBuilder({
                 </div>
               </div>
             ))}
-            {!educationFields.fields.length ? <p className="text-sm text-muted-foreground">No education added. This section is optional.</p> : null}
+            {!educationFields.fields.length ? <p className="text-sm text-muted-foreground">{t("builder.noEducation")}</p> : null}
           </CardContent>
         </Card>
         ) : null}
@@ -2322,7 +2322,7 @@ export function ResumeBuilder({
                 size="sm"
                 onClick={() => certificationFields.append({ id: uid("cert"), name: "", issuer: "", issuedAt: "" })}
               >
-                Add
+                {t("builder.add")}
               </Button>
             </CardTitle>
           </CardHeader>
@@ -2331,7 +2331,7 @@ export function ResumeBuilder({
               <div key={field.id} className="space-y-3 rounded-md border p-3">
                 <div className="flex justify-end">
                   <Button type="button" variant="ghost" size="sm" onClick={() => certificationFields.remove(index)}>
-                    Remove
+                    {t("builder.remove")}
                   </Button>
                 </div>
                 <div className="grid gap-2">
@@ -2355,7 +2355,7 @@ export function ResumeBuilder({
                 <Input placeholder="2023" {...form.register(`data.certifications.${index}.issuedAt`)} />
               </div>
             ))}
-            {!certificationFields.fields.length ? <p className="text-sm text-muted-foreground">No certifications added.</p> : null}
+            {!certificationFields.fields.length ? <p className="text-sm text-muted-foreground">{t("builder.noCertifications")}</p> : null}
           </CardContent>
         </Card>
         ) : null}
@@ -2371,7 +2371,7 @@ export function ResumeBuilder({
                 size="sm"
                 onClick={() => projectFields.append({ id: uid("project"), name: "", description: "", highlights: [] })}
               >
-                Add
+                {t("builder.add")}
               </Button>
             </CardTitle>
           </CardHeader>
@@ -2380,7 +2380,7 @@ export function ResumeBuilder({
               <div key={field.id} className="space-y-3 rounded-md border p-3">
                 <div className="flex justify-end">
                   <Button type="button" variant="ghost" size="sm" onClick={() => projectFields.remove(index)}>
-                    Remove
+                    {t("builder.remove")}
                   </Button>
                 </div>
                 <div className="grid gap-2">
@@ -2420,7 +2420,7 @@ export function ResumeBuilder({
                 </div>
               </div>
             ))}
-            {!projectFields.fields.length ? <p className="text-sm text-muted-foreground">No projects added.</p> : null}
+            {!projectFields.fields.length ? <p className="text-sm text-muted-foreground">{t("builder.noProjects")}</p> : null}
           </CardContent>
         </Card>
         ) : null}
@@ -2438,7 +2438,7 @@ export function ResumeBuilder({
                   disabled={!languageFields.fields.length}
                   onClick={() => form.setValue("data.languages", [], { shouldDirty: true, shouldValidate: true })}
                 >
-                  Skip languages
+                  {t("builder.skipLanguages")}
                 </Button>
                 <Button
                   type="button"
@@ -2446,7 +2446,7 @@ export function ResumeBuilder({
                   size="sm"
                   onClick={() => languageFields.append({ id: uid("lang"), name: "", proficiency: "" })}
                 >
-                  Add manually
+                  {t("builder.addManually")}
                 </Button>
               </span>
             </CardTitle>
@@ -2454,8 +2454,8 @@ export function ResumeBuilder({
           <CardContent className="space-y-4">
             <div className="grid gap-2">
               <div className="flex items-center gap-2">
-                <Label htmlFor="quick-language">Quick add language</Label>
-                <FieldHelp text="Use the dropdown to add common languages quickly, then adjust proficiency below." />
+                <Label htmlFor="quick-language">{t("builder.quickAddLanguage")}</Label>
+                <FieldHelp text={t("builder.languageHelp")} />
               </div>
               <select
                 id="quick-language"
@@ -2470,12 +2470,12 @@ export function ResumeBuilder({
                   event.currentTarget.value = "";
                 }}
               >
-                <option value="">Choose a language to add</option>
+                <option value="">{t("builder.chooseLanguageToAdd")}</option>
                 {languageOptions.map((language) => (
                   <option key={language} value={language}>{language}</option>
                 ))}
               </select>
-              <p className="text-xs text-muted-foreground">Optional. Added languages start at professional working level and can be changed below.</p>
+              <p className="text-xs text-muted-foreground">{t("builder.languagesNote")}</p>
             </div>
             {languageFields.fields.map((field, index) => (
               <div key={field.id} className="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_1fr_auto]">
@@ -2485,13 +2485,13 @@ export function ResumeBuilder({
                     value={languageOptions.includes(form.watch(`data.languages.${index}.name`)) ? form.watch(`data.languages.${index}.name`) : ""}
                     onChange={(event) => form.setValue(`data.languages.${index}.name`, event.target.value, { shouldDirty: true, shouldValidate: true })}
                   >
-                    <option value="">Choose a language</option>
+                    <option value="">{t("builder.chooseLanguage")}</option>
                     {languageOptions.map((language) => (
                       <option key={language} value={language}>{language}</option>
                     ))}
                   </select>
                   <Input
-                    placeholder="Or type another language"
+                    placeholder={t("builder.typeAnotherLanguage")}
                     aria-invalid={Boolean(getFieldMessage(`data.languages.${index}.name` as FieldPath<ResumeFormInput>))}
                     className={invalidFieldClass(`data.languages.${index}.name` as FieldPath<ResumeFormInput>)}
                     {...form.register(`data.languages.${index}.name`)}
@@ -2504,26 +2504,26 @@ export function ResumeBuilder({
                     value={languageProficiencyOptions.includes(form.watch(`data.languages.${index}.proficiency`)) ? form.watch(`data.languages.${index}.proficiency`) : ""}
                     onChange={(event) => form.setValue(`data.languages.${index}.proficiency`, event.target.value, { shouldDirty: true, shouldValidate: true })}
                   >
-                    <option value="">Choose proficiency</option>
+                    <option value="">{t("builder.chooseProficiency")}</option>
                     {languageProficiencyOptions.map((proficiency) => (
                       <option key={proficiency} value={proficiency}>{proficiency}</option>
                     ))}
                   </select>
                   <Input
-                    placeholder="Or type another proficiency"
+                    placeholder={t("builder.typeAnotherProficiency")}
                     aria-invalid={Boolean(getFieldMessage(`data.languages.${index}.proficiency` as FieldPath<ResumeFormInput>))}
                     className={invalidFieldClass(`data.languages.${index}.proficiency` as FieldPath<ResumeFormInput>)}
                     {...form.register(`data.languages.${index}.proficiency`)}
                   />
                   <FieldError path={`data.languages.${index}.proficiency` as FieldPath<ResumeFormInput>} />
-                  <p className="text-xs text-muted-foreground">Use a hiring-friendly level such as Fluent, Professional working, or Conversational.</p>
+                  <p className="text-xs text-muted-foreground">{t("builder.proficiencyNote")}</p>
                 </div>
                 <Button type="button" variant="ghost" size="sm" onClick={() => languageFields.remove(index)}>
-                  Remove
+                  {t("builder.remove")}
                 </Button>
               </div>
             ))}
-            {!languageFields.fields.length ? <p className="text-sm text-muted-foreground">No languages added.</p> : null}
+            {!languageFields.fields.length ? <p className="text-sm text-muted-foreground">{t("builder.noLanguages")}</p> : null}
           </CardContent>
         </Card>
         ) : null}
@@ -2539,7 +2539,7 @@ export function ResumeBuilder({
                 size="sm"
                 onClick={() => referenceFields.append({ id: uid("ref"), name: "", relation: "", contact: "" })}
               >
-                Add
+                {t("builder.add")}
               </Button>
             </CardTitle>
           </CardHeader>
@@ -2548,7 +2548,7 @@ export function ResumeBuilder({
               <div key={field.id} className="space-y-3 rounded-md border p-3">
                 <div className="flex justify-end">
                   <Button type="button" variant="ghost" size="sm" onClick={() => referenceFields.remove(index)}>
-                    Remove
+                    {t("builder.remove")}
                   </Button>
                 </div>
                 <div className="grid gap-2">
@@ -2580,7 +2580,7 @@ export function ResumeBuilder({
                 </div>
               </div>
             ))}
-            {!referenceFields.fields.length ? <p className="text-sm text-muted-foreground">No references added.</p> : null}
+            {!referenceFields.fields.length ? <p className="text-sm text-muted-foreground">{t("builder.noReferences")}</p> : null}
           </CardContent>
         </Card>
         ) : null}
@@ -2606,7 +2606,7 @@ export function ResumeBuilder({
                   })
                 }
               >
-                Add Section
+                {t("builder.addSection")}
               </Button>
             </CardTitle>
           </CardHeader>
@@ -2619,7 +2619,7 @@ export function ResumeBuilder({
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-[220px] flex-1 grid gap-2">
                       <Input
-                        placeholder="Section title, e.g. Awards or Volunteer Work"
+                        placeholder={t("builder.sectionTitlePh")}
                         aria-invalid={Boolean(getFieldMessage(`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>))}
                         className={invalidFieldClass(`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>)}
                         {...form.register(`data.customSections.${sectionIndex}.title`)}
@@ -2627,7 +2627,7 @@ export function ResumeBuilder({
                       <FieldError path={`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>} />
                     </div>
                     <Button type="button" variant="ghost" size="sm" onClick={() => customSectionFields.remove(sectionIndex)}>
-                      Remove Section
+                      {t("builder.removeSection")}
                     </Button>
                   </div>
 
@@ -2636,7 +2636,7 @@ export function ResumeBuilder({
                       <div key={field.id} className="grid gap-3 rounded-md bg-secondary/40 p-3 sm:grid-cols-[0.8fr_1.2fr_auto]">
                         <div className="grid gap-2">
                           <Input
-                            placeholder="Field label"
+                            placeholder={t("builder.fieldLabelPh")}
                             aria-invalid={Boolean(getFieldMessage(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label` as FieldPath<ResumeFormInput>))}
                             className={invalidFieldClass(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label` as FieldPath<ResumeFormInput>)}
                             {...form.register(`data.customSections.${sectionIndex}.fields.${fieldIndex}.label`)}
@@ -2646,7 +2646,7 @@ export function ResumeBuilder({
                         <div className="grid gap-2">
                           <div className="flex gap-2">
                             <Textarea
-                              placeholder="Field value or description"
+                              placeholder={t("builder.fieldValuePh")}
                               aria-invalid={Boolean(getFieldMessage(`data.customSections.${sectionIndex}.fields.${fieldIndex}.value` as FieldPath<ResumeFormInput>))}
                               className={invalidFieldClass(`data.customSections.${sectionIndex}.fields.${fieldIndex}.value` as FieldPath<ResumeFormInput>)}
                               {...form.register(`data.customSections.${sectionIndex}.fields.${fieldIndex}.value`)}
@@ -2656,14 +2656,14 @@ export function ResumeBuilder({
                           <FieldError path={`data.customSections.${sectionIndex}.fields.${fieldIndex}.value` as FieldPath<ResumeFormInput>} />
                         </div>
                         <Button type="button" variant="ghost" size="sm" onClick={() => removeCustomField(sectionIndex, fieldIndex)}>
-                          Remove
+                          {t("builder.remove")}
                         </Button>
                       </div>
                     ))}
                   </div>
 
                   <Button type="button" variant="outline" size="sm" onClick={() => addCustomField(sectionIndex)}>
-                    Add Field
+                    {t("builder.addField")}
                   </Button>
                 </div>
               );
@@ -2685,7 +2685,7 @@ export function ResumeBuilder({
               <CardTitle className="flex items-center gap-2">
                 <LayoutTemplate className="h-5 w-5" />
                 {t("builder.chooseTemplate")}
-                <FieldHelp text="Choose a clean template that fits your role and amount of experience. The preview updates immediately." />
+                <FieldHelp text={t("builder.templateHelp")} />
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 px-4 pb-4 sm:px-6 sm:pb-6">
@@ -2707,21 +2707,21 @@ export function ResumeBuilder({
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileSignature className="h-5 w-5" />
-                Signature <OptionalBadge />
+                {t("builder.signature")} <OptionalBadge />
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid gap-3">
                 <div className="flex items-center gap-2">
-                  <Label>Signature</Label>
+                  <Label>{t("builder.signature")}</Label>
                   <OptionalBadge />
-                  <FieldHelp text="Leave this blank for a standard CV without a signature, or add a typed or uploaded signature if expected in your market." />
+                  <FieldHelp text={t("builder.signatureHelp")} />
                 </div>
-                <p className="text-xs text-muted-foreground">Optional. Leave blank for a standard CV without a signature.</p>
-                <Input placeholder="Typed signature" {...form.register("data.customization.signatureText")} />
+                <p className="text-xs text-muted-foreground">{t("builder.signatureNote")}</p>
+                <Input placeholder={t("builder.typedSignaturePh")} {...form.register("data.customization.signatureText")} />
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="grid gap-2">
-                    <Label htmlFor="signature-font">Signature Font</Label>
+                    <Label htmlFor="signature-font">{t("builder.signatureFont")}</Label>
                     <select
                       id="signature-font"
                       className="h-10 w-full rounded-md border bg-background px-3 text-sm"
@@ -2736,13 +2736,13 @@ export function ResumeBuilder({
                     >
                       {signatureFontOptions.map((option) => (
                         <option key={option.id} value={option.id}>
-                          {option.title}
+                          {t(`builder.fontWeight.${option.id}` as TranslationKey)}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div className="grid gap-2">
-                    <Label>Signature Size</Label>
+                    <Label>{t("builder.signatureSize")}</Label>
                     <div className="grid grid-cols-3 gap-2">
                       {signatureSizeOptions.map((option) => (
                         <Button
@@ -2757,7 +2757,7 @@ export function ResumeBuilder({
                             })
                           }
                         >
-                          {option.title}
+                          {t(`builder.fontWeight.${option.id}` as TranslationKey)}
                         </Button>
                       ))}
                     </div>
@@ -2781,7 +2781,7 @@ export function ResumeBuilder({
                   <Button asChild type="button" variant="outline">
                     <label>
                       <FileSignature className="h-4 w-4" />
-                      Upload Signature
+                      {t("builder.uploadSignature")}
                       <input
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
@@ -2797,13 +2797,13 @@ export function ResumeBuilder({
                       onClick={() => form.setValue("data.customization.signatureImage", "", { shouldDirty: true })}
                     >
                       <X className="h-4 w-4" />
-                      Remove
+                      {t("builder.remove")}
                     </Button>
                   ) : null}
                 </div>
                 {signatureImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={signatureImage} alt="Signature preview" className="h-14 max-w-[220px] rounded-md border object-contain p-2" />
+                  <img src={signatureImage} alt={t("builder.signaturePreviewAlt")} className="h-14 max-w-[220px] rounded-md border object-contain p-2" />
                 ) : null}
               </div>
             </CardContent>
@@ -2813,7 +2813,7 @@ export function ResumeBuilder({
         {currentStep === "customize" && customizeChoice !== "yes" ? (
           <Card>
             <CardHeader>
-              <CardTitle>Do you want to customize your template?</CardTitle>
+              <CardTitle>{t("builder.customizeQuestion")}</CardTitle>
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-2">
               <button
@@ -2823,8 +2823,8 @@ export function ResumeBuilder({
               >
                 <Palette className="h-6 w-6 text-primary" />
                 <span>
-                  <span className="block text-base font-semibold">Yes, customize</span>
-                  <span className="mt-1 block text-sm text-muted-foreground">Change colors and fonts step by step.</span>
+                  <span className="block text-base font-semibold">{t("builder.yesCustomize")}</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">{t("builder.yesCustomizeDesc")}</span>
                 </span>
               </button>
               <button
@@ -2837,8 +2837,8 @@ export function ResumeBuilder({
               >
                 <Download className="h-6 w-6 text-primary" />
                 <span>
-                  <span className="block text-base font-semibold">No, go to download</span>
-                  <span className="mt-1 block text-sm text-muted-foreground">Keep the template design and finish.</span>
+                  <span className="block text-base font-semibold">{t("builder.noDownload")}</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">{t("builder.noDownloadDesc")}</span>
                 </span>
               </button>
             </CardContent>
@@ -2855,7 +2855,7 @@ export function ResumeBuilder({
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="grid gap-3">
-                <Label>Accent Color</Label>
+                <Label>{t("builder.accentColor")}</Label>
                 <div className="flex flex-wrap gap-2">
                   {colorOptions.map((color) => (
                     <button
@@ -2867,7 +2867,7 @@ export function ResumeBuilder({
                         accentColor === color && "ring-2 ring-primary ring-offset-2"
                       )}
                       style={{ backgroundColor: color }}
-                      aria-label={`Use ${color}`}
+                      aria-label={`${t("builder.useColorPrefix")}${color}${t("builder.useColorSuffix")}`}
                     />
                   ))}
                   <Input
@@ -2875,13 +2875,13 @@ export function ResumeBuilder({
                     value={accentColor || "#0f766e"}
                     onChange={(event) => form.setValue("data.customization.accentColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
                     className="h-10 w-16 p-1"
-                    aria-label="Custom accent color"
+                    aria-label={t("builder.customAccentColor")}
                   />
                 </div>
               </div>
 
               <div className="grid gap-3">
-                <Label>Font Color</Label>
+                <Label>{t("builder.fontColor")}</Label>
                 <div className="flex flex-wrap gap-2">
                   {textColorOptions.map((color) => (
                     <button
@@ -2893,7 +2893,7 @@ export function ResumeBuilder({
                         textColor === color && "ring-2 ring-primary ring-offset-2"
                       )}
                       style={{ backgroundColor: color }}
-                      aria-label={`Use ${color} as font color`}
+                      aria-label={`${t("builder.useFontColorPrefix")}${color}${t("builder.useFontColorSuffix")}`}
                     />
                   ))}
                   <Input
@@ -2901,13 +2901,13 @@ export function ResumeBuilder({
                     value={textColor || "#111827"}
                     onChange={(event) => form.setValue("data.customization.textColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
                     className="h-10 w-16 p-1"
-                    aria-label="Custom font color"
+                    aria-label={t("builder.customFontColor")}
                   />
                 </div>
               </div>
 
               <div className="grid gap-3">
-                <Label>Heading Color</Label>
+                <Label>{t("builder.headingColor")}</Label>
                 <div className="flex flex-wrap gap-2">
                   {headingColorOptions.map((color) => (
                     <button
@@ -2919,7 +2919,7 @@ export function ResumeBuilder({
                         headingColor === color && "ring-2 ring-primary ring-offset-2"
                       )}
                       style={{ backgroundColor: color }}
-                      aria-label={`Use ${color} as heading color`}
+                      aria-label={`${t("builder.useHeadingColorPrefix")}${color}${t("builder.useHeadingColorSuffix")}`}
                     />
                   ))}
                   <Input
@@ -2927,13 +2927,13 @@ export function ResumeBuilder({
                     value={headingColor || "#334155"}
                     onChange={(event) => form.setValue("data.customization.headingColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
                     className="h-10 w-16 p-1"
-                    aria-label="Custom heading color"
+                    aria-label={t("builder.customHeadingColor")}
                   />
                 </div>
               </div>
 
               <div className="grid gap-3">
-                <Label>Font</Label>
+                <Label>{t("builder.font")}</Label>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {fontOptions.map((option) => (
                     <button
@@ -2947,16 +2947,16 @@ export function ResumeBuilder({
                     >
                       <span className="flex items-center gap-2 font-medium">
                         <Type className="h-4 w-4" />
-                        {option.title}
+                        {t(`builder.fontWeight.${option.id}` as TranslationKey)}
                       </span>
-                      <span className="mt-1 block text-xs text-muted-foreground">{option.description}</span>
+                      <span className="mt-1 block text-xs text-muted-foreground">{t(`builder.font.${option.id}.desc` as TranslationKey)}</span>
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="grid gap-3">
-                <Label>Font Boldness</Label>
+                <Label>{t("builder.fontBoldness")}</Label>
                 <div className="grid gap-2 sm:grid-cols-3">
                   {fontWeightOptions.map((option) => (
                     <button
@@ -2969,7 +2969,7 @@ export function ResumeBuilder({
                       )}
                     >
                       <span className={cn("block", option.id === "medium" && "font-medium", option.id === "bold" && "font-bold")}>
-                        {option.title}
+                        {t(`builder.fontWeight.${option.id}` as TranslationKey)}
                       </span>
                     </button>
                   ))}
@@ -3008,7 +3008,7 @@ export function ResumeBuilder({
         <div className="sticky bottom-[calc(68px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 rounded-2xl border bg-card/95 p-2 shadow-lg backdrop-blur md:bottom-3 sm:gap-3 sm:p-3">
           <div className="hidden min-w-0 sm:block">
             <p className="text-sm font-semibold">{t(`step.${activeStep.id}` as TranslationKey)}</p>
-            <p className="text-xs text-muted-foreground">{progressPercentage}% of your resume setup complete</p>
+            <p className="text-xs text-muted-foreground">{progressPercentage}{t("builder.progressCompleteSuffix")}</p>
           </div>
           <div className="flex w-full gap-2 sm:w-auto">
             <Button
@@ -3038,19 +3038,19 @@ export function ResumeBuilder({
         {message ? <p className="rounded-md bg-secondary p-3 text-sm">{message}</p> : null}
         {aiFieldError ? (
           <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-            {aiFieldError} If AI is offline, continue with manual input.
+            {aiFieldError} {t("builder.aiOfflineNote")}
           </p>
         ) : null}
 
         <div className={cn("flex flex-wrap gap-2", currentStep !== "review" && "hidden xl:flex")}>
           {canSave && saveMode === "resume" ? (
             <Button type="button" variant="outline" onClick={applyProfile}>
-              Apply Profile
+              {t("builder.applyProfile")}
             </Button>
           ) : null}
           {canSave && saveMode === "resume" ? (
             <Button type="button" variant="outline" onClick={updateProfileFromCurrentResume}>
-              Update Profile
+              {t("builder.updateProfile")}
             </Button>
           ) : null}
           <Button type="button" variant="outline" onClick={downloadPdf}>
@@ -3060,7 +3060,7 @@ export function ResumeBuilder({
           {canSave ? (
             <Button type="submit" disabled={isPending}>
               <Save className="h-4 w-4" />
-              {saveMode === "profile" ? "Save Profile" : resumeId ? t("builder.update") : t("builder.save")}
+              {saveMode === "profile" ? t("builder.saveProfile") : resumeId ? t("builder.update") : t("builder.save")}
             </Button>
           ) : currentStep === "review" && saveMode === "resume" ? (
             <Button type="button" onClick={openAccountReminder}>
