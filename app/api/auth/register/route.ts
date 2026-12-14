@@ -12,7 +12,9 @@ import { verifyMathCaptcha } from "@/lib/math-captcha";
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters.").max(120),
   email: z.string().trim().email("Enter a valid email address."),
-  password: z.string().min(8, "Password must be at least 8 characters.").max(128)
+  password: z.string().min(8, "Password must be at least 8 characters.").max(128),
+  captchaToken: z.string().optional(),
+  captchaAnswer: z.string().optional()
 });
 
 const familiarEmailDomains = new Set([
