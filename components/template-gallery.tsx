@@ -14,6 +14,7 @@ import type { TemplateSummary } from "@/types/resume";
 const pageSize = 10;
 const categoryOptions = [
   "All",
+  "Political",
   "Free",
   "Premium",
   "Modern",
@@ -23,8 +24,7 @@ const categoryOptions = [
   "Executive",
   "UAE",
   "DOCX",
-  "3D",
-  "Political"
+  "3D"
 ] as const;
 
 type Category = (typeof categoryOptions)[number];

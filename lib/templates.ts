@@ -1,6 +1,7 @@
 import type { TemplateSummary } from "@/types/resume";
 
 export const defaultTemplates = [
+  ["political-resume", "Political Resume", "For candidates and public leaders: public service, campaign leadership, policy priorities, and community impact.", "FREE"],
   ["modern", "Modern", "Clean single-column layout with strong headings.", "FREE"],
   ["classic", "Classic", "Traditional resume for conservative industries.", "FREE"],
   ["compact", "Compact", "Dense layout for experienced professionals.", "FREE"],
@@ -10,8 +11,7 @@ export const defaultTemplates = [
   ["minimalist-resume-template", "Minimalist Resume Template", "A4 one-page minimalist DOCX-inspired layout.", "FREE"],
   ["professional-cv-template", "Professional CV Template", "A4 one-page professional CV layout.", "FREE"],
   ["3d-template", "3D Template", "A4 one-page 3D ribbon CV inspired by the supplied reference.", "FREE"],
-  ["premium-taylor-teal", "Premium Taylor Teal", "Teal bordered premium CV with pale sidebar, section dividers, skills, language, and hobbies.", "PREMIUM"],
-  ["political-resume", "Political Resume", "For candidates and public leaders: public service, campaign leadership, policy priorities, and community impact.", "FREE"]
+  ["premium-taylor-teal", "Premium Taylor Teal", "Teal bordered premium CV with pale sidebar, section dividers, skills, language, and hobbies.", "PREMIUM"]
 ] as const;
 
 export const defaultTemplateSummaries: TemplateSummary[] = defaultTemplates.map(
