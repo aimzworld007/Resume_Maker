@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
+import { PwaInstall } from "@/components/pwa-install";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
 const roboto = Roboto({
@@ -77,6 +78,11 @@ export const metadata: Metadata = {
       "max-video-preview": -1
     }
   },
+  appleWebApp: {
+    capable: true,
+    title: "BuildCV",
+    statusBarStyle: "default"
+  },
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }]
@@ -91,6 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
           <div aria-hidden className="h-[calc(60px+env(safe-area-inset-bottom))] md:hidden" />
           <MobileBottomNav />
+          <PwaInstall />
         </ThemeProvider>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${googleAnalyticsId}`}
