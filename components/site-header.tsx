@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getOptionalSession } from "@/lib/session";
-import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageToggle } from "@/components/language-toggle";
+import { HeaderAuthButtons, HeaderNav } from "@/components/header-controls";
 import { donateUrl } from "@/lib/donate";
 import { AccountMenu } from "@/components/auth/account-menu";
 
@@ -20,14 +21,9 @@ export async function SiteHeader() {
             className="h-8 w-auto max-w-[150px] sm:h-10 sm:max-w-[220px]"
           />
         </Link>
-        <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-          <Link href="/templates">Templates</Link>
-          <Link href="/builder">Builder</Link>
-          <Link href="/resume-tools">Tools</Link>
-          {isLoggedIn ? <Link href="/dashboard">Dashboard</Link> : null}
-          <a href={donateUrl} target="_blank" rel="noreferrer">Donate</a>
-        </nav>
+        <HeaderNav isLoggedIn={isLoggedIn} donateUrl={donateUrl} />
         <div className="flex items-center gap-2">
+          <LanguageToggle />
           <ThemeToggle />
           {isLoggedIn ? (
             <AccountMenu
@@ -37,14 +33,7 @@ export async function SiteHeader() {
               isAdmin={session?.user?.role === "ADMIN"}
             />
           ) : (
-            <>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/login">Login</Link>
-              </Button>
-              <Button asChild size="sm" className="hidden sm:inline-flex">
-                <Link href="/register">Register</Link>
-              </Button>
-            </>
+            <HeaderAuthButtons />
           )}
         </div>
       </div>
