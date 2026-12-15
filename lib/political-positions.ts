@@ -11,17 +11,22 @@ export const politicalPositions = [
   { en: "Member & Other", bn: "সদস্য ও অন্যান্য" }
 ] as const;
 
+const legacyPoliticalPositions: Record<string, string> = {
+  "Member and Others": "Member & Other",
+  "Member & Others": "Member & Other"
+};
+
 export function translatePoliticalPosition(value?: string | null): string {
   const trimmed = value?.trim() ?? "";
   if (!trimmed) return "";
-  return politicalPositions.find((position) => position.bn === trimmed)?.en ?? trimmed;
+  return legacyPoliticalPositions[trimmed] ?? politicalPositions.find((position) => position.bn === trimmed)?.en ?? trimmed;
 }
 
 export function displayPoliticalPosition(profile?: { applyingPosition?: string; applyingPositionCustom?: string } | null): string {
   const position = translatePoliticalPosition(profile?.applyingPosition);
   const custom = profile?.applyingPositionCustom?.trim();
-  if ((position === "Member & Other" || position === "Member & Other") && custom) return custom;
-  return position === "Member & Other" ? "Member & Other" : position;
+  if (position === "Member & Other" && custom) return custom;
+  return position;
 }
 
 export function politicalProfileCustomSection(profile?: Record<string, unknown> | null) {
