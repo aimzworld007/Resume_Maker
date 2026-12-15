@@ -756,7 +756,7 @@ function Education({ data }: { data: ResumeData }) {
     <Section title="Education" data={data}>
       {data.education.map((item) => (
         <View key={item.id} style={{ marginBottom: 4 }}>
-          <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.degree}</Text>
+          <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.degree}{item.showResult && item.result ? ` — Result: ${item.result}${item.resultTotal ? ` / ${item.resultTotal}` : ""}` : ""}</Text>
           <Text style={styles.muted}>
             {[item.school, item.location, item.endDate].filter(Boolean).join(" | ")}
           </Text>

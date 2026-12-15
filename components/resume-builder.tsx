@@ -176,6 +176,7 @@ type StartingPoint = "import" | "profession";
 
 const countryOptions = ["Bangladesh","India","Pakistan","Nepal","Sri Lanka","Bhutan","Maldives","United Arab Emirates","Saudi Arabia","Qatar","Kuwait","Oman","Bahrain","Malaysia","Singapore","Indonesia","Philippines","Thailand","Vietnam","Myanmar","China","Japan","South Korea","United Kingdom","United States","Canada","Australia","Germany","Italy","Other"];
 const nationalityOptions = ["Bangladeshi","Indian","Pakistani","Nepali","Sri Lankan","Bhutanese","Maldivian","Emirati","Saudi","Qatari","Kuwaiti","Omani","Bahraini","Malaysian","Singaporean","Indonesian","Filipino","Thai","Vietnamese","Myanmar","Chinese","Japanese","South Korean","British","American","Canadian","Australian","German","Italian","Other"];
+const educationPresets = ["PSC", "JSC", "SSC", "HSC", "Diploma", "Honours", "Fazil", "Kamil", "Masters", "MPhil", "PhD", "BBA", "BSc", "BA", "MBA", "Custom"];
 const socialLinkTypes = ["LinkedIn","Facebook","GitHub","Website","WhatsApp","Instagram","X (Twitter)","YouTube","Behance","Portfolio","Other"];
 
 function dobToInputValue(value?: string) {
@@ -553,6 +554,7 @@ export function ResumeBuilder({
   const [showDrivingLicense, setShowDrivingLicense] = useState(Boolean(initialValues.data.personalDetails?.drivingLicense));
   const [showEmiratesId, setShowEmiratesId] = useState(Boolean(initialValues.data.personalDetails?.emiratesId));
   const [customizeChoice, setCustomizeChoice] = useState<"yes" | "no" | null>(null);
+  const [missingFields, setMissingFields] = useState<string[]>([]);
 
   const data = useWatch({ control: form.control, name: "data" });
   const title = useWatch({ control: form.control, name: "title" });
@@ -1065,8 +1067,16 @@ export function ResumeBuilder({
   }
 
   function goNext() {
-    if (currentStep === "start" && !startingPoint) {
-      setMessage(t("builder.msg.chooseStartFirst"));
+    const missing: string[] = [];
+    if (currentStep === "start" && !startingPoint) missing.push("Choose: import existing CV or create new");
+    if (currentStep === "profile") {
+      if (!form.getValues("data.personalInfo.fullName")?.trim()) missing.push("Full Name");
+      const email = form.getValues("data.personalInfo.email")?.trim() ?? "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) missing.push("Valid Email");
+    }
+    if (currentStep === "summary" && !form.getValues("data.summary")?.trim()) missing.push("Professional Summary");
+    if (missing.length) {
+      setMissingFields(missing);
       return;
     }
     const next = builderSteps[Math.min(stepIndex() + 1, builderSteps.length - 1)];
@@ -1413,6 +1423,24 @@ export function ResumeBuilder({
         onCrop={saveCroppedPhoto}
       />
       <PdfThankYouDialog open={isPdfThankYouOpen} onOpenChange={setIsPdfThankYouOpen} />
+      <Dialog open={missingFields.length > 0} onOpenChange={(open) => { if (!open) setMissingFields([]); }}>
+        <DialogContent className="w-[min(92vw,420px)]">
+          <DialogTitle className="text-center text-xl">Please fill required fields</DialogTitle>
+          <DialogDescription className="text-center">
+            These fields must be filled to go to the next step:
+          </DialogDescription>
+          <ul className="space-y-2">
+            {missingFields.map((field) => (
+              <li key={field} className="flex items-center gap-2 rounded-md bg-secondary px-3 py-2 text-sm font-medium">
+                <span className="font-bold text-red-600">*</span> {field}
+              </li>
+            ))}
+          </ul>
+          <Button type="button" size="lg" className="h-12 w-full rounded-full" onClick={() => setMissingFields([])}>
+            OK, I will fill them
+          </Button>
+        </DialogContent>
+      </Dialog>
       <Dialog open={isAccountReminderOpen} onOpenChange={setIsAccountReminderOpen}>
         <DialogContent className="w-[min(92vw,560px)]">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -2361,8 +2389,25 @@ export function ResumeBuilder({
                   </Button>
                 </div>
                 <div className="grid gap-2">
+                  <Label>Education Level</Label>
+                  <select
+                    className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                    value={educationPresets.includes(form.watch(`data.education.${index}.degree`)) ? form.watch(`data.education.${index}.degree`) : "Custom"}
+                    onChange={(event) => {
+                      if (event.target.value !== "Custom") {
+                        form.setValue(`data.education.${index}.degree`, event.target.value, { shouldDirty: true, shouldValidate: true });
+                      }
+                    }}
+                  >
+                    {educationPresets.map((preset) => (
+                      <option key={preset} value={preset}>{preset}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid gap-2">
+                  <Label>Degree / Exam Name</Label>
                   <Input
-                    placeholder="B.B.A. in Business Administration"
+                    placeholder="e.g. SSC, HSC, Honours in English"
                     aria-invalid={Boolean(getFieldMessage(`data.education.${index}.degree` as FieldPath<ResumeFormInput>))}
                     className={invalidFieldClass(`data.education.${index}.degree` as FieldPath<ResumeFormInput>)}
                     {...form.register(`data.education.${index}.degree`)}
@@ -2382,6 +2427,24 @@ export function ResumeBuilder({
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Input placeholder="2015" {...form.register(`data.education.${index}.startDate`)} />
                   <Input placeholder="2019" {...form.register(`data.education.${index}.endDate`)} />
+                </div>
+                <div className="grid gap-2">
+                  <Label>Result Point / Mark <OptionalBadge /></Label>
+                  <div className="flex items-center gap-2">
+                    <Input inputMode="decimal" placeholder="e.g. 4.50" {...form.register(`data.education.${index}.result`)} />
+                    <span className="shrink-0 text-sm text-muted-foreground">out of</span>
+                    <Input inputMode="decimal" placeholder="5.00" {...form.register(`data.education.${index}.resultTotal`)} />
+                  </div>
+                  <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md border bg-background px-3 text-sm font-medium">
+                    Show result point on CV
+                    <input
+                      type="checkbox"
+                      className="h-5 w-5 accent-primary"
+                      checked={Boolean(form.watch(`data.education.${index}.showResult`))}
+                      onChange={(event) => form.setValue(`data.education.${index}.showResult`, event.target.checked, { shouldDirty: true })}
+                    />
+                  </label>
+                  <OptionalNote />
                 </div>
               </div>
             ))}

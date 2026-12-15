@@ -122,7 +122,10 @@ export const resumeDataSchema = z.object({
       degree: z.string().trim().min(1).max(160),
       location: z.string().trim().max(120).optional().or(z.literal("")),
       startDate: z.string().trim().optional().or(z.literal("")),
-      endDate: z.string().trim().optional().or(z.literal(""))
+      endDate: z.string().trim().optional().or(z.literal("")),
+      result: z.string().trim().max(20).optional().or(z.literal("")),
+      resultTotal: z.string().trim().max(20).optional().or(z.literal("")),
+      showResult: z.boolean().optional()
     })
   ),
   skills: z.array(z.string().trim().min(1).max(80)).max(80),

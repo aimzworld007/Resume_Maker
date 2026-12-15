@@ -390,7 +390,7 @@ function EducationBlock({ data }: { data: ResumeData }) {
       <div className="mt-2 space-y-2 text-sm">
         {data.education.map((item) => (
           <div key={item.id}>
-            <p className="font-semibold" style={{ color: getTextColor(data) }}>{item.degree || "Degree"}</p>
+            <p className="font-semibold" style={{ color: getTextColor(data) }}>{item.degree || "Degree"}{item.showResult && item.result ? ` — Result: ${item.result}${item.resultTotal ? ` / ${item.resultTotal}` : ""}` : ""}</p>
             <p className="text-slate-600" style={{ color: getTextColor(data) }}>{item.school || "School"}</p>
           </div>
         ))}
@@ -1597,7 +1597,7 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
               <div className="mt-2 space-y-2 text-sm">
                 {data.education.map((item) => (
                   <div key={item.id}>
-                    <p className="font-semibold" style={{ color: getTextColor(data) }}>{item.degree || "Degree"}</p>
+                    <p className="font-semibold" style={{ color: getTextColor(data) }}>{item.degree || "Degree"}{item.showResult && item.result ? ` — Result: ${item.result}${item.resultTotal ? ` / ${item.resultTotal}` : ""}` : ""}</p>
                     <p className="text-slate-600" style={{ color: getTextColor(data) }}>
                       {[item.school || "School", item.endDate].filter(Boolean).join(" – ")}
                     </p>

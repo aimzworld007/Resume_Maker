@@ -80,6 +80,9 @@ export type ResumeData = {
     location?: string;
     startDate?: string;
     endDate?: string;
+    result?: string;
+    resultTotal?: string;
+    showResult?: boolean;
   }>;
   skills: string[];
   hobbies: string[];
