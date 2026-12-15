@@ -144,6 +144,13 @@ export default function NoticePage() {
             Prepare My Resume
           </Link>
           <div className="mt-6 space-y-2 text-sm leading-7 text-muted-foreground">
+            <p className="text-base font-semibold text-foreground">
+              সার্বিক সহযোগীতায় — NCP DA UAE (
+              <a href="https://ncpdauae.org" target="_blank" rel="noreferrer" className="text-primary hover:underline">
+                NCPDAUAE.ORG
+              </a>
+              )
+            </p>
             <p>
               Love from{" "}
               <a href="https://ncpdauae.org" target="_blank" rel="noreferrer" className="font-semibold text-foreground hover:underline">
