@@ -1573,7 +1573,7 @@ export function ResumeBuilder({
             </span>
           </div>
           <div
-            className="mb-3 h-2 overflow-hidden rounded-full bg-secondary"
+            className="h-1.5 overflow-hidden rounded-full bg-secondary sm:mb-3 sm:h-2"
             role="progressbar"
             aria-label={t("builder.progressAria")}
             aria-valuemin={0}
@@ -1585,7 +1585,7 @@ export function ResumeBuilder({
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 sm:flex">
             <button
               type="button"
               onClick={goPrevious}
@@ -1643,7 +1643,7 @@ export function ResumeBuilder({
               <ChevronRight className="h-5 w-5" />
             </button>
           </div>
-          <div className="mt-2 flex items-center justify-center gap-1.5" aria-hidden="true">
+          <div className="mt-2 hidden items-center justify-center gap-1.5 sm:flex" aria-hidden="true">
             {visibleSteps.map((step, index) => (
               <span
                 key={step.id}
@@ -1680,7 +1680,7 @@ export function ResumeBuilder({
                   setMessage("");
                 }}
                 className={cn(
-                  "flex min-h-[150px] flex-col items-start justify-between rounded-lg border bg-background p-4 text-left transition-colors hover:border-primary",
+                  "relative flex flex-col items-start gap-3 rounded-2xl border bg-background p-4 text-left transition-colors hover:border-primary sm:min-h-[150px] sm:justify-between",
                   startingPoint === "import" && "border-primary bg-primary/5"
                 )}
                 aria-pressed={startingPoint === "import"}
@@ -1702,7 +1702,7 @@ export function ResumeBuilder({
                   setMessage("");
                 }}
                 className={cn(
-                  "flex min-h-[150px] flex-col items-start justify-between rounded-lg border bg-background p-4 text-left transition-colors hover:border-primary",
+                  "relative flex flex-col items-start gap-3 rounded-2xl border bg-background p-4 text-left transition-colors hover:border-primary sm:min-h-[150px] sm:justify-between",
                   startingPoint === "profession" && "border-primary bg-primary/5"
                 )}
                 aria-pressed={startingPoint === "profession"}
@@ -3470,7 +3470,7 @@ export function ResumeBuilder({
         </div>
                 ) : null}
 
-        <div className="sticky bottom-[calc(68px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 rounded-2xl border bg-card/95 p-2 shadow-lg backdrop-blur md:bottom-3 sm:gap-3 sm:p-3">
+        <div className="sticky bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 rounded-2xl border bg-card/95 p-2 shadow-lg backdrop-blur md:bottom-3 sm:gap-3 sm:p-3">
           <div className="hidden min-w-0 sm:block">
             <p className="text-sm font-semibold">{t(`step.${activeStep.id}` as TranslationKey)}</p>
             <p className="text-xs text-muted-foreground">{progressPercentage}{t("builder.progressCompleteSuffix")}</p>
@@ -3578,24 +3578,14 @@ export function ResumeBuilder({
         </div>
       </div>
 
-      {/* Small floating preview thumbnail: tap expand for large preview */}
       <button
         type="button"
         onClick={() => setIsPreviewOpen(true)}
         aria-label="Open large CV preview"
-        className={cn("fixed bottom-[calc(150px+env(safe-area-inset-bottom))] right-3 z-40 block w-[76px] overflow-hidden rounded-lg border-2 border-primary/40 bg-white shadow-xl xl:hidden", currentStep === "review" && "hidden")}
+        className={cn("fixed bottom-[calc(96px+env(safe-area-inset-bottom))] right-3 z-40 flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-xl xl:hidden", currentStep === "review" && "hidden")}
       >
-        <span className="pointer-events-none block h-[104px] overflow-hidden">
-          <span className="block origin-top-left scale-[0.11]" style={{ width: "680px" }}>
-            <ResumePreview data={displayPreviewData} layout={layout} />
-          </span>
-        </span>
-        <span className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
-          <Maximize2 className="h-3.5 w-3.5" />
-        </span>
-        <span className="block bg-primary py-0.5 text-center text-[10px] font-bold text-primary-foreground">
-          {t("builder.preview")}
-        </span>
+        <Maximize2 className="h-4 w-4" />
+        {t("builder.preview")}
       </button>
 
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
