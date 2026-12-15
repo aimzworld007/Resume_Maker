@@ -29,7 +29,7 @@ import {
   Users,
   UserPlus,
   Wand2,
-  X, Landmark, Maximize2, Printer, ZoomIn } from "lucide-react";
+  X, Landmark, Maximize2, Printer, ZoomIn, Lightbulb, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
@@ -1869,11 +1869,25 @@ export function ResumeBuilder({
         {currentStep === "profile" ? (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">{t("builder.personalInfo")} <span className="text-xs font-normal text-primary">{t("builder.basicEssentials")}</span></CardTitle>
-            <p className="text-xs text-muted-foreground"><span className="font-bold text-red-600">*</span> {t("builder.requiredBasic")}</p>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                  <UserRound className="h-5 w-5" />
+                </span>
+                <div>
+                  <CardTitle>{t("builder.personalInfo")}</CardTitle>
+                  <p className="text-xs text-muted-foreground">{t("builder.basicEssentials")} · <span className="font-bold text-red-600">*</span> {t("builder.requiredBasic")}</p>
+                </div>
+              </div>
+              <span className="hidden shrink-0 items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary sm:flex">
+                <Check className="h-3.5 w-3.5" />
+                {form.formState.isDirty ? "Autosaving" : "Auto-saved"}
+              </span>
+            </div>
           </CardHeader>
           <CardContent className="grid gap-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="flex flex-col gap-3 rounded-2xl bg-secondary/50 p-4 sm:flex-row sm:items-center">
               <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-secondary">
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -1921,6 +1935,14 @@ export function ResumeBuilder({
                   </Button>
                 ) : null}
               </div>
+            </div>
+            <div className="flex gap-3 rounded-2xl bg-primary/5 p-4">
+              <Lightbulb className="h-5 w-5 shrink-0 text-primary" />
+              <div>
+                <p className="text-sm font-semibold">Pro Tip</p>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">Use a professional photo with solid background. JPG, PNG (Max 2MB).</p>
+              </div>
+            </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
