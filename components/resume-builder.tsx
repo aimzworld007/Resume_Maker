@@ -29,7 +29,7 @@ import {
   Users,
   UserPlus,
   Wand2,
-  X, Landmark, Maximize2 } from "lucide-react";
+  X, Landmark, Maximize2, Printer, ZoomIn } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
@@ -605,6 +605,7 @@ export function ResumeBuilder({
   const [missingFields, setMissingFields] = useState<string[]>([]);
   const [sendCvChoice, setSendCvChoice] = useState<"yes" | "no" | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [previewZoom, setPreviewZoom] = useState(100);
   const [shareUrl, setShareUrl] = useState("");
   const [isPublishingShare, setIsPublishingShare] = useState(false);
 
@@ -1141,21 +1142,41 @@ export function ResumeBuilder({
     }
   }, [currentStep]);
 
-  function goNext() {
+  function missingRequiredFor(stepId: BuilderStepId): string[] {
     const missing: string[] = [];
-    if (currentStep === "start" && !startingPoint) missing.push("Choose: import existing CV or create new");
-    if (currentStep === "profile") {
+    if (stepId === "start" && !startingPoint) missing.push("Choose: import existing CV or create new");
+    if (stepId === "profile") {
       if (!form.getValues("data.personalInfo.fullName")?.trim()) missing.push("Full Name");
       const email = form.getValues("data.personalInfo.email")?.trim() ?? "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) missing.push("Valid Email");
     }
-    if (currentStep === "summary" && !form.getValues("data.summary")?.trim()) missing.push("Professional Summary");
+    if (stepId === "summary" && !form.getValues("data.summary")?.trim()) missing.push("Professional Summary");
+    return missing;
+  }
+
+  function goNext() {
+    const missing = missingRequiredFor(currentStep);
     if (missing.length) {
       setMissingFields(missing);
       return;
     }
     const next = visibleSteps[Math.min(stepIndex() + 1, visibleSteps.length - 1)];
     goToStep(next.id);
+  }
+
+  function goToStepGuarded(target: BuilderStepId) {
+    const targetIndex = visibleSteps.findIndex((step) => step.id === target);
+    if (targetIndex > currentStepIndex) {
+      for (const step of visibleSteps.slice(0, targetIndex)) {
+        const missing = missingRequiredFor(step.id);
+        if (missing.length) {
+          goToStep(step.id);
+          setMissingFields(missing);
+          return;
+        }
+      }
+    }
+    goToStep(target);
   }
 
   function goPrevious() {
@@ -1597,7 +1618,7 @@ export function ResumeBuilder({
                     key={step.id}
                     type="button"
                     data-active-step={active ? "true" : undefined}
-                    onClick={() => goToStep(step.id)}
+                    onClick={() => goToStepGuarded(step.id)}
                     aria-current={active ? "step" : undefined}
                     style={{ opacity: active ? 1 : Math.max(0.28, 0.75 - distance * 0.16) }}
                     className={cn(
@@ -3427,6 +3448,14 @@ export function ResumeBuilder({
         ) : null}
         </div>
 
+                <div className="flex items-center justify-between gap-2 rounded-full border bg-card px-4 py-2 text-xs text-muted-foreground shadow-sm">
+          <span className="flex items-center gap-1.5 font-medium">
+            <Check className="h-3.5 w-3.5 text-primary" />
+            {isPending ? "Saving..." : form.formState.isDirty ? "Unsaved changes — autosaving" : "All changes saved"}
+          </span>
+          <span className="hidden sm:block">{t(`step.${activeStep.id}` as TranslationKey)} · {progressPercentage}%</span>
+        </div>
+
         <div className="sticky bottom-[calc(68px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 rounded-2xl border bg-card/95 p-2 shadow-lg backdrop-blur md:bottom-3 sm:gap-3 sm:p-3">
           <div className="hidden min-w-0 sm:block">
             <p className="text-sm font-semibold">{t(`step.${activeStep.id}` as TranslationKey)}</p>
@@ -3494,18 +3523,45 @@ export function ResumeBuilder({
       </form>
 
       <div id="resume-preview" className={cn("scroll-mt-32 xl:sticky xl:top-20 xl:block xl:self-start", currentStep !== "review" && "hidden", currentStep === "review" && "order-first xl:order-none")}>
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between gap-2">
           <p className="text-sm font-semibold">{t("builder.preview")}</p>
-          <button
-            type="button"
-            onClick={() => setIsPreviewOpen(true)}
-            aria-label="Open large preview"
-            className="flex h-10 w-10 items-center justify-center rounded-full border bg-background shadow-sm"
-          >
-            <Maximize2 className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <label className="flex items-center gap-1 rounded-full border bg-background px-2 shadow-sm">
+              <ZoomIn className="h-4 w-4 text-muted-foreground" />
+              <select
+                aria-label="Preview zoom"
+                className="h-9 bg-transparent text-sm font-medium outline-none"
+                value={previewZoom}
+                onChange={(event) => setPreviewZoom(Number(event.target.value))}
+              >
+                {[50, 75, 100, 125, 150].map((zoom) => (
+                  <option key={zoom} value={zoom}>{zoom}%</option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={() => setIsPreviewOpen(true)}
+              aria-label="Open large preview"
+              className="flex h-10 w-10 items-center justify-center rounded-full border bg-background shadow-sm"
+            >
+              <Maximize2 className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={downloadPdf}
+              aria-label="Print / download PDF"
+              className="flex h-10 w-10 items-center justify-center rounded-full border bg-background shadow-sm"
+            >
+              <Printer className="h-4 w-4" />
+            </button>
+          </div>
         </div>
-        <ResumePreview data={displayPreviewData} layout={layout} />
+        <div className="overflow-auto rounded-xl border bg-white shadow-sm">
+          <div style={{ transform: `scale(${previewZoom / 100})`, transformOrigin: "top left", width: `${10000 / previewZoom}%` }}>
+            <ResumePreview data={displayPreviewData} layout={layout} />
+          </div>
+        </div>
       </div>
 
       {/* Small floating preview thumbnail: tap expand for large preview */}
