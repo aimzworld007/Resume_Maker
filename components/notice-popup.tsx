@@ -8,7 +8,7 @@ import { Megaphone, X } from "lucide-react";
 // Temporary notice popup. To remove later, delete this component,
 // its use in app/layout.tsx, and app/notice/page.tsx.
 const NOTICE_KEY = "buildcv-notice-ncp-2026-12";
-const NOTICE_EXPIRES_AT = Date.parse("2026-12-19T23:59:59+04:00");
+const NOTICE_EXPIRES_AT = Date.parse("2026-12-20T11:59:59Z");
 
 export function NoticePopup() {
   const pathname = usePathname();

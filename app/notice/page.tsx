@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Heart, Mail, Megaphone, MessageCircle } from "lucide-react";
+import { Mail, Megaphone, MessageCircle } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { LandingFooter } from "@/components/landing/landing-footer";
 
@@ -159,12 +159,6 @@ export default function NoticePage() {
               Love from{" "}
               <a href="https://ncpdauae.org" target="_blank" rel="noreferrer" className="font-semibold text-foreground hover:underline">
                 ncpdauae.org
-              </a>
-            </p>
-            <p className="flex flex-wrap items-center gap-1.5">
-              Build with <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-label="love" /> by{" "}
-              <a href="https://naxasit.com" target="_blank" rel="noreferrer" className="font-semibold text-foreground hover:underline">
-                Naxas IT (naxasit.com)
               </a>
             </p>
           </div>
