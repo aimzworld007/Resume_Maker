@@ -22,7 +22,14 @@ export function LandingHowItWorks() {
         <h2 className="text-3xl font-bold tracking-tight">{t("home.steps")}</h2>
         <p className="mx-auto mt-3 max-w-xl text-white/70">{t("home.guideSub")}</p>
         <div className="mx-auto mt-10 max-w-[320px] overflow-hidden rounded-3xl border border-white/15 shadow-2xl">
-          <video className="aspect-[9/16] w-full bg-black object-cover" controls playsInline preload="metadata" src="/how-to-make-cv.mp4" />
+          <iframe
+            className="aspect-[9/16] w-full bg-black"
+            src="https://www.youtube-nocookie.com/embed/ydnhz80XppI"
+            title="How to make your CV on BuildCV.online"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
         </div>
         <div className="mx-auto mt-10 grid max-w-5xl gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
           {steps.map(({ icon: Icon, title, desc }, index) => (
