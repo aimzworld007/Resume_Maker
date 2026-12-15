@@ -1539,11 +1539,7 @@ export function ResumeBuilder({
           </div>
         </DialogContent>
       </Dialog>
-      <form
-        onSubmit={submitForm}
-        className="space-y-4"
-      >
-        <div className="sticky top-2 z-30 rounded-xl border bg-card/95 p-3 shadow-sm backdrop-blur sm:p-4">
+        <div className="sticky top-16 z-30 xl:col-span-2 xl:top-[72px] rounded-xl border bg-card/95 p-3 shadow-sm backdrop-blur sm:p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-semibold">
@@ -1608,6 +1604,10 @@ export function ResumeBuilder({
           </div>
         </div>
 
+      <form
+        onSubmit={submitForm}
+        className="space-y-4"
+      >
         <div key={currentStep} className="space-y-4 animate-in fade-in slide-in-from-right-2 duration-300">
         {currentStep === "start" ? (
           <>
@@ -3473,7 +3473,7 @@ export function ResumeBuilder({
         type="button"
         onClick={() => setIsPreviewOpen(true)}
         aria-label="Open large CV preview"
-        className="fixed bottom-[calc(150px+env(safe-area-inset-bottom))] right-3 z-40 block w-[76px] overflow-hidden rounded-lg border-2 border-primary/40 bg-white shadow-xl xl:hidden"
+        className={cn("fixed bottom-[calc(150px+env(safe-area-inset-bottom))] right-3 z-40 block w-[76px] overflow-hidden rounded-lg border-2 border-primary/40 bg-white shadow-xl xl:hidden", currentStep === "review" && "hidden")}
       >
         <span className="pointer-events-none block h-[104px] overflow-hidden">
           <span className="block origin-top-left scale-[0.11]" style={{ width: "680px" }}>
@@ -3490,21 +3490,13 @@ export function ResumeBuilder({
 
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
         <DialogContent className="max-h-[94vh] w-[min(96vw,860px)] overflow-y-auto p-3 sm:p-5">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 pr-10">
             <DialogTitle className="text-lg">{t("builder.preview")}</DialogTitle>
             <div className="flex gap-2">
               <Button type="button" size="sm" className="rounded-full" onClick={downloadPdf}>
                 <Download className="h-4 w-4" />
                 {t("builder.download")}
               </Button>
-              <button
-                type="button"
-                onClick={() => setIsPreviewOpen(false)}
-                aria-label="Close preview"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary"
-              >
-                <X className="h-4 w-4" />
-              </button>
             </div>
           </div>
           <DialogDescription className="sr-only">Large CV preview</DialogDescription>
