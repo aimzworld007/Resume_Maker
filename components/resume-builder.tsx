@@ -1688,10 +1688,18 @@ export function ResumeBuilder({
                 <span className="flex h-10 w-10 items-center justify-center rounded-md border bg-secondary text-primary">
                   <FileUp className="h-5 w-5" />
                 </span>
+                {startingPoint === "import" ? (
+                  <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="h-4 w-4" /></span>
+                ) : null}
                 <span>
                   <span className="block text-base font-semibold">{t("builder.yesImport")}</span>
                   <span className="mt-1 block text-sm leading-5 text-muted-foreground">
                     {t("builder.yesImportDesc")}
+                  </span>
+                  <span className="mt-2 flex flex-wrap gap-1.5">
+                    {["PDF", "DOCX", "TXT", "LinkedIn"].map((format) => (
+                      <span key={format} className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold">{format}</span>
+                    ))}
                   </span>
                 </span>
               </button>
@@ -1710,6 +1718,9 @@ export function ResumeBuilder({
                 <span className="flex h-10 w-10 items-center justify-center rounded-md border bg-secondary text-primary">
                   <Briefcase className="h-5 w-5" />
                 </span>
+                {startingPoint === "profession" ? (
+                  <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="h-4 w-4" /></span>
+                ) : null}
                 <span>
                   <span className="block text-base font-semibold">{t("builder.noCreateNew")}</span>
                   <span className="mt-1 block text-sm leading-5 text-muted-foreground">
