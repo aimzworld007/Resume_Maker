@@ -1638,6 +1638,160 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
   );
 }
 
+function NcpPoliticalPreview({ data }: { data: ResumeData }) {
+  const green = "#006a4e";
+  const red = "#f42a41";
+  const political = data.politicalProfile ?? { activities: [] };
+  const identityDetails = [
+    political.fathersName && ["Father's Name", political.fathersName],
+    political.mothersName && ["Mother's Name", political.mothersName],
+    political.district && ["District", political.district],
+    political.upazila && ["Upazila", political.upazila],
+    political.union && ["Union", political.union],
+    political.postOffice && ["Post Office", political.postOffice],
+    political.village && ["Village", political.village],
+    political.presentAddress && ["Present Address", political.presentAddress],
+    political.partyOrOrganisation && ["Party / Organisation", political.partyOrOrganisation],
+    political.constituency && ["Constituency", political.constituency],
+    political.currentPosition && ["Current Position", political.currentPosition]
+  ].filter(Boolean) as Array<[string, string]>;
+
+  return (
+    <article
+      className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm"
+      style={getResumeStyle(data, "ncp-political")}
+    >
+      <div className="h-1.5" style={{ backgroundColor: green }} />
+      <div className="px-6 py-8 sm:px-10">
+        <header className="flex items-start justify-between gap-5 border-b border-slate-200 pb-6">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: green }}>
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: red }} />
+              NCP Political
+            </p>
+            <h1 className="mt-3 text-4xl font-bold leading-none tracking-tight">
+              {data.personalInfo.fullName || "Candidate Name"}
+            </h1>
+            <p className="mt-2 text-sm font-medium text-slate-600">
+              {political.currentPosition || data.personalInfo.headline || "Political Leader / Candidate"}
+            </p>
+            <div className="mt-4">
+              <ContactItems data={data} compact />
+            </div>
+          </div>
+          {data.personalInfo.photo ? (
+            <ProfilePhoto src={data.personalInfo.photo} className="h-24 w-24 shrink-0 rounded-full border border-slate-200" />
+          ) : null}
+        </header>
+
+        <main className="space-y-6 pt-6">
+          <section>
+            <SectionHeading data={data} title="Personal Statement" icon={Flag} />
+            <p className="mt-2 text-sm leading-6 text-slate-700" style={{ color: getTextColor(data) }}>
+              {political.personalStatement || data.summary || "Committed to justice, accountability, and serving the people with honesty and dedication."}
+            </p>
+          </section>
+
+          {political.activities?.length ? (
+            <section>
+              <SectionHeading data={data} title="Political & Social Activities" icon={Landmark} />
+              <div className="mt-3 space-y-3">
+                {political.activities.slice(0, 5).map((activity) => (
+                  <div key={activity.id}>
+                    <div className="flex items-start justify-between gap-4">
+                      <p className="text-sm font-semibold">
+                        {activity.title}
+                        {activity.organisation ? <span className="font-medium text-slate-500"> — {activity.organisation}</span> : null}
+                      </p>
+                      {activity.period ? <p className="shrink-0 text-xs text-slate-500">{activity.period}</p> : null}
+                    </div>
+                    {activity.description ? <p className="mt-0.5 text-sm leading-5 text-slate-600">{activity.description}</p> : null}
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {data.experience.length ? (
+            <section>
+              <SectionHeading data={data} title="Experience" icon={Briefcase} />
+              <div className="mt-3 space-y-3">
+                {data.experience.slice(0, 3).map((item) => (
+                  <div key={item.id}>
+                    <div className="flex items-start justify-between gap-4">
+                      <p className="text-sm font-semibold">
+                        {item.role}
+                        {item.company ? <span className="font-medium text-slate-500"> — {item.company}</span> : null}
+                      </p>
+                      <p className="shrink-0 text-xs text-slate-500">
+                        {[item.startDate, item.current ? "Present" : item.endDate].filter(Boolean).join(" - ")}
+                      </p>
+                    </div>
+                    {item.bullets.filter(Boolean).length ? (
+                      <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm leading-5 text-slate-600">
+                        {item.bullets.filter(Boolean).slice(0, 3).map((bullet) => (
+                          <li key={bullet}>{bullet}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {data.education.length ? (
+            <section>
+              <SectionHeading data={data} title="Education" icon={GraduationCap} />
+              <div className="mt-2 space-y-1.5 text-sm">
+                {data.education.map((item) => (
+                  <p key={item.id}>
+                    <span className="font-semibold">{item.degree || "Degree"}</span>
+                    <span className="text-slate-600"> — {[item.school, item.endDate].filter(Boolean).join(", ")}</span>
+                  </p>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {identityDetails.length ? (
+            <section>
+              <SectionHeading data={data} title="Personal Details" icon={UserRound} />
+              <div className="mt-3 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+                {identityDetails.map(([label, value]) => (
+                  <p key={label} className="flex justify-between gap-4 border-b border-slate-100 pb-1.5">
+                    <span className="text-slate-500">{label}</span>
+                    <span className="text-right font-medium">{value}</span>
+                  </p>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {data.skills.length ? (
+            <section>
+              <SectionHeading data={data} title="Skills" icon={Sparkles} />
+              <p className="mt-2 text-sm leading-6 text-slate-700">{data.skills.slice(0, 12).join("  ·  ")}</p>
+            </section>
+          ) : null}
+
+          {data.languages.length ? (
+            <section>
+              <SectionHeading data={data} title="Languages" icon={Languages} />
+              <div className="mt-2 text-sm text-slate-700">
+                <SmartLanguageList data={data} compact />
+              </div>
+            </section>
+          ) : null}
+
+          <CustomSectionsBlock data={data} />
+          <SignatureBlock data={data} />
+        </main>
+      </div>
+    </article>
+  );
+}
+
 export function ResumePreview({
   data,
   layout = "modern"
@@ -1674,6 +1828,10 @@ export function ResumePreview({
 
   if (layout === "uae-gulf") {
     return <UaeGulfPreview data={data} />;
+  }
+
+  if (layout === "ncp-political") {
+    return <NcpPoliticalPreview data={data} />;
   }
 
   if (layout === "political") {
