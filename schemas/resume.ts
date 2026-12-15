@@ -47,6 +47,7 @@ const resumeFontFamilySchema = z.enum([
 ]);
 
 export const resumeDataSchema = z.object({
+  customTitle: z.string().trim().max(120).optional().or(z.literal("")),
   personalInfo: z.object({
     fullName: z.string().trim().min(2).max(120),
     headline: z.string().trim().max(160).optional().or(z.literal("")),

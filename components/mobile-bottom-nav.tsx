@@ -17,9 +17,13 @@ const items = [
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { t } = useLanguage();
-  if (pathname.startsWith("/builder")) return null;
+  // The builder (also on /profile) has its own fixed action bar at the bottom.
+  if (pathname.startsWith("/builder") || pathname === "/profile") return null;
 
   return (
+    <>
+    {/* Keeps the end of the page clear of the fixed bar. */}
+    <div aria-hidden className="h-[calc(60px+env(safe-area-inset-bottom))] md:hidden" />
     <nav
       aria-label="Mobile"
       className="fixed inset-x-0 bottom-0 z-50 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_16px_rgba(0,0,0,0.10)] backdrop-blur md:hidden"
@@ -52,5 +56,6 @@ export function MobileBottomNav() {
         })}
       </div>
     </nav>
+    </>
   );
 }

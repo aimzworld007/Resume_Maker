@@ -101,7 +101,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </a>
             </p>
           </footer>
-          <div aria-hidden className="h-[calc(60px+env(safe-area-inset-bottom))] md:hidden" />
           <MobileBottomNav />
           <PwaInstall />
           <NoticePopup />
