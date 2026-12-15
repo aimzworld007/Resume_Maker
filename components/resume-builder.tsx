@@ -1552,7 +1552,7 @@ export function ResumeBuilder({
             </span>
           </div>
           <div
-            className="mb-4 h-2 overflow-hidden rounded-full bg-secondary"
+            className="mb-3 h-2 overflow-hidden rounded-full bg-secondary"
             role="progressbar"
             aria-label={t("builder.progressAria")}
             aria-valuemin={0}
@@ -1564,43 +1564,43 @@ export function ResumeBuilder({
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
-          <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0">
-            {visibleSteps.map((step, index) => {
-              const Icon = step.icon;
-              const active = step.id === currentStep;
-              const complete = index < currentStepIndex;
-
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => goToStep(step.id)}
-                  className={cn(
-                    "flex min-h-12 w-auto shrink-0 snap-start items-center gap-2 rounded-full border px-3 text-left text-xs font-medium sm:w-full sm:rounded-lg transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-sm",
-                    active && "border-primary bg-primary text-primary-foreground shadow-sm",
-                    complete && !active && "border-primary/30 bg-primary/5 text-primary",
-                    !complete && !active && "bg-background text-muted-foreground"
-                  )}
-                  aria-current={active ? "step" : undefined}
-                >
-                  <span
-                    className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-background text-foreground",
-                      active && "border-primary-foreground/40 bg-primary-foreground/15 text-primary-foreground",
-                      complete && !active && "border-primary/30 bg-primary text-primary-foreground"
-                    )}
-                  >
-                    {complete ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
-                  </span>
-                  <span>
-                    <span className="block">{t(`step.${step.id}` as TranslationKey)}</span>
-                    <span className={cn("hidden text-[10px] font-normal opacity-70 sm:block", active && "text-primary-foreground")}>
-                      {step.optional ? t("builder.optional") : `${t("builder.step")} ${index + 1}`}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={goPrevious}
+              disabled={currentStepIndex <= 0}
+              aria-label="Previous step"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-background shadow-sm disabled:opacity-40"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <div key={activeStep.id} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-center text-sm font-bold text-primary-foreground shadow-sm animate-in fade-in slide-in-from-right-2 duration-300">
+              <activeStep.icon className="h-4 w-4 shrink-0" />
+              <span>
+                {t(`step.${activeStep.id}` as TranslationKey)}
+                {activeStep.optional ? <span className="ml-2 text-xs font-medium opacity-80">({t("builder.optional")})</span> : null}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={goNext}
+              disabled={currentStepIndex >= visibleSteps.length - 1}
+              aria-label="Next step"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-background shadow-sm disabled:opacity-40"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+          <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden="true">
+            {visibleSteps.map((step, index) => (
+              <span
+                key={step.id}
+                className={cn(
+                  "h-1.5 rounded-full transition-all duration-300",
+                  index === currentStepIndex ? "w-6 bg-primary" : index < currentStepIndex ? "w-1.5 bg-primary/60" : "w-1.5 bg-secondary"
+                )}
+              />
+            ))}
           </div>
         </div>
 
