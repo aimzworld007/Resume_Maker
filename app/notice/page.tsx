@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Heart, Mail, Megaphone, MessageCircle } from "lucide-react";
+import { SiteHeader } from "@/components/site-header";
+import { LandingFooter } from "@/components/landing/landing-footer";
 
 export const metadata: Metadata = {
   title: "নোটিশ | সকল দেশের ডায়াস্পোরা এনসিপি আহ্বায়ক কমিটি — সিভি আহ্বান",
@@ -39,6 +41,8 @@ function toBanglaNumber(value: number) {
 
 export default function NoticePage() {
   return (
+    <>
+      <SiteHeader />
     <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-14">
       <article className="rounded-2xl border bg-card p-6 shadow-sm sm:p-10">
         <div className="text-center">
@@ -178,5 +182,7 @@ export default function NoticePage() {
         </div>
       </article>
     </main>
+      <LandingFooter />
+    </>
   );
 }
