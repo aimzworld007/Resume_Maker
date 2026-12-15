@@ -2,6 +2,7 @@ import React from "react";
 import { Document, Image, Page, StyleSheet, Text, View, renderToStream } from "@react-pdf/renderer";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 import { isResumeSectionInPlacement } from "@/lib/resume-section-placement";
+import { translatePoliticalPosition } from "@/lib/political-positions";
 
 type ReactClientInternals = {
   A?: Record<string, unknown> | null;
@@ -2005,7 +2006,7 @@ function PoliticalResume({ data }: { data: ResumeData }) {
               {data.personalInfo.fullName || "Candidate Name"}
             </Text>
             <Text style={{ marginTop: 6, fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#dbeafe" }}>
-              {political.currentPosition || data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}{political.applyingPosition ? `\nApplying for: ${political.applyingPosition}` : ""}
+              {political.currentPosition || data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}{political.applyingPosition ? `\nApplying for: ${translatePoliticalPosition(political.applyingPosition)}` : ""}
             </Text>
             <Text style={{ marginTop: 8, color: "#e5e7eb" }}>{getPdfContactItems(data).join(" | ")}</Text>
           </View>
@@ -2155,7 +2156,7 @@ function NcpPoliticalResume({ data }: { data: ResumeData }) {
                 {data.personalInfo.fullName || "Candidate Name"}
               </Text>
               <Text style={{ marginTop: 6, fontSize: 11, color: "#475569" }}>
-                {political.currentPosition || data.personalInfo.headline || "Political Leader / Candidate"}{political.applyingPosition ? `\nApplying for: ${political.applyingPosition}` : ""}
+                {political.currentPosition || data.personalInfo.headline || "Political Leader / Candidate"}{political.applyingPosition ? `\nApplying for: ${translatePoliticalPosition(political.applyingPosition)}` : ""}
               </Text>
               <Text style={{ marginTop: 8, color: "#475569" }}>{getPdfContactItems(data).join("  |  ")}</Text>
             </View>
@@ -2259,7 +2260,7 @@ export function ResumePdfDocument({
   data: ResumeData;
   layout?: ResumeLayout;
 }) {
-  const applyingPosition = sourceData.politicalProfile?.applyingPosition?.trim();
+  const applyingPosition = translatePoliticalPosition(sourceData.politicalProfile?.applyingPosition);
   const data: ResumeData =
     applyingPosition && layout !== "political" && layout !== "ncp-political"
       ? { ...sourceData, personalInfo: { ...sourceData.personalInfo, headline: sourceData.personalInfo.headline ? `${sourceData.personalInfo.headline} · Applying for: ${applyingPosition}` : `Applying for: ${applyingPosition}` } }

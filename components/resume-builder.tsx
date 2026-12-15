@@ -53,6 +53,7 @@ import { buildResumePdfFilename, buildResumeTitle } from "@/lib/resume-title";
 import { johnDoeResumeData } from "@/lib/sample-resume";
 import professionPresets from "@/lib/profession-presets.json";
 import { useLanguage, type TranslationKey } from "@/lib/i18n";
+import { politicalPositions, translatePoliticalPosition } from "@/lib/political-positions";
 
 function BuilderLoadingText({ messageKey }: { messageKey: TranslationKey }) {
   const { t } = useLanguage();
@@ -176,18 +177,7 @@ type StartingPoint = "import" | "profession";
 
 const countryOptions = ["Bangladesh","India","Pakistan","Nepal","Sri Lanka","Bhutan","Maldives","United Arab Emirates","Saudi Arabia","Qatar","Kuwait","Oman","Bahrain","Malaysia","Singapore","Indonesia","Philippines","Thailand","Vietnam","Myanmar","China","Japan","South Korea","United Kingdom","United States","Canada","Australia","Germany","Italy","Other"];
 const nationalityOptions = ["Bangladeshi","Indian","Pakistani","Nepali","Sri Lankan","Bhutanese","Maldivian","Emirati","Saudi","Qatari","Kuwaiti","Omani","Bahraini","Malaysian","Singaporean","Indonesian","Filipino","Thai","Vietnamese","Myanmar","Chinese","Japanese","South Korean","British","American","Canadian","Australian","German","Italian","Other"];
-const politicalPositionPresets = [
-  "আহ্বায়ক",
-  "সদস্যসচিব",
-  "সাংগঠনিক সম্পাদক",
-  "অর্থ সম্পাদক",
-  "আন্তর্জাতিক লিয়াজোঁ বিষয়ক সম্পাদক",
-  "দপ্তর সম্পাদক",
-  "আইন সম্পাদক",
-  "প্রচার ও মিডিয়া সম্পাদক",
-  "কর্মসূচি ও পরিকল্পনা সম্পাদক",
-  "সদস্য ও অন্যান্য"
-];
+
 const educationPresets = ["PSC", "JSC", "SSC", "HSC", "Diploma", "Honours", "Fazil", "Kamil", "Masters", "MPhil", "PhD", "BBA", "BSc", "BA", "MBA", "Custom"];
 const socialLinkTypes = ["LinkedIn","Facebook","GitHub","Website","WhatsApp","Instagram","X (Twitter)","YouTube","Behance","Portfolio","Other"];
 
@@ -740,6 +730,8 @@ export function ResumeBuilder({
       if (saved) {
         localDraftIdRef.current = saved.localId;
         if (!canSave) setAutosaveStatus("saved");
+      } else if (!canSave) {
+        setAutosaveStatus("error");
       }
     }, runtimeConfig.limits.autosaveDebounceMs);
 
@@ -782,7 +774,7 @@ export function ResumeBuilder({
             router.replace(`/builder/${body.resume.id}?step=${currentStep}`);
           }
         }
-        if (!response.ok) setAutosaveStatus("error");
+        if (!response.ok || !body?.resume?.id) setAutosaveStatus("error");
       } catch {
         setAutosaveStatus("error");
       } finally {
@@ -1889,7 +1881,7 @@ export function ResumeBuilder({
               </div>
               <span className="hidden shrink-0 items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary sm:flex">
                 <Check className="h-3.5 w-3.5" />
-                {form.formState.isDirty ? "Autosaving" : "Auto-saved"}
+                {autosaveStatus === "saving" ? t("builder.autosave.saving") : autosaveStatus === "error" ? t("builder.autosave.error") : t("builder.autoSaved")}
               </span>
             </div>
           </CardHeader>
@@ -1947,8 +1939,8 @@ export function ResumeBuilder({
             <div className="flex gap-3 rounded-2xl bg-primary/5 p-4">
               <Lightbulb className="h-5 w-5 shrink-0 text-primary" />
               <div>
-                <p className="text-sm font-semibold">Pro Tip</p>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">Use a professional photo with solid background. JPG, PNG (Max 2MB).</p>
+                <p className="text-sm font-semibold">{t("builder.proTip")}</p>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("builder.proTipPhoto")}</p>
               </div>
             </div>
             </div>
@@ -2187,12 +2179,12 @@ export function ResumeBuilder({
                   <Label>Apply for Position (আবেদনকৃত পদ) <OptionalBadge /></Label>
                   <select
                     className="h-11 w-full rounded-md border bg-background px-3 text-sm"
-                    value={politicalPositionPresets.includes(form.watch("data.politicalProfile.applyingPosition") ?? "") ? form.watch("data.politicalProfile.applyingPosition") : ""}
+                    value={politicalPositions.some((position) => position.en === translatePoliticalPosition(form.watch("data.politicalProfile.applyingPosition"))) ? translatePoliticalPosition(form.watch("data.politicalProfile.applyingPosition")) : ""}
                     onChange={(event) => form.setValue("data.politicalProfile.applyingPosition", event.target.value, { shouldDirty: true })}
                   >
                     <option value="">Select position (optional)</option>
-                    {politicalPositionPresets.map((position, index) => (
-                      <option key={position} value={position}>{index + 1}. {position}</option>
+                    {politicalPositions.map((position, index) => (
+                      <option key={position.en} value={position.en}>{index + 1}. {position.en} ({position.bn})</option>
                     ))}
                   </select>
                   <OptionalNote />
