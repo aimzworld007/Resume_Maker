@@ -121,7 +121,15 @@ export default function NoticePage() {
         </div>
 
         <div className="mt-10 rounded-xl bg-secondary/60 p-5 sm:p-6">
-          <h2 className="text-lg font-bold">For NCPians</h2>
+          <h2 className="text-lg font-bold">Direction — নির্দেশনা</h2>
+          <ol className="mt-4 space-y-3 leading-7 text-muted-foreground">
+            <li><strong className="text-foreground">Step 1:</strong> Open buildcv.online and choose the <strong className="text-foreground">NCP Political</strong> template (first in gallery).</li>
+            <li><strong className="text-foreground">Step 2:</strong> Fill your personal information, education, experience and political &amp; social activities step by step.</li>
+            <li><strong className="text-foreground">Step 3:</strong> Select your <strong className="text-foreground">Apply for Position</strong> from the preset list.</li>
+            <li><strong className="text-foreground">Step 4:</strong> Preview and download your CV as PDF.</li>
+            <li><strong className="text-foreground">Step 5:</strong> Email your CV to <a href="mailto:contact@tareqreza.com" className="font-bold text-primary hover:underline">contact@tareqreza.com</a> before <strong className="text-foreground">19 December 2026, 11:59 PM</strong> (UAE time).</li>
+          </ol>
+          <h3 className="mt-6 font-bold">For NCPians</h3>
           <p className="mt-2 leading-7 text-muted-foreground">
             Kindly use{" "}
             <a href="https://buildcv.online" className="font-semibold text-primary hover:underline">
