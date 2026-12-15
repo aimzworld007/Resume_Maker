@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResumePreview } from "@/components/resume-preview";
 import { DecorativePreview, LazyPreview } from "@/components/lazy-preview";
@@ -12,71 +12,122 @@ import { cn } from "@/lib/utils";
 import type { TemplateSummary } from "@/types/resume";
 import { useLanguage } from "@/lib/i18n";
 
-const showcaseLimit = 6;
+function ScaledPreview({ layout }: { layout: ReturnType<typeof getLayoutForTemplate> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0.25);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setScale(el.clientWidth / 760);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="relative aspect-[0.707/1] w-full overflow-hidden bg-white">
+      <div className="pointer-events-none absolute left-0 top-0 w-[760px] origin-top-left" style={{ transform: `scale(${scale})` }}>
+        <LazyPreview>
+          <ResumePreview data={johnDoeResumeData} layout={layout} />
+        </LazyPreview>
+      </div>
+    </div>
+  );
+}
 
 export function LandingTemplateShowcase({ templates }: { templates: TemplateSummary[] }) {
   const { t } = useLanguage();
-  const showcaseTemplates = useMemo(() => templates.slice(0, showcaseLimit), [templates]);
-  const [selectedId, setSelectedId] = useState(showcaseTemplates[0]?.id ?? "");
+  const [selectedId, setSelectedId] = useState(templates[0]?.id ?? "");
+  const [paused, setPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
   const selectedTemplate = useMemo(
-    () => showcaseTemplates.find((template) => template.id === selectedId) ?? showcaseTemplates[0],
-    [selectedId, showcaseTemplates]
+    () => templates.find((template) => template.id === selectedId) ?? templates[0],
+    [selectedId, templates]
   );
+  const selectedIndex = Math.max(0, templates.findIndex((template) => template.id === selectedTemplate?.id));
+
+  useEffect(() => {
+    if (paused || templates.length < 2) return;
+    const timer = window.setInterval(() => {
+      const next = templates[(selectedIndex + 1) % templates.length];
+      setSelectedId(next.id);
+      trackRef.current?.children[(selectedIndex + 1) % templates.length]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [paused, selectedIndex, templates]);
 
   if (!selectedTemplate) return null;
-
   const selectedLayout = getLayoutForTemplate(selectedTemplate.slug);
+
+  function move(direction: 1 | -1) {
+    const nextIndex = (selectedIndex + direction + templates.length) % templates.length;
+    setSelectedId(templates[nextIndex].id);
+    trackRef.current?.children[nextIndex]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
 
   return (
     <section id="templates" className="border-b bg-secondary/35 py-14 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <h2 className="text-center text-3xl font-bold tracking-tight">{t("home.templates")}</h2>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.78fr)] lg:items-start">
-          <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
-            {showcaseTemplates.map((template) => {
+        <div
+          className="relative mt-10"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onTouchStart={() => setPaused(true)}
+        >
+          <button type="button" aria-label="Previous template" onClick={() => move(-1)} className="absolute left-0 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border bg-background shadow-lg">
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button type="button" aria-label="Next template" onClick={() => move(1)} className="absolute right-0 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border bg-background shadow-lg">
+            <ChevronRight className="h-5 w-5" />
+          </button>
+          <div ref={trackRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-12 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {templates.map((template) => {
               const layout = getLayoutForTemplate(template.slug);
               const active = template.id === selectedTemplate.id;
-
               return (
                 <button
                   key={template.id}
                   type="button"
                   onClick={() => setSelectedId(template.id)}
                   className={cn(
-                    "group min-w-0 rounded-2xl border bg-background p-2 text-left sm:p-3 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg",
-                    active && "border-primary ring-2 ring-primary/20 shadow-lg"
+                    "w-[180px] shrink-0 snap-center rounded-2xl border bg-background p-2 text-left shadow-sm transition-all hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg sm:w-[220px] sm:p-3",
+                    active ? "border-primary opacity-100 ring-2 ring-primary/20 shadow-lg" : "opacity-70"
                   )}
                   aria-pressed={active}
                 >
-                  <div className="relative aspect-[0.707/1] overflow-hidden rounded-xl border bg-white">
-                    <LazyPreview className="pointer-events-none absolute left-0 top-0 h-full w-[760px] origin-top-left scale-[0.2] min-[420px]:scale-[0.24] sm:scale-[0.35] xl:scale-[0.28]">
-                      <ResumePreview data={johnDoeResumeData} layout={layout} />
-                    </LazyPreview>
+                  <div className="relative overflow-hidden rounded-xl border">
+                    <ScaledPreview layout={layout} />
                     {active ? (
                       <span className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
                         <Check className="h-4 w-4" />
                       </span>
                     ) : null}
                   </div>
-                  <span className="mt-2 block truncate text-sm font-semibold sm:mt-3 sm:text-base">{template.name}</span>
+                  <span className="mt-2 block truncate text-sm font-semibold sm:mt-3">{template.name}</span>
                 </button>
               );
             })}
           </div>
-
-          <aside className="rounded-2xl border bg-background p-4 shadow-xl shadow-primary/10 lg:sticky lg:top-24 sm:p-6">
-            <h3 className="text-2xl font-bold">{selectedTemplate.name}</h3>
-            <div className="mt-5 overflow-hidden rounded-xl border bg-secondary/30 p-3">
-              <DecorativePreview><ResumePreview data={johnDoeResumeData} layout={selectedLayout} /></DecorativePreview>
-            </div>
-            <Button asChild size="lg" className="mt-6 w-full">
-              <Link href={`/builder?template=${encodeURIComponent(selectedTemplate.id)}&step=template`}>
-                {t("home.useTemplate")} <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </aside>
+          <div className="mt-2 flex justify-center gap-1.5">
+            {templates.map((template, index) => (
+              <button key={template.id} type="button" aria-label={`Template ${index + 1}`} onClick={() => setSelectedId(template.id)} className={cn("h-2 rounded-full transition-all", index === selectedIndex ? "w-6 bg-primary" : "w-2 bg-muted-foreground/30")} />
+            ))}
+          </div>
         </div>
+
+        <aside className="mx-auto mt-8 max-w-xl rounded-2xl border bg-background p-4 shadow-xl shadow-primary/10 sm:p-6">
+          <h3 className="text-center text-2xl font-bold">{selectedTemplate.name}</h3>
+          <div className="mt-5 overflow-hidden rounded-xl border bg-white">
+            <DecorativePreview><ResumePreview data={johnDoeResumeData} layout={selectedLayout} /></DecorativePreview>
+          </div>
+          <Button asChild size="lg" className="mt-6 w-full">
+            <Link href={`/builder?template=${encodeURIComponent(selectedTemplate.id)}&step=template`}>
+              {t("home.useTemplate")} <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </aside>
 
         <div className="mt-10 text-center">
           <Button asChild variant="outline" size="lg" className="rounded-full">
