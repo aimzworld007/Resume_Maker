@@ -29,7 +29,7 @@ import {
   Users,
   UserPlus,
   Wand2,
-  X, Landmark } from "lucide-react";
+  X, Landmark, Maximize2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
@@ -604,6 +604,7 @@ export function ResumeBuilder({
   const [customizeChoice, setCustomizeChoice] = useState<"yes" | "no" | null>(null);
   const [missingFields, setMissingFields] = useState<string[]>([]);
   const [sendCvChoice, setSendCvChoice] = useState<"yes" | "no" | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
   const [isPublishingShare, setIsPublishingShare] = useState(false);
 
@@ -1542,7 +1543,7 @@ export function ResumeBuilder({
         onSubmit={submitForm}
         className="space-y-4"
       >
-        <div className="rounded-xl border bg-card p-3 shadow-sm sm:p-4">
+        <div className="sticky top-2 z-30 rounded-xl border bg-card/95 p-3 shadow-sm backdrop-blur sm:p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-semibold">
@@ -3453,8 +3454,63 @@ export function ResumeBuilder({
       </form>
 
       <div id="resume-preview" className={cn("scroll-mt-32 xl:sticky xl:top-20 xl:block xl:self-start", currentStep !== "review" && "hidden", currentStep === "review" && "order-first xl:order-none")}>
+        <div className="mb-2 flex items-center justify-between">
+          <p className="text-sm font-semibold">{t("builder.preview")}</p>
+          <button
+            type="button"
+            onClick={() => setIsPreviewOpen(true)}
+            aria-label="Open large preview"
+            className="flex h-10 w-10 items-center justify-center rounded-full border bg-background shadow-sm"
+          >
+            <Maximize2 className="h-4 w-4" />
+          </button>
+        </div>
         <ResumePreview data={displayPreviewData} layout={layout} />
       </div>
+
+      {/* Small floating preview thumbnail: tap expand for large preview */}
+      <button
+        type="button"
+        onClick={() => setIsPreviewOpen(true)}
+        aria-label="Open large CV preview"
+        className="fixed bottom-[calc(150px+env(safe-area-inset-bottom))] right-3 z-40 block w-[76px] overflow-hidden rounded-lg border-2 border-primary/40 bg-white shadow-xl xl:hidden"
+      >
+        <span className="pointer-events-none block h-[104px] overflow-hidden">
+          <span className="block origin-top-left scale-[0.11]" style={{ width: "680px" }}>
+            <ResumePreview data={displayPreviewData} layout={layout} />
+          </span>
+        </span>
+        <span className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow">
+          <Maximize2 className="h-3.5 w-3.5" />
+        </span>
+        <span className="block bg-primary py-0.5 text-center text-[10px] font-bold text-primary-foreground">
+          {t("builder.preview")}
+        </span>
+      </button>
+
+      <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+        <DialogContent className="max-h-[94vh] w-[min(96vw,860px)] overflow-y-auto p-3 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <DialogTitle className="text-lg">{t("builder.preview")}</DialogTitle>
+            <div className="flex gap-2">
+              <Button type="button" size="sm" className="rounded-full" onClick={downloadPdf}>
+                <Download className="h-4 w-4" />
+                {t("builder.download")}
+              </Button>
+              <button
+                type="button"
+                onClick={() => setIsPreviewOpen(false)}
+                aria-label="Close preview"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+          <DialogDescription className="sr-only">Large CV preview</DialogDescription>
+          <ResumePreview data={displayPreviewData} layout={layout} />
+        </DialogContent>
+      </Dialog>
 
       {currentStep === "review" ? (
       <div className="fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 flex gap-2 md:bottom-3 rounded-full border bg-background/95 p-2 shadow-xl backdrop-blur xl:hidden">
