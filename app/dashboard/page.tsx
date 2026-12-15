@@ -107,12 +107,11 @@ export default async function DashboardPage() {
       <DashboardDraftImporter />
       <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <p className="text-sm text-muted-foreground">Dashboard</p>
-          <h1 className="text-3xl font-bold">Your Resumes</h1>
-          <p className="mt-2 text-muted-foreground">Save, edit, version, and download your CVs from one place.</p>
+          <h1 className="text-2xl font-bold sm:text-3xl">My CVs</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Edit and download your CVs.</p>
         </div>
-        <Button asChild>
-          <Link href="/builder"><Plus className="h-4 w-4" /> New Resume</Link>
+        <Button asChild size="lg" className="h-12 w-full rounded-full text-base sm:w-auto">
+          <Link href="/builder"><Plus className="h-5 w-5" /> New CV</Link>
         </Button>
       </div>
 
@@ -125,7 +124,7 @@ export default async function DashboardPage() {
         hasPublishedCv={hasPublishedCv}
       />
 
-      <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
@@ -134,30 +133,30 @@ export default async function DashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">{resumes.length}</p>
+            <p className="text-2xl font-bold sm:text-3xl">{resumes.length}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <Eye className="h-4 w-4" />
-              Public CV Views
+              CV Views
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">{totalPublicViews.toLocaleString()}</p>
+            <p className="text-2xl font-bold sm:text-3xl">{totalPublicViews.toLocaleString()}</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <Download className="h-4 w-4" />
-              Public Downloads
+              Downloads
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold">{totalPublicDownloads.toLocaleString()}</p>
-            <p className="mt-1 text-sm text-muted-foreground">PDF downloads from shared CV links</p>
+            <p className="text-2xl font-bold sm:text-3xl">{totalPublicDownloads.toLocaleString()}</p>
+            <p className="mt-1 hidden text-sm text-muted-foreground sm:block">PDF downloads from shared CV links</p>
           </CardContent>
         </Card>
         <Card>
@@ -183,8 +182,8 @@ export default async function DashboardPage() {
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
             Build a CV as a guest or logged-in user. Once you save it, it will appear here for editing and download.
           </p>
-          <Button asChild className="mt-5">
-            <Link href="/builder"><Plus className="h-4 w-4" /> Create Resume</Link>
+          <Button asChild size="lg" className="mt-5 h-12 w-full rounded-full sm:w-auto">
+            <Link href="/builder"><Plus className="h-5 w-5" /> Create CV</Link>
           </Button>
         </div>
       ) : null}
@@ -195,12 +194,12 @@ export default async function DashboardPage() {
             <CardHeader>
               <CardTitle className="flex items-start gap-2 text-lg">
                 <FileText className="mt-1 h-4 w-4 shrink-0 text-primary" />
-                <span>{resume.title}</span>
+                <span className="line-clamp-2">{resume.title}</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                Template: {resume.template?.name ?? "Default"} · {resume.layout} · Updated {resume.updatedAt.toLocaleDateString()}
+                {resume.template?.name ?? "Default"} · Updated {resume.updatedAt.toLocaleDateString()}
               </p>
               {resume.share ? (
                 <div className="grid gap-2 rounded-md bg-secondary p-2 text-sm">

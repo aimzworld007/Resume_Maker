@@ -94,34 +94,45 @@ export function DashboardResumeActions({
   return (
     <>
       <PdfThankYouDialog open={isPdfThankYouOpen} onOpenChange={setIsPdfThankYouOpen} />
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Button asChild variant="outline">
-          <Link href={`/builder/${resumeId}`}><Pencil className="h-4 w-4" /> Edit</Link>
+      <div className="grid grid-cols-2 gap-2">
+        <Button asChild size="lg" className="h-12 rounded-full">
+          <Link href={`/builder/${resumeId}`}><Pencil className="h-4 w-4" /> Edit CV</Link>
         </Button>
-        <ResumeVersionHistory resumeId={resumeId} />
-        <Button type="button" variant="outline" disabled={isDownloading} onClick={downloadPdf}>
-          <Download className="h-4 w-4" /> {isDownloading ? "Generating..." : "PDF"}
-        </Button>
-        <Button type="button" variant="outline" onClick={updateProfile}>
-          <RefreshCw className="h-4 w-4" /> Update Profile
-        </Button>
-        <ResumeShareControls resumeId={resumeId} username={username} initialShare={share} />
-        <Button type="button" variant="ghost" disabled={isPending} onClick={archiveResume}>
-          <Trash2 className="h-4 w-4" />
-          Archive
+        <Button type="button" size="lg" variant="outline" className="h-12 rounded-full" disabled={isDownloading} onClick={downloadPdf}>
+          <Download className="h-4 w-4" /> {isDownloading ? "Making PDF..." : "Download"}
         </Button>
       </div>
-      <div className="mt-3 grid gap-2 rounded-md border p-3">
-        <p className="text-sm font-medium">Duplicate for a job target</p>
+      <details className="mt-2 rounded-md border">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center text-sm font-medium text-muted-foreground">
+          More options
+        </summary>
+        <div className="grid gap-2 border-t p-3 sm:grid-cols-2">
+          <ResumeVersionHistory resumeId={resumeId} />
+          <Button type="button" variant="outline" onClick={updateProfile}>
+            <RefreshCw className="h-4 w-4" /> Update Profile
+          </Button>
+          <ResumeShareControls resumeId={resumeId} username={username} initialShare={share} />
+          <Button type="button" variant="ghost" disabled={isPending} onClick={archiveResume}>
+            <Trash2 className="h-4 w-4" />
+            Archive
+          </Button>
+        </div>
+      </details>
+      <details className="mt-2 rounded-md border">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-center text-sm font-medium text-muted-foreground">
+          Duplicate for a job
+        </summary>
+        <div className="grid gap-2 border-t p-3">
         <div className="grid gap-2 sm:grid-cols-2">
           <Input placeholder="Target role" value={targetRole} onChange={(event) => setTargetRole(event.target.value)} />
           <Input placeholder="Company" value={targetCompany} onChange={(event) => setTargetCompany(event.target.value)} />
         </div>
         <Button type="button" variant="outline" disabled={isPending} onClick={duplicateResume}>
           <CopyPlus className="h-4 w-4" />
-          Duplicate Resume
+          Duplicate CV
         </Button>
-      </div>
+        </div>
+      </details>
       {pdfError ? <p className="mt-2 text-sm text-destructive">{pdfError}</p> : null}
       {profileMessage ? <p className="mt-2 text-sm text-muted-foreground">{profileMessage}</p> : null}
     </>
