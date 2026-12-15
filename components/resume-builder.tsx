@@ -29,8 +29,7 @@ import {
   Users,
   UserPlus,
   Wand2,
-  X
-} from "lucide-react";
+  X, Landmark } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
@@ -160,6 +159,7 @@ const builderSteps = [
   { id: "start", title: "Start", icon: FileUp, optional: false },
   { id: "profile", title: "Personal", icon: PencilLine, optional: false },
   { id: "details", title: "More details", icon: ListPlus, optional: true },
+  { id: "political", title: "Political Profile", icon: Landmark, optional: true },
   { id: "summary", title: "Summary", icon: Type, optional: false },
   { id: "experience", title: "Experience", icon: Briefcase, optional: true },
   { id: "education", title: "Education", icon: GraduationCap, optional: true },
@@ -515,6 +515,7 @@ const requiredStepFields: Record<BuilderStepId, Array<FieldPath<ResumeFormInput>
   start: [],
   profile: ["data.personalInfo.fullName", "data.personalInfo.email"],
   details: [],
+  political: [],
   summary: ["data.summary"],
   experience: ["data.experience"],
   education: ["data.education"],
@@ -945,8 +946,12 @@ export function ResumeBuilder({
     setMessage(rationale ?? t("builder.msg.templateRecommendationApplied"));
   }
 
+  const visibleSteps = builderSteps.filter(
+    (step) => step.id !== "political" || layout === "political" || layout === "ncp-political"
+  );
+
   function stepIndex(stepId = currentStep) {
-    return builderSteps.findIndex((step) => step.id === stepId);
+    return visibleSteps.findIndex((step) => step.id === stepId);
   }
 
   function getFieldMessage(path: FieldPath<ResumeFormInput>) {
@@ -1129,12 +1134,12 @@ export function ResumeBuilder({
       setMissingFields(missing);
       return;
     }
-    const next = builderSteps[Math.min(stepIndex() + 1, builderSteps.length - 1)];
+    const next = visibleSteps[Math.min(stepIndex() + 1, visibleSteps.length - 1)];
     goToStep(next.id);
   }
 
   function goPrevious() {
-    const previous = builderSteps[Math.max(stepIndex() - 1, 0)];
+    const previous = visibleSteps[Math.max(stepIndex() - 1, 0)];
     goToStep(previous.id);
   }
 
@@ -1458,9 +1463,9 @@ export function ResumeBuilder({
   }
 
   const currentStepIndex = stepIndex();
-  const activeStep = builderSteps[currentStepIndex];
-  const nextStep = builderSteps[currentStepIndex + 1];
-  const progressPercentage = Math.round((currentStepIndex / (builderSteps.length - 1)) * 100);
+  const activeStep = visibleSteps[currentStepIndex] ?? visibleSteps[0];
+  const nextStep = visibleSteps[currentStepIndex + 1];
+  const progressPercentage = Math.round((currentStepIndex / (visibleSteps.length - 1)) * 100);
   const showSamplePreview = !resumeId && saveMode === "resume" && !hasMeaningfulResumeData(data as ResumeData);
   const displayPreviewData = showSamplePreview ? johnDoeResumeData : previewData;
 
@@ -1531,7 +1536,7 @@ export function ResumeBuilder({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-semibold">
-                {t("builder.step")} {currentStepIndex + 1} {t("builder.of")} {builderSteps.length}: {t(`step.${activeStep.id}` as TranslationKey)}
+                {t("builder.step")} {currentStepIndex + 1} {t("builder.of")} {visibleSteps.length}: {t(`step.${activeStep.id}` as TranslationKey)}
               </p>
               <p className="hidden text-xs text-muted-foreground sm:block">{t("builder.stepHint")}</p>
             </div>
@@ -1553,7 +1558,7 @@ export function ResumeBuilder({
             />
           </div>
           <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0">
-            {builderSteps.map((step, index) => {
+            {visibleSteps.map((step, index) => {
               const Icon = step.icon;
               const active = step.id === currentStep;
               const complete = index < currentStepIndex;
@@ -2015,7 +2020,7 @@ export function ResumeBuilder({
         </Card>
         ) : null}
 
-        {(layout === "political" || layout === "ncp-political") && currentStep === "details" ? (
+        {currentStep === "political" ? (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between gap-3">
