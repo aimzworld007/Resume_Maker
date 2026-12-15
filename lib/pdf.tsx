@@ -2006,7 +2006,7 @@ function PoliticalResume({ data }: { data: ResumeData }) {
               {data.personalInfo.fullName || "Candidate Name"}
             </Text>
             <Text style={{ marginTop: 6, fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#dbeafe" }}>
-              {political.currentPosition || data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}
+              {political.currentPosition || data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}{political.applyingPosition ? `\nApplying for: ${political.applyingPosition}` : ""}
             </Text>
             <Text style={{ marginTop: 8, color: "#e5e7eb" }}>{getPdfContactItems(data).join(" | ")}</Text>
           </View>
@@ -2157,7 +2157,7 @@ function NcpPoliticalResume({ data }: { data: ResumeData }) {
                 {data.personalInfo.fullName || "Candidate Name"}
               </Text>
               <Text style={{ marginTop: 6, fontSize: 11, color: "#475569" }}>
-                {political.currentPosition || data.personalInfo.headline || "Political Leader / Candidate"}
+                {political.currentPosition || data.personalInfo.headline || "Political Leader / Candidate"}{political.applyingPosition ? `\nApplying for: ${political.applyingPosition}` : ""}
               </Text>
               <Text style={{ marginTop: 8, color: "#475569" }}>{getPdfContactItems(data).join("  |  ")}</Text>
             </View>

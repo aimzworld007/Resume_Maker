@@ -37,6 +37,7 @@ const privacyFields: Array<{
   { key: "location", label: "Full address or location", description: "Your saved location may include a street address." },
   { key: "dateOfBirth", label: "Date of birth", description: "Usually not needed for a public CV." },
   { key: "passportNo", label: "Passport number", description: "Keep identity document numbers private." },
+  { key: "emiratesId", label: "Emirates ID (EID)", description: "Keep identity document numbers private." },
   { key: "references", label: "References and contact details", description: "Ask references before sharing their information." },
   { key: "signatureImage", label: "Signature image", description: "A signature image can be copied from a public page." }
 ];
@@ -225,6 +226,37 @@ export function ResumeShareControls({
                   <Link2 className="h-4 w-4" />
                   Open public page
                 </a>
+              ) : null}
+              {isPublished && publicUrl ? (
+                <div className="space-y-3 pt-1">
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(`Assalamu Alaikum, here is my CV: ${publicUrl}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold text-white"
+                  >
+                    Share on WhatsApp
+                  </a>
+                  <div className="flex flex-col items-center gap-2 rounded-lg border bg-white p-4">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=${encodeURIComponent(publicUrl)}`}
+                      alt="QR code for your public CV link"
+                      width={200}
+                      height={200}
+                    />
+                    <p className="text-center text-xs text-slate-600">Scan to open my CV</p>
+                    <a
+                      href={`https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=16&data=${encodeURIComponent(publicUrl)}`}
+                      download="my-cv-qr.png"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm font-semibold text-primary hover:underline"
+                    >
+                      Download QR code
+                    </a>
+                  </div>
+                </div>
               ) : null}
             </div>
           ) : null}

@@ -176,6 +176,18 @@ type StartingPoint = "import" | "profession";
 
 const countryOptions = ["Bangladesh","India","Pakistan","Nepal","Sri Lanka","Bhutan","Maldives","United Arab Emirates","Saudi Arabia","Qatar","Kuwait","Oman","Bahrain","Malaysia","Singapore","Indonesia","Philippines","Thailand","Vietnam","Myanmar","China","Japan","South Korea","United Kingdom","United States","Canada","Australia","Germany","Italy","Other"];
 const nationalityOptions = ["Bangladeshi","Indian","Pakistani","Nepali","Sri Lankan","Bhutanese","Maldivian","Emirati","Saudi","Qatari","Kuwaiti","Omani","Bahraini","Malaysian","Singaporean","Indonesian","Filipino","Thai","Vietnamese","Myanmar","Chinese","Japanese","South Korean","British","American","Canadian","Australian","German","Italian","Other"];
+const politicalPositionPresets = [
+  "আহ্বায়ক",
+  "সদস্যসচিব",
+  "সাংগঠনিক সম্পাদক",
+  "অর্থ সম্পাদক",
+  "আন্তর্জাতিক লিয়াজোঁ বিষয়ক সম্পাদক",
+  "দপ্তর সম্পাদক",
+  "আইন সম্পাদক",
+  "প্রচার ও মিডিয়া সম্পাদক",
+  "কর্মসূচি ও পরিকল্পনা সম্পাদক",
+  "সদস্য ও অন্যান্য"
+];
 const educationPresets = ["PSC", "JSC", "SSC", "HSC", "Diploma", "Honours", "Fazil", "Kamil", "Masters", "MPhil", "PhD", "BBA", "BSc", "BA", "MBA", "Custom"];
 const socialLinkTypes = ["LinkedIn","Facebook","GitHub","Website","WhatsApp","Instagram","X (Twitter)","YouTube","Behance","Portfolio","Other"];
 
@@ -410,16 +422,42 @@ const languageOptions = [
 ];
 
 const languageProficiencyOptions = [
-  "Native / Bilingual",
+  "Native",
   "Fluent",
-  "Professional working",
+  "Working Proficiency",
   "Conversational",
-  "Basic",
-  "Beginner"
+  "Basic"
+];
+
+const softSkillOptions = [
+  "Communication Skills",
+  "Teamwork",
+  "Leadership",
+  "Problem Solving",
+  "Time Management",
+  "Adaptability",
+  "Work Under Pressure",
+  "Attention to Detail",
+  "Customer Service",
+  "Positive Attitude",
+  "Hardworking",
+  "Honesty & Integrity",
+  "Self-Motivated",
+  "Quick Learner",
+  "Patience",
+  "Conflict Resolution",
+  "Decision Making",
+  "Multitasking",
+  "Organizational Skills",
+  "Interpersonal Skills",
+  "Responsibility",
+  "Discipline & Punctuality",
+  "Safety Awareness",
+  "Work Ethics"
 ];
 
 const skillPresetGroups = [
-  { id: "general", title: "General Professional", skills: ["Communication", "Teamwork", "Problem Solving", "Time Management"] },
+  { id: "general", title: "Soft Skills", skills: ["Communication Skills", "Teamwork", "Leadership", "Problem Solving", "Time Management", "Adaptability", "Work Under Pressure", "Attention to Detail", "Positive Attitude", "Hardworking", "Honesty & Integrity", "Quick Learner"] },
   { id: "office", title: "Office & Administration", skills: ["MS Office", "Data Entry", "Document Management", "Email Communication"] },
   { id: "customer", title: "Customer Service & Sales", skills: ["Customer Service", "Sales", "Cash Handling", "Complaint Resolution"] },
   { id: "logistics", title: "Driving & Logistics", skills: ["Safe Driving", "Route Planning", "Delivery Management", "Vehicle Inspection"] },
@@ -1900,6 +1938,13 @@ export function ResumeBuilder({
                 onChange={(event) => form.setValue("data.personalDetails.dateOfBirth", dobFromInputValue(event.target.value), { shouldDirty: true })}
               />
             </div>
+            {layout !== "political" && layout !== "ncp-political" ? (
+              <div className="grid gap-2">
+                <Label>Apply for Position <OptionalBadge /></Label>
+                <Input placeholder="e.g. Sales Executive, Driver, Office Assistant" {...form.register("data.politicalProfile.applyingPosition")} />
+                <OptionalNote />
+              </div>
+            ) : null}
             <div className="grid gap-2">
               <Label>{t("builder.visaStatus")} <OptionalBadge /></Label>
               <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.visaStatus")}>
@@ -2021,6 +2066,20 @@ export function ResumeBuilder({
                 <div className="grid gap-2">
                   <Label>{t("builder.presentAddress")}</Label>
                   <Input placeholder={t("builder.presentAddressPh")} {...form.register("data.politicalProfile.presentAddress")} />
+                </div>
+                <div className="grid gap-2 sm:col-span-2">
+                  <Label>Apply for Position (আবেদনকৃত পদ) <OptionalBadge /></Label>
+                  <select
+                    className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                    value={politicalPositionPresets.includes(form.watch("data.politicalProfile.applyingPosition") ?? "") ? form.watch("data.politicalProfile.applyingPosition") : ""}
+                    onChange={(event) => form.setValue("data.politicalProfile.applyingPosition", event.target.value, { shouldDirty: true })}
+                  >
+                    <option value="">Select position (optional)</option>
+                    {politicalPositionPresets.map((position, index) => (
+                      <option key={position} value={position}>{index + 1}. {position}</option>
+                    ))}
+                  </select>
+                  <OptionalNote />
                 </div>
                 <div className="grid gap-2">
                   <Label>{t("builder.partyOrganisation")}</Label>
@@ -2176,6 +2235,31 @@ export function ResumeBuilder({
                   <option key={preset.id} value={preset.id}>{t(`builder.skillGroup.${preset.id}` as TranslationKey)}</option>
                 ))}
               </select>
+              <div className="grid gap-2">
+                <Label>Soft Skills (tap to add)</Label>
+                <div className="flex flex-wrap gap-1.5">
+                  {softSkillOptions.map((skill) => {
+                    const active = form.watch("data.skills").includes(skill);
+                    return (
+                      <button
+                        key={skill}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() =>
+                          form.setValue(
+                            "data.skills",
+                            active ? form.getValues("data.skills").filter((item) => item !== skill) : [...form.getValues("data.skills"), skill],
+                            { shouldDirty: true, shouldValidate: true }
+                          )
+                        }
+                        className={active ? "min-h-9 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground" : "min-h-9 rounded-full border bg-background px-3 text-xs font-medium text-muted-foreground"}
+                      >
+                        {skill}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <div className="flex gap-2">
                 <Input
                   placeholder="Product Operations, Process Improvement, Analytics"
@@ -2607,7 +2691,7 @@ export function ResumeBuilder({
                   const language = event.target.value;
                   const exists = form.getValues("data.languages").some((item) => item.name.toLowerCase() === language.toLowerCase());
                   if (language && !exists) {
-                    languageFields.append({ id: uid("lang"), name: language, proficiency: "Professional working" });
+                    languageFields.append({ id: uid("lang"), name: language, proficiency: language === "Bangla" ? "Native" : language === "English" ? "Working Proficiency" : "Conversational" });
                   }
                   event.currentTarget.value = "";
                 }}
