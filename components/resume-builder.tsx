@@ -593,6 +593,7 @@ export function ResumeBuilder({
   const [showEmiratesId, setShowEmiratesId] = useState(Boolean(initialValues.data.personalDetails?.emiratesId));
   const [customizeChoice, setCustomizeChoice] = useState<"yes" | "no" | null>(null);
   const [missingFields, setMissingFields] = useState<string[]>([]);
+  const [sendCvChoice, setSendCvChoice] = useState<"yes" | "no" | null>(null);
 
   const data = useWatch({ control: form.control, name: "data" });
   const title = useWatch({ control: form.control, name: "title" });
@@ -3202,6 +3203,56 @@ export function ResumeBuilder({
                 </div>
               </div>
 
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {currentStep === "review" && (layout === "political" || layout === "ncp-political") ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>CV Complete — Send CV?</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="leading-7 text-muted-foreground">
+                Do you want to send your CV to <strong className="text-foreground">contact@tareqreza.com</strong>?
+              </p>
+              {sendCvChoice === null ? (
+                <div className="grid grid-cols-2 gap-3">
+                  <Button type="button" size="lg" className="h-12 rounded-full" onClick={() => setSendCvChoice("yes")}>
+                    Yes, send CV
+                  </Button>
+                  <Button type="button" size="lg" variant="outline" className="h-12 rounded-full" onClick={() => setSendCvChoice("no")}>
+                    No
+                  </Button>
+                </div>
+              ) : sendCvChoice === "yes" ? (
+                <div className="space-y-3">
+                  <ol className="list-decimal space-y-2 pl-5 leading-7 text-muted-foreground">
+                    <li>Tap <strong className="text-foreground">Download PDF</strong> first.</li>
+                    <li>Tap <strong className="text-foreground">Open Email App</strong> — your device email will open with address, subject and message ready.</li>
+                    <li>Attach the downloaded PDF file manually, then press Send.</li>
+                  </ol>
+                  <p className="text-xs text-muted-foreground">
+                    Email apps do not allow websites to attach files automatically, so please attach the downloaded CV yourself.
+                  </p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Button type="button" size="lg" variant="outline" className="h-12 rounded-full" onClick={downloadPdf}>
+                      <Download className="h-4 w-4" />
+                      1. Download PDF
+                    </Button>
+                    <a
+                      href={`mailto:contact@tareqreza.com?subject=${encodeURIComponent(`CV Submission — ${form.watch("data.personalInfo.fullName") || "Candidate"}${form.watch("data.politicalProfile.applyingPosition") ? ` — ${form.watch("data.politicalProfile.applyingPosition")}` : ""}`)}&body=${encodeURIComponent(`Assalamu Alaikum,\n\nI am submitting my CV for the position${form.watch("data.politicalProfile.applyingPosition") ? ` of ${form.watch("data.politicalProfile.applyingPosition")}` : ""} in the NCP UAE Convening Committee.\n\nName: ${form.watch("data.personalInfo.fullName") || ""}\nMobile: ${form.watch("data.personalInfo.phone") || ""}\n\nMy CV PDF is attached.\n\nThank you.`)}`}
+                      className="flex h-12 items-center justify-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground"
+                    >
+                      2. Open Email App
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  OK. You can download your CV below and send it later to contact@tareqreza.com before 19 December 2026, 11:59 PM (UAE time).
+                </p>
+              )}
             </CardContent>
           </Card>
         ) : null}
