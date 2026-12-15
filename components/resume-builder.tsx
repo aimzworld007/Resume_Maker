@@ -157,9 +157,9 @@ type ImportSource = (typeof importOptions)[number]["id"];
 const builderSteps = [
   { id: "template", title: "Template", icon: LayoutTemplate, optional: false },
   { id: "start", title: "Start", icon: FileUp, optional: false },
-  { id: "profile", title: "Personal", icon: PencilLine, optional: false },
-  { id: "details", title: "More details", icon: ListPlus, optional: true },
+  { id: "profile", title: "Personal Profile", icon: PencilLine, optional: false },
   { id: "political", title: "Political Profile", icon: Landmark, optional: true },
+  { id: "details", title: "More details", icon: ListPlus, optional: true },
   { id: "summary", title: "Summary", icon: Type, optional: false },
   { id: "experience", title: "Experience", icon: Briefcase, optional: true },
   { id: "education", title: "Education", icon: GraduationCap, optional: true },
@@ -1121,6 +1121,16 @@ export function ResumeBuilder({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  // Political Profile step only exists for political templates. If the user
+  // lands on it with another template (old link, back button, template
+  // switch), send them to Personal Profile instead of a hidden step.
+  useEffect(() => {
+    if (currentStep === "political" && layout !== "political" && layout !== "ncp-political") {
+      goToStep("profile");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStep, layout]);
+
   function goNext() {
     const missing: string[] = [];
     if (currentStep === "start" && !startingPoint) missing.push("Choose: import existing CV or create new");
@@ -1465,7 +1475,7 @@ export function ResumeBuilder({
   const currentStepIndex = stepIndex();
   const activeStep = visibleSteps[currentStepIndex] ?? visibleSteps[0];
   const nextStep = visibleSteps[currentStepIndex + 1];
-  const progressPercentage = Math.round((currentStepIndex / (visibleSteps.length - 1)) * 100);
+  const progressPercentage = Math.round((Math.max(0, currentStepIndex) / (visibleSteps.length - 1)) * 100);
   const showSamplePreview = !resumeId && saveMode === "resume" && !hasMeaningfulResumeData(data as ResumeData);
   const displayPreviewData = showSamplePreview ? johnDoeResumeData : previewData;
 
@@ -1536,7 +1546,7 @@ export function ResumeBuilder({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-semibold">
-                {t("builder.step")} {currentStepIndex + 1} {t("builder.of")} {visibleSteps.length}: {t(`step.${activeStep.id}` as TranslationKey)}
+                {t("builder.step")} {Math.max(1, currentStepIndex + 1)} {t("builder.of")} {visibleSteps.length}: {t(`step.${activeStep.id}` as TranslationKey)}
               </p>
               <p className="hidden text-xs text-muted-foreground sm:block">{t("builder.stepHint")}</p>
             </div>
@@ -2046,10 +2056,7 @@ export function ResumeBuilder({
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
-              <p className="text-sm text-muted-foreground">
-                Political CV details like family and home area, party or organisation, constituency, political and social
-                activities, and your personal statement. Leave anything blank that you do not want to show.
-              </p>
+              <p className="text-sm text-muted-foreground">{t("builder.politicalDesc")}</p>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
@@ -3389,7 +3396,7 @@ export function ResumeBuilder({
               type="button"
               variant="outline"
               onClick={goPrevious}
-              disabled={currentStepIndex === 0}
+              disabled={currentStepIndex <= 0}
               className="min-w-[104px] flex-1 sm:flex-none"
             >
               <ChevronLeft className="h-4 w-4" />
