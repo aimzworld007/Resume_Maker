@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Copyright, FileText, Heart } from "lucide-react";
+import { FileText } from "lucide-react";
 import { donateUrl } from "@/lib/donate";
 import { useLanguage, type TranslationKey } from "@/lib/i18n";
 
@@ -40,20 +40,6 @@ export function LandingFooter() {
               )
             )}
           </nav>
-        </div>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5 border-t pt-5 text-sm text-muted-foreground">
-          <Copyright className="h-4 w-4" />
-          <span>Build with</span>
-          <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-label="love" />
-          <span>&amp; Developed by</span>
-          <a
-            href="https://naxasit.com"
-            target="_blank"
-            rel="noreferrer"
-            className="font-medium text-foreground hover:text-primary"
-          >
-            Naxas IT
-          </a>
         </div>
       </div>
     </footer>
