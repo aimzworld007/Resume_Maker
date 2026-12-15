@@ -21,6 +21,9 @@ export function LandingHowItWorks() {
       <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold tracking-tight">{t("home.steps")}</h2>
         <p className="mx-auto mt-3 max-w-xl text-white/70">{t("home.guideSub")}</p>
+        <div className="mx-auto mt-10 max-w-[320px] overflow-hidden rounded-3xl border border-white/15 shadow-2xl">
+          <video className="aspect-[9/16] w-full bg-black object-cover" controls playsInline preload="metadata" src="/how-to-make-cv.mp4" />
+        </div>
         <div className="mx-auto mt-10 grid max-w-5xl gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
           {steps.map(({ icon: Icon, title, desc }, index) => (
             <div key={title} className="relative rounded-2xl border border-white/10 bg-white/5 p-6">
