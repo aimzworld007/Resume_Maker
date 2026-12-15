@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Download, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -12,6 +13,7 @@ type BeforeInstallPromptEvent = Event & {
 const DISMISS_KEY = "buildcv-install-dismissed";
 
 export function PwaInstall() {
+  const pathname = usePathname();
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [show, setShow] = useState(false);
 
@@ -32,7 +34,7 @@ export function PwaInstall() {
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
-  if (!show || !promptEvent) return null;
+  if (!show || !promptEvent || pathname.startsWith("/builder")) return null;
 
   async function install() {
     await promptEvent?.prompt();
