@@ -1502,7 +1502,7 @@ export function ResumeBuilder({
   const displayPreviewData = showSamplePreview ? johnDoeResumeData : previewData;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-24 md:pb-20 xl:gap-8 xl:gap-8 xl:pb-0 xl:grid-cols-[minmax(480px,640px)_minmax(680px,1fr)] 2xl:grid-cols-[minmax(560px,720px)_minmax(760px,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-10 md:pb-10 xl:gap-8 xl:gap-8 xl:pb-0 xl:grid-cols-[minmax(480px,640px)_minmax(680px,1fr)] 2xl:grid-cols-[minmax(560px,720px)_minmax(760px,1fr)]">
       <ProfilePhotoCropDialog
         open={isPhotoCropOpen}
         source={photoCropSource}
@@ -1991,7 +1991,7 @@ export function ResumeBuilder({
               </div>
               <div className="grid gap-2">
                 <Label>{t("builder.country")}</Label>
-                <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalInfo.country")}>
+                <select className="h-12 w-full rounded-xl border bg-background px-3 text-sm" {...form.register("data.personalInfo.country")}>
                   <option value="">{t("builder.selectCountry")}</option>
                   {countryOptions.map((country) => (
                     <option key={country} value={country}>{country}</option>
@@ -2036,7 +2036,7 @@ export function ResumeBuilder({
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label>{t("builder.nationality")}</Label>
-              <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.nationality")}>
+              <select className="h-12 w-full rounded-xl border bg-background px-3 text-sm" {...form.register("data.personalDetails.nationality")}>
                 <option value="">{t("builder.selectNationality")}</option>
                 {nationalityOptions.map((nationality) => (
                   <option key={nationality} value={nationality}>{nationality}</option>
@@ -2053,7 +2053,7 @@ export function ResumeBuilder({
             </div>
             <div className="grid gap-2">
               <Label>{t("builder.visaStatus")} <OptionalBadge /></Label>
-              <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.visaStatus")}>
+              <select className="h-12 w-full rounded-xl border bg-background px-3 text-sm" {...form.register("data.personalDetails.visaStatus")}>
                 <option value="">{t("builder.selectVisaOptional")}</option>
                 {["Employment Visa", "Residence Visa", "Visit Visa", "Tourist Visa", "Golden Visa", "Freelance Visa", "Student Visa", "Family Visa", "Own Visa", "No Visa"].map((option) => (
                   <option key={option} value={option}>{option}</option>
@@ -2063,7 +2063,7 @@ export function ResumeBuilder({
             </div>
             <div className="grid gap-2">
               <Label>{t("builder.drivingLicense")} <OptionalBadge /></Label>
-              <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.drivingLicense")}>
+              <select className="h-12 w-full rounded-xl border bg-background px-3 text-sm" {...form.register("data.personalDetails.drivingLicense")}>
                 <option value="">Don&apos;t show (optional)</option>
                 {["UAE Driving License", "GCC Driving License", "Bangladesh Driving License", "International Driving License", "Valid Driving License"].map((option) => (
                   <option key={option} value={option}>{option}</option>
@@ -2074,7 +2074,7 @@ export function ResumeBuilder({
             <div className="grid gap-2">
               <Label>{t("builder.passportNumber")} <OptionalBadge /></Label>
               <select
-                className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                className="h-12 w-full rounded-xl border bg-background px-3 text-sm"
                 value={showPassport ? "yes" : "no"}
                 onChange={(event) => {
                   const show = event.target.value === "yes";
@@ -2091,7 +2091,7 @@ export function ResumeBuilder({
             <div className="grid gap-2">
               <Label>{t("builder.emiratesId")} <OptionalBadge /></Label>
               <select
-                className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                className="h-12 w-full rounded-xl border bg-background px-3 text-sm"
                 value={showEmiratesId ? "yes" : "no"}
                 onChange={(event) => {
                   const show = event.target.value === "yes";
@@ -2173,7 +2173,7 @@ export function ResumeBuilder({
                 <div className="grid gap-2 sm:col-span-2">
                   <Label>Apply for Position (আবেদনকৃত পদ) <OptionalBadge /></Label>
                   <select
-                    className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                    className="h-12 w-full rounded-xl border bg-background px-3 text-sm"
                     value={politicalPositions.some((position) => position.en === translatePoliticalPosition(form.watch("data.politicalProfile.applyingPosition"))) ? translatePoliticalPosition(form.watch("data.politicalProfile.applyingPosition")) : ""}
                     onChange={(event) => form.setValue("data.politicalProfile.applyingPosition", event.target.value, { shouldDirty: true })}
                   >
@@ -2265,7 +2265,7 @@ export function ResumeBuilder({
                 <Label htmlFor="summary-profession">Your profession</Label>
                 <select
                   id="summary-profession"
-                  className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                  className="h-12 w-full rounded-xl border bg-background px-3 text-sm"
                   value={selectedProfessionId}
                   onChange={(event) => applyProfessionPreset(event.target.value)}
                 >
@@ -2584,7 +2584,7 @@ export function ResumeBuilder({
                 <div className="grid gap-2">
                   <Label>Education Level</Label>
                   <select
-                    className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                    className="h-12 w-full rounded-xl border bg-background px-3 text-sm"
                     value={educationPresets.includes(form.watch(`data.education.${index}.degree`)) ? form.watch(`data.education.${index}.degree`) : "Custom"}
                     onChange={(event) => {
                       if (event.target.value !== "Custom") {
@@ -3492,18 +3492,18 @@ export function ResumeBuilder({
               variant="outline"
               onClick={goPrevious}
               disabled={currentStepIndex <= 0}
-              className="min-w-[104px] flex-1 sm:flex-none"
+              className="h-12 min-w-[104px] flex-1 rounded-full sm:flex-none"
             >
               <ChevronLeft className="h-4 w-4" />
               {t("builder.back")}
             </Button>
             {activeStep.optional ? (
-              <Button type="button" variant="outline" onClick={skipCurrentStep} className="min-w-[104px] flex-1 sm:flex-none">
+              <Button type="button" variant="outline" onClick={skipCurrentStep} className="h-12 min-w-[104px] flex-1 rounded-full sm:flex-none">
                 {t("builder.skip")}
               </Button>
             ) : null}
             {currentStep !== "review" ? (
-              <Button type="button" onClick={goNext} className="min-w-[132px] flex-1 sm:flex-none">
+              <Button type="button" onClick={goNext} className="h-12 min-w-[132px] flex-1 rounded-full text-base font-semibold sm:flex-none">
                 {t("builder.next")}
                 <ChevronRight className="h-4 w-4" />
               </Button>
