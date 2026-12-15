@@ -695,7 +695,7 @@ function Signature({ data }: { data: ResumeData }) {
   return (
     <Section title="Signature" data={data}>
       {signatureImage ? (
-        <Image src={signatureImage} style={{ width: 110, height: 34, objectFit: "contain" }} />
+        <Image src={signatureImage} style={{ width: 118, height: 42, objectFit: "contain" }} />
       ) : (
         <Text style={{ fontFamily: getPdfSignatureFont(data), fontSize: getPdfSignatureSize(data) }}>{signatureText}</Text>
       )}
@@ -756,7 +756,7 @@ function Education({ data }: { data: ResumeData }) {
     <Section title="Education" data={data}>
       {data.education.map((item) => (
         <View key={item.id} style={{ marginBottom: 4 }}>
-          <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.degree}</Text>
+          <Text style={[styles.rowTitle, { color: getPdfTextColor(data), fontWeight: 700 }]}>{item.degree}{item.showResult && item.result ? ` — Result: ${item.result}${item.resultTotal ? ` / ${item.resultTotal}` : ""}` : ""}</Text>
           <Text style={styles.muted}>
             {[item.school, item.location, item.endDate].filter(Boolean).join(" | ")}
           </Text>
@@ -1564,7 +1564,7 @@ function UaeGulfResume({ data }: { data: ResumeData }) {
         <View style={{ flexDirection: "row", minHeight: 842 }}>
           <View style={{ width: 196, backgroundColor: "#0b2f2a", color: "#ffffff", paddingTop: 28, paddingHorizontal: 20, paddingBottom: 24 }}>
             <View style={{ height: 4, backgroundColor: accent, marginHorizontal: -20, marginTop: -28, marginBottom: 24 }} />
-            {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={{ width: 58, height: 58, borderRadius: 8, objectFit: "cover", marginBottom: 10 }} /> : null}
+            {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={{ width: 66, height: 66, borderRadius: 8, objectFit: "cover", marginBottom: 10 }} /> : null}
             <Text style={{ fontSize: 7.8, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", marginBottom: 5 }}>CV</Text>
             <Text style={{ fontSize: 22, fontWeight: 700, lineHeight: 1.05, textTransform: "uppercase", color: "#ffffff" }}>{data.personalInfo.fullName || "Candidate Name"}</Text>
 
@@ -1680,7 +1680,7 @@ function PdfSkillBars({ data, accent }: { data: ResumeData; accent: string }) {
       {skills.map((skill, index) => (
         <View key={skill} style={{ width: 160, flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 }}>
           <Text style={{ width: 72, fontSize: 7.4, fontWeight: 700, color: "#2f3033" }}>{skill}</Text>
-          <View style={{ width: 62, height: 3, borderRadius: 2, backgroundColor: "#d7d7d7" }}>
+          <View style={{ width: 70, height: 11, borderRadius: 2, backgroundColor: "#d7d7d7" }}>
             <View style={{ width: widths[index] ?? 54, height: 3, borderRadius: 2, backgroundColor: accent }} />
           </View>
         </View>
@@ -1721,7 +1721,7 @@ function PremiumBaxterPdf({ data }: { data: ResumeData }) {
         <View style={{ position: "absolute", left: 230, top: 0, bottom: 0, width: 1.4, backgroundColor: "#303030" }} />
         <View style={{ position: "absolute", left: 0, top: 0, width: 230, height: 842, paddingTop: 70, paddingHorizontal: 34, color: "#ffffff" }}>
           <View style={{ width: 132, height: 132, borderRadius: 66, border: "6px solid #ffffff", backgroundColor: "#eeeeee", alignSelf: "center", marginBottom: 46, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
-            {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={{ width: 120, height: 120, borderRadius: 60, objectFit: "cover" }} /> : <Text style={{ fontSize: 34, fontWeight: 700, color: "#303030" }}>{firstName[0]}</Text>}
+            {data.personalInfo.photo ? <Image src={data.personalInfo.photo} style={{ width: 128, height: 128, borderRadius: 60, objectFit: "cover" }} /> : <Text style={{ fontSize: 34, fontWeight: 700, color: "#303030" }}>{firstName[0]}</Text>}
           </View>
           <View style={{ position: "absolute", left: 38, top: 250, bottom: 0, width: 1, backgroundColor: "#595959" }} />
           <BaxterSideSection title="CONTACT ME" label="C" accent={accent}>
@@ -1998,7 +1998,7 @@ function PoliticalResume({ data }: { data: ResumeData }) {
 
         <View style={{ backgroundColor: navy, color: "#ffffff", paddingHorizontal: 34, paddingVertical: 26, flexDirection: "row", gap: 18 }}>
           {data.personalInfo.photo ? (
-            <Image src={data.personalInfo.photo} style={{ width: 72, height: 72, objectFit: "cover", border: "2px solid #ffffff" }} />
+            <Image src={data.personalInfo.photo} style={{ width: 80, height: 80, objectFit: "cover", border: "2px solid #ffffff" }} />
           ) : null}
           <View style={{ flex: 1 }}>
             <Text style={{ color: gold, fontSize: 8, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2 }}>Political Resume</Text>
@@ -2162,7 +2162,7 @@ function NcpPoliticalResume({ data }: { data: ResumeData }) {
               <Text style={{ marginTop: 8, color: "#475569" }}>{getPdfContactItems(data).join("  |  ")}</Text>
             </View>
             {data.personalInfo.photo ? (
-              <Image src={data.personalInfo.photo} style={{ width: 72, height: 72, borderRadius: 36, objectFit: "cover" }} />
+              <Image src={data.personalInfo.photo} style={{ width: 80, height: 80, borderRadius: 36, objectFit: "cover" }} />
             ) : null}
           </View>
 

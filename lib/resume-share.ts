@@ -8,6 +8,7 @@ export const resumeShareVisibilitySchema = z.object({
   location: z.boolean().default(false),
   dateOfBirth: z.boolean().default(false),
   passportNo: z.boolean().default(false),
+  emiratesId: z.boolean().default(false),
   references: z.boolean().default(false),
   signatureImage: z.boolean().default(false)
 });
@@ -20,6 +21,7 @@ export const defaultResumeShareVisibility: ResumeShareVisibility = {
   location: false,
   dateOfBirth: false,
   passportNo: false,
+  emiratesId: false,
   references: false,
   signatureImage: false
 };
@@ -101,7 +103,8 @@ function sanitizeResumeForSharing(data: ResumeData, visibility: ResumeShareVisib
     personalDetails: {
       ...data.personalDetails,
       dateOfBirth: visibility.dateOfBirth ? data.personalDetails?.dateOfBirth : "",
-      passportNo: visibility.passportNo ? data.personalDetails?.passportNo : ""
+      passportNo: visibility.passportNo ? data.personalDetails?.passportNo : "",
+      emiratesId: visibility.emiratesId ? data.personalDetails?.emiratesId : ""
     },
     references: visibility.references ? data.references.map((reference) => ({ ...reference })) : [],
     customization: data.customization
