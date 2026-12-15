@@ -42,8 +42,19 @@ export function LandingHero() {
           </div>
         </div>
 
-        <div className="mx-auto w-full max-w-[560px] rounded-2xl border bg-background p-2 shadow-xl shadow-primary/10 sm:p-4">
-          <DecorativePreview><ResumePreview data={johnDoeResumeData} layout="political" /></DecorativePreview>
+        <div className="mx-auto grid w-full max-w-[640px] grid-cols-[1fr_150px] items-start gap-3 sm:grid-cols-[1fr_190px] sm:gap-4">
+          <div className="rounded-2xl border bg-background p-2 shadow-xl shadow-primary/10 sm:p-3">
+            <DecorativePreview><ResumePreview data={johnDoeResumeData} layout="political" /></DecorativePreview>
+          </div>
+          <div className="overflow-hidden rounded-2xl border bg-black shadow-xl shadow-primary/10">
+            <video
+              className="aspect-[9/16] w-full object-cover"
+              src="https://clouddrive.buildcv.online/how-to-make-cv.mp4"
+              controls
+              playsInline
+              preload="metadata"
+            />
+          </div>
         </div>
       </div>
     </section>
