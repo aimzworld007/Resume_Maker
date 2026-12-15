@@ -1,0 +1,39 @@
+{
+  "packageId": "online.buildcv.app",
+  "host": "buildcv.online",
+  "name": "BuildCV - AI Resume Builder",
+  "launcherName": "BuildCV",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#078F7C",
+  "navigationColor": "#142B3D",
+  "backgroundColor": "#FFFFFF",
+  "startUrl": "/",
+  "iconUrl": "https://buildcv.online/pwa-icon?size=512",
+  "maskableIconUrl": "https://buildcv.online/pwa-icon?size=512&maskable=1",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": { "path": "./android.keystore", "alias": "buildcv" },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    { "name": "Build CV", "shortName": "Build", "url": "/builder?step=template", "chosenIconUrl": "https://buildcv.online/pwa-icon?size=192" },
+    { "name": "Templates", "shortName": "Templates", "url": "/templates", "chosenIconUrl": "https://buildcv.online/pwa-icon?size=192" }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://buildcv.online/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": { "enabled": false },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://buildcv.online/",
+  "minSdkVersion": 21,
+  "shareTarget": {
+    "action": "/builder",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": { "title": "title", "text": "text", "url": "url" }
+  },
+  "orientationLock": "portrait"
+}

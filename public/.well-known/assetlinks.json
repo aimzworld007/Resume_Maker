@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "online.buildcv.twa",
+        "sha256_cert_fingerprints": ["2A:AB:30:25:F1:E3:65:6E:8E:AD:5E:0B:18:03:F4:A7:7D:1B:CF:05:3A:0E:EA:A2:77:52:53:6C:3B:1C:16:DD"]
+      }
+    }]
