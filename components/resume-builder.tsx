@@ -740,6 +740,8 @@ export function ResumeBuilder({
       if (saved) {
         localDraftIdRef.current = saved.localId;
         if (!canSave) setAutosaveStatus("saved");
+      } else if (!canSave) {
+        setAutosaveStatus("error");
       }
     }, runtimeConfig.limits.autosaveDebounceMs);
 
@@ -782,7 +784,7 @@ export function ResumeBuilder({
             router.replace(`/builder/${body.resume.id}?step=${currentStep}`);
           }
         }
-        if (!response.ok) setAutosaveStatus("error");
+        if (!response.ok || !body?.resume?.id) setAutosaveStatus("error");
       } catch {
         setAutosaveStatus("error");
       } finally {
@@ -1889,7 +1891,7 @@ export function ResumeBuilder({
               </div>
               <span className="hidden shrink-0 items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary sm:flex">
                 <Check className="h-3.5 w-3.5" />
-                {form.formState.isDirty ? "Autosaving" : "Auto-saved"}
+                {autosaveStatus === "saving" ? t("builder.autosave.saving") : autosaveStatus === "error" ? t("builder.autosave.error") : t("builder.autoSaved")}
               </span>
             </div>
           </CardHeader>
@@ -1947,8 +1949,8 @@ export function ResumeBuilder({
             <div className="flex gap-3 rounded-2xl bg-primary/5 p-4">
               <Lightbulb className="h-5 w-5 shrink-0 text-primary" />
               <div>
-                <p className="text-sm font-semibold">Pro Tip</p>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">Use a professional photo with solid background. JPG, PNG (Max 2MB).</p>
+                <p className="text-sm font-semibold">{t("builder.proTip")}</p>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("builder.proTipPhoto")}</p>
               </div>
             </div>
             </div>
