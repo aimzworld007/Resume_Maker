@@ -1719,7 +1719,7 @@ export function ResumeBuilder({
           </CardHeader>
           <CardContent className="grid gap-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-secondary">
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-secondary">
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={photo} alt={t("builder.cvProfileAlt")} className="h-full w-full object-cover object-center" />
@@ -1884,26 +1884,12 @@ export function ResumeBuilder({
             </div>
             <div className="grid gap-2">
               <Label>{t("builder.drivingLicense")} <OptionalBadge /></Label>
-              <select
-                className="h-11 w-full rounded-md border bg-background px-3 text-sm"
-                value={showDrivingLicense ? "yes" : "no"}
-                onChange={(event) => {
-                  const show = event.target.value === "yes";
-                  setShowDrivingLicense(show);
-                  if (!show) form.setValue("data.personalDetails.drivingLicense", "", { shouldDirty: true });
-                }}
-              >
-                <option value="no">{t("builder.dontShowOptional")}</option>
-                <option value="yes">{t("builder.addDrivingLicense")}</option>
+              <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.drivingLicense")}>
+                <option value="">Don&apos;t show (optional)</option>
+                {["UAE Driving License", "GCC Driving License", "Bangladesh Driving License", "International Driving License", "Valid Driving License"].map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
               </select>
-              {showDrivingLicense ? (
-                <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.drivingLicense")}>
-                  <option value="">{t("builder.selectLicenseType")}</option>
-                  {["UAE Driving License", "GCC Driving License", "Bangladesh Driving License", "International Driving License", "Valid Driving License"].map((option) => (
-                    <option key={option} value={option}>{option}</option>
-                  ))}
-                </select>
-              ) : null}
               <OptionalNote />
             </div>
             <div className="grid gap-2">
@@ -2078,6 +2064,47 @@ export function ResumeBuilder({
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div className="grid gap-3 rounded-lg border bg-secondary/30 p-3">
+              <div className="grid gap-2">
+                <Label htmlFor="summary-profession">Your profession</Label>
+                <select
+                  id="summary-profession"
+                  className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                  value={selectedProfessionId}
+                  onChange={(event) => applyProfessionPreset(event.target.value)}
+                >
+                  <option value="">Custom profile (write myself)</option>
+                  {professionOptions.map((profession) => (
+                    <option key={profession.id} value={profession.id}>{profession.title}</option>
+                  ))}
+                </select>
+                <p className="text-xs text-muted-foreground">Choosing a profession fills your summary and skills. You can edit both below.</p>
+              </div>
+              {selectedProfessionId ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {(professionOptions.find((item) => item.id === selectedProfessionId)?.skills ?? []).map((skill) => {
+                    const active = form.watch("data.skills").includes(skill);
+                    return (
+                      <button
+                        key={skill}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() =>
+                          form.setValue(
+                            "data.skills",
+                            active ? form.getValues("data.skills").filter((item) => item !== skill) : [...form.getValues("data.skills"), skill],
+                            { shouldDirty: true, shouldValidate: true }
+                          )
+                        }
+                        className={active ? "min-h-9 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground" : "min-h-9 rounded-full border bg-background px-3 text-xs font-medium text-muted-foreground"}
+                      >
+                        {skill}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
             <div className="grid gap-2">
               <div className="flex gap-2">
                 <Textarea

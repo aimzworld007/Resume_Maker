@@ -464,7 +464,7 @@ function ProfilePhoto({ src, className }: { src?: string; className?: string }) 
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="CV profile" className={cn("h-20 w-20 rounded-md object-cover object-center", className)} />
+    <img src={src} alt="CV profile" className={cn("h-24 w-24 rounded-md object-cover object-center", className)} />
   );
 }
 
@@ -739,7 +739,7 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
     return (
       <article className={cn(onePageClassName, "p-8")} style={getResumeStyle(data, layout)}>
         <header className="flex items-center justify-center gap-4 border-b pb-4 text-center" style={{ borderColor: accentColor }}>
-          <ProfilePhoto src={data.personalInfo.photo} className="h-16 w-16 shrink-0 rounded-full" />
+          <ProfilePhoto src={data.personalInfo.photo} className="h-20 w-20 shrink-0 rounded-full" />
           <div>
             <h1 className="text-3xl font-bold uppercase tracking-normal" style={{ color: headingColor }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
             <p className="mt-1 text-sm" style={{ color: accentColor }}>{data.personalInfo.headline || "Target Role"}</p>
@@ -760,7 +760,7 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
         className={cn("p-6", isDarkSidebar ? "text-white" : "border-r bg-slate-50 text-slate-900")}
         style={isDarkSidebar ? { backgroundColor: isElon ? "#111827" : accentColor } : { borderColor: `${accentColor}33` }}
       >
-        <ProfilePhoto src={data.personalInfo.photo} className="mb-4 h-20 w-20" />
+        <ProfilePhoto src={data.personalInfo.photo} className="mb-4 h-24 w-24" />
         <p className={cn("text-[10px] font-bold uppercase tracking-normal", isDarkSidebar ? "text-white/60" : "text-slate-500")}>
           {layout === "docx-professional" ? "Professional CV" : layout === "docx-modern" ? "Modern Resume" : layout === "docx-fresher" ? "Fresher Resume" : "One Page Resume"}
         </p>
@@ -1057,7 +1057,7 @@ function PremiumBaxterPreview({ data }: { data: ResumeData }) {
     <article className="relative mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-sm border bg-white text-[#2e2f32] shadow-sm" style={getResumeStyle(data, "premium-baxter")}>
       <div className="absolute left-0 top-0 h-[255px] w-[290px] bg-[#f5b000]" />
       <div className="absolute left-[72px] top-[94px] h-[315px] w-[230px] rotate-45 bg-[#303030]" />
-      <div className="absolute bottom-0 right-0 h-16 w-16 bg-[#f5b000] [clip-path:polygon(100%_0,100%_100%,0_100%)]" />
+      <div className="absolute bottom-0 right-0 h-20 w-20 bg-[#f5b000] [clip-path:polygon(100%_0,100%_100%,0_100%)]" />
       <aside className="relative z-10 bg-[#303030] px-10 pb-10 pt-20 text-white [grid-column:1] w-[292px]">
         <div className="relative mx-auto mb-12 h-[165px] w-[165px] overflow-hidden rounded-full border-[8px] border-white bg-slate-200">
           <ProfilePhoto src={data.personalInfo.photo} className="h-full w-full rounded-full grayscale" />
@@ -1295,9 +1295,9 @@ function UaeGulfPreview({ data }: { data: ResumeData }) {
       <aside className="relative flex flex-col bg-[#0b2f2a] px-7 py-8 text-white">
         <div className="absolute inset-x-0 top-0 h-2" style={{ backgroundColor: accent }} />
         <div className="flex items-center gap-3">
-          <ProfilePhoto src={data.personalInfo.photo} className="h-20 w-20 border border-white/20" />
+          <ProfilePhoto src={data.personalInfo.photo} className="h-24 w-24 border border-white/20" />
           {!data.personalInfo.photo ? (
-            <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md border border-white/20 bg-white/10 text-2xl font-bold">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-md border border-white/20 bg-white/10 text-2xl font-bold">
               {(data.personalInfo.fullName || "CV").slice(0, 1)}
             </div>
           ) : null}
@@ -1465,9 +1465,9 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
       <header className="px-5 pb-6 pt-6 sm:px-9 sm:pt-8 text-white" style={{ backgroundColor: navy }}>
         <div className="flex items-start gap-5">
           {data.personalInfo.photo ? (
-            <ProfilePhoto src={data.personalInfo.photo} className="h-24 w-24 shrink-0 border-2 border-white/70" />
+            <ProfilePhoto src={data.personalInfo.photo} className="h-28 w-28 shrink-0 border-2 border-white/70" />
           ) : (
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center border-2 border-white/40 bg-white/10 text-3xl font-bold">
+            <div className="flex h-28 w-28 shrink-0 items-center justify-center border-2 border-white/40 bg-white/10 text-3xl font-bold">
               {(data.personalInfo.fullName || "P").slice(0, 1)}
             </div>
           )}
@@ -1682,7 +1682,7 @@ function NcpPoliticalPreview({ data }: { data: ResumeData }) {
             </div>
           </div>
           {data.personalInfo.photo ? (
-            <ProfilePhoto src={data.personalInfo.photo} className="h-24 w-24 shrink-0 rounded-full border border-slate-200" />
+            <ProfilePhoto src={data.personalInfo.photo} className="h-28 w-28 shrink-0 rounded-full border border-slate-200" />
           ) : null}
         </header>
 
@@ -1844,7 +1844,7 @@ export function ResumePreview({
     return (
       <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm" style={resumeStyle}>
         <header className="flex items-center gap-5 px-5 sm:px-8 py-7 text-white" style={{ backgroundColor: accentColor }}>
-          <ProfilePhoto src={data.personalInfo.photo} className="h-24 w-24 shrink-0 border border-white/20" />
+          <ProfilePhoto src={data.personalInfo.photo} className="h-28 w-28 shrink-0 border border-white/20" />
           <div>
             <h1 className="text-4xl font-bold uppercase leading-tight">{data.personalInfo.fullName || "Candidate Name"}</h1>
             <p className="mt-2 text-base text-white/85">{data.personalInfo.headline || "Target Role"}</p>
@@ -1913,7 +1913,7 @@ export function ResumePreview({
       <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]" style={resumeStyle}>
         <aside className="px-6 py-8 text-white" style={{ backgroundColor: accentColor }}>
           <div className="mb-8">
-            <ProfilePhoto src={data.personalInfo.photo} className="mb-4 h-24 w-24 border border-white/20" />
+            <ProfilePhoto src={data.personalInfo.photo} className="mb-4 h-28 w-28 border border-white/20" />
             <p className="text-xs uppercase tracking-normal text-white/60">Corporate Resume</p>
             <h1 className="mt-2 text-2xl font-bold uppercase leading-tight">
               {data.personalInfo.fullName || "Candidate Name"}
@@ -2089,7 +2089,7 @@ export function ResumePreview({
       <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-6 text-slate-950 shadow-sm" style={resumeStyle}>
         <header className="grid gap-4 border-b pb-4 sm:grid-cols-[1fr_180px]">
           <div>
-            <ProfilePhoto src={data.personalInfo.photo} className="mb-3 h-16 w-16" />
+            <ProfilePhoto src={data.personalInfo.photo} className="mb-3 h-20 w-20" />
             <h1 className="text-2xl font-bold" style={{ color: getHeadingColor(data) }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
             <p className="mt-1 text-sm font-medium" style={{ color: accentColor }}>
               {data.personalInfo.headline || "Target Role"}
