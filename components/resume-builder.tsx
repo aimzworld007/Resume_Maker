@@ -410,16 +410,42 @@ const languageOptions = [
 ];
 
 const languageProficiencyOptions = [
-  "Native / Bilingual",
+  "Native",
   "Fluent",
-  "Professional working",
+  "Working Proficiency",
   "Conversational",
-  "Basic",
-  "Beginner"
+  "Basic"
+];
+
+const softSkillOptions = [
+  "Communication Skills",
+  "Teamwork",
+  "Leadership",
+  "Problem Solving",
+  "Time Management",
+  "Adaptability",
+  "Work Under Pressure",
+  "Attention to Detail",
+  "Customer Service",
+  "Positive Attitude",
+  "Hardworking",
+  "Honesty & Integrity",
+  "Self-Motivated",
+  "Quick Learner",
+  "Patience",
+  "Conflict Resolution",
+  "Decision Making",
+  "Multitasking",
+  "Organizational Skills",
+  "Interpersonal Skills",
+  "Responsibility",
+  "Discipline & Punctuality",
+  "Safety Awareness",
+  "Work Ethics"
 ];
 
 const skillPresetGroups = [
-  { id: "general", title: "General Professional", skills: ["Communication", "Teamwork", "Problem Solving", "Time Management"] },
+  { id: "general", title: "Soft Skills", skills: ["Communication Skills", "Teamwork", "Leadership", "Problem Solving", "Time Management", "Adaptability", "Work Under Pressure", "Attention to Detail", "Positive Attitude", "Hardworking", "Honesty & Integrity", "Quick Learner"] },
   { id: "office", title: "Office & Administration", skills: ["MS Office", "Data Entry", "Document Management", "Email Communication"] },
   { id: "customer", title: "Customer Service & Sales", skills: ["Customer Service", "Sales", "Cash Handling", "Complaint Resolution"] },
   { id: "logistics", title: "Driving & Logistics", skills: ["Safe Driving", "Route Planning", "Delivery Management", "Vehicle Inspection"] },
@@ -2176,6 +2202,31 @@ export function ResumeBuilder({
                   <option key={preset.id} value={preset.id}>{t(`builder.skillGroup.${preset.id}` as TranslationKey)}</option>
                 ))}
               </select>
+              <div className="grid gap-2">
+                <Label>Soft Skills (tap to add)</Label>
+                <div className="flex flex-wrap gap-1.5">
+                  {softSkillOptions.map((skill) => {
+                    const active = form.watch("data.skills").includes(skill);
+                    return (
+                      <button
+                        key={skill}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() =>
+                          form.setValue(
+                            "data.skills",
+                            active ? form.getValues("data.skills").filter((item) => item !== skill) : [...form.getValues("data.skills"), skill],
+                            { shouldDirty: true, shouldValidate: true }
+                          )
+                        }
+                        className={active ? "min-h-9 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground" : "min-h-9 rounded-full border bg-background px-3 text-xs font-medium text-muted-foreground"}
+                      >
+                        {skill}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <div className="flex gap-2">
                 <Input
                   placeholder="Product Operations, Process Improvement, Analytics"
@@ -2607,7 +2658,7 @@ export function ResumeBuilder({
                   const language = event.target.value;
                   const exists = form.getValues("data.languages").some((item) => item.name.toLowerCase() === language.toLowerCase());
                   if (language && !exists) {
-                    languageFields.append({ id: uid("lang"), name: language, proficiency: "Professional working" });
+                    languageFields.append({ id: uid("lang"), name: language, proficiency: language === "Bangla" ? "Native" : language === "English" ? "Working Proficiency" : "Conversational" });
                   }
                   event.currentTarget.value = "";
                 }}
