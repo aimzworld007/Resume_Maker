@@ -1141,21 +1141,41 @@ export function ResumeBuilder({
     }
   }, [currentStep]);
 
-  function goNext() {
+  function missingRequiredFor(stepId: BuilderStepId): string[] {
     const missing: string[] = [];
-    if (currentStep === "start" && !startingPoint) missing.push("Choose: import existing CV or create new");
-    if (currentStep === "profile") {
+    if (stepId === "start" && !startingPoint) missing.push("Choose: import existing CV or create new");
+    if (stepId === "profile") {
       if (!form.getValues("data.personalInfo.fullName")?.trim()) missing.push("Full Name");
       const email = form.getValues("data.personalInfo.email")?.trim() ?? "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) missing.push("Valid Email");
     }
-    if (currentStep === "summary" && !form.getValues("data.summary")?.trim()) missing.push("Professional Summary");
+    if (stepId === "summary" && !form.getValues("data.summary")?.trim()) missing.push("Professional Summary");
+    return missing;
+  }
+
+  function goNext() {
+    const missing = missingRequiredFor(currentStep);
     if (missing.length) {
       setMissingFields(missing);
       return;
     }
     const next = visibleSteps[Math.min(stepIndex() + 1, visibleSteps.length - 1)];
     goToStep(next.id);
+  }
+
+  function goToStepGuarded(target: BuilderStepId) {
+    const targetIndex = visibleSteps.findIndex((step) => step.id === target);
+    if (targetIndex > currentStepIndex) {
+      for (const step of visibleSteps.slice(0, targetIndex)) {
+        const missing = missingRequiredFor(step.id);
+        if (missing.length) {
+          goToStep(step.id);
+          setMissingFields(missing);
+          return;
+        }
+      }
+    }
+    goToStep(target);
   }
 
   function goPrevious() {
@@ -1597,7 +1617,7 @@ export function ResumeBuilder({
                     key={step.id}
                     type="button"
                     data-active-step={active ? "true" : undefined}
-                    onClick={() => goToStep(step.id)}
+                    onClick={() => goToStepGuarded(step.id)}
                     aria-current={active ? "step" : undefined}
                     style={{ opacity: active ? 1 : Math.max(0.28, 0.75 - distance * 0.16) }}
                     className={cn(
