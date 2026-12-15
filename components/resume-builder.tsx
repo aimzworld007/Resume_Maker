@@ -1802,7 +1802,7 @@ export function ResumeBuilder({
           </>
         ) : null}
 
-        {(currentStep === "profile" || currentStep === "details" || currentStep === "summary") ? (
+        {(currentStep === "profile" || currentStep === "political" || currentStep === "details" || currentStep === "summary") ? (
           <>
         {currentStep === "profile" ? (
         <Card>
