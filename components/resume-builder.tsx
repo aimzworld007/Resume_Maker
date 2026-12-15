@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type CSSProperties, type FormEvent } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BarChart3,
@@ -606,6 +606,7 @@ export function ResumeBuilder({
   const [sendCvChoice, setSendCvChoice] = useState<"yes" | "no" | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(100);
+  const [autosaveStatus, setAutosaveStatus] = useState<"saved" | "saving" | "error">("saved");
   const [shareUrl, setShareUrl] = useState("");
   const [isPublishingShare, setIsPublishingShare] = useState(false);
 
@@ -719,6 +720,7 @@ export function ResumeBuilder({
     if (!hasMeaningfulResumeData(data as ResumeData)) return;
 
     const timeout = window.setTimeout(() => {
+      if (!canSave) setAutosaveStatus("saving");
       const values = form.getValues();
       const serverId = serverAutosaveIdRef.current ?? localDraftServerIdRef.current;
       const saved = upsertLocalDraft(
@@ -737,11 +739,12 @@ export function ResumeBuilder({
 
       if (saved) {
         localDraftIdRef.current = saved.localId;
+        if (!canSave) setAutosaveStatus("saved");
       }
     }, runtimeConfig.limits.autosaveDebounceMs);
 
     return () => window.clearTimeout(timeout);
-  }, [data, form, layout, runtimeConfig.features.guestDrafts, runtimeConfig.limits.autosaveDebounceMs, runtimeConfig.limits.guestDrafts, saveMode, templateId, title]);
+  }, [canSave, data, form, layout, runtimeConfig.features.guestDrafts, runtimeConfig.limits.autosaveDebounceMs, runtimeConfig.limits.guestDrafts, saveMode, templateId, title]);
 
   useEffect(() => {
     if (!canSave || saveMode !== "resume") return;
@@ -757,6 +760,7 @@ export function ResumeBuilder({
       if (payload === serverAutosaveBodyRef.current) return;
 
       serverAutosaveInFlightRef.current = true;
+      setAutosaveStatus("saving");
       try {
         const targetId = serverAutosaveIdRef.current;
         const response = await fetch(targetId ? `/api/resumes/${targetId}` : "/api/resumes", {
@@ -767,6 +771,7 @@ export function ResumeBuilder({
         const body = await readJsonResponse(response);
 
         if (response.ok && body?.resume?.id) {
+          setAutosaveStatus("saved");
           serverAutosaveIdRef.current = body.resume.id;
           localDraftServerIdRef.current = body.resume.id;
           serverAutosaveBodyRef.current = payload;
@@ -777,6 +782,9 @@ export function ResumeBuilder({
             router.replace(`/builder/${body.resume.id}?step=${currentStep}`);
           }
         }
+        if (!response.ok) setAutosaveStatus("error");
+      } catch {
+        setAutosaveStatus("error");
       } finally {
         serverAutosaveInFlightRef.current = false;
       }
@@ -3470,13 +3478,15 @@ export function ResumeBuilder({
         ) : null}
         </div>
 
+                {saveMode === "resume" ? (
                 <div className="flex items-center justify-between gap-2 rounded-full border bg-card px-4 py-2 text-xs text-muted-foreground shadow-sm">
           <span className="flex items-center gap-1.5 font-medium">
-            <Check className="h-3.5 w-3.5 text-primary" />
-            {isPending ? "Saving..." : form.formState.isDirty ? "Unsaved changes — autosaving" : "All changes saved"}
+            {autosaveStatus === "saved" && !isPending ? <Check className="h-3.5 w-3.5 text-primary" /> : null}
+            {isPending || autosaveStatus === "saving" ? t("builder.autosave.saving") : autosaveStatus === "error" ? t("builder.autosave.error") : t("builder.autosave.saved")}
           </span>
           <span className="hidden sm:block">{t(`step.${activeStep.id}` as TranslationKey)} · {progressPercentage}%</span>
         </div>
+                ) : null}
 
         <div className="sticky bottom-[calc(68px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 rounded-2xl border bg-card/95 p-2 shadow-lg backdrop-blur md:bottom-3 sm:gap-3 sm:p-3">
           <div className="hidden min-w-0 sm:block">
@@ -3551,7 +3561,7 @@ export function ResumeBuilder({
             <label className="flex items-center gap-1 rounded-full border bg-background px-2 shadow-sm">
               <ZoomIn className="h-4 w-4 text-muted-foreground" />
               <select
-                aria-label="Preview zoom"
+                aria-label={t("builder.previewZoom")}
                 className="h-9 bg-transparent text-sm font-medium outline-none"
                 value={previewZoom}
                 onChange={(event) => setPreviewZoom(Number(event.target.value))}
@@ -3572,7 +3582,7 @@ export function ResumeBuilder({
             <button
               type="button"
               onClick={downloadPdf}
-              aria-label="Print / download PDF"
+              aria-label={t("builder.printDownload")}
               className="flex h-10 w-10 items-center justify-center rounded-full border bg-background shadow-sm"
             >
               <Printer className="h-4 w-4" />
@@ -3580,7 +3590,7 @@ export function ResumeBuilder({
           </div>
         </div>
         <div className="overflow-auto rounded-xl border bg-white shadow-sm">
-          <div style={{ transform: `scale(${previewZoom / 100})`, transformOrigin: "top left", width: `${10000 / previewZoom}%` }}>
+          <div style={{ zoom: previewZoom / 100 } as CSSProperties}>
             <ResumePreview data={displayPreviewData} layout={layout} />
           </div>
         </div>
