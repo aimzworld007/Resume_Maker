@@ -3,9 +3,9 @@ import Link from "next/link";
 import { Heart, Mail, Megaphone, MessageCircle } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "নোটিশ | সংযুক্ত আরব আমিরাত এনসিপি আহ্বায়ক কমিটি — সিভি আহ্বান",
+  title: "নোটিশ | সকল দেশের ডায়াস্পোরা এনসিপি আহ্বায়ক কমিটি — সিভি আহ্বান",
   description:
-    "সংযুক্ত আরব আমিরাত এনসিপির আহ্বায়ক কমিটি গঠনের লক্ষ্যে আগ্রহী প্রার্থীদের কাছ থেকে সিভি আহ্বান। শেষ তারিখ: ১৯ ডিসেম্বর ২০২৬, রাত ১১টা ৫৯ মিনিট (আরব আমিরাত সময়)।"
+    "সকল দেশের ডায়াস্পোরা এনসিপির আহ্বায়ক কমিটি গঠনের লক্ষ্যে আগ্রহী প্রার্থীদের কাছ থেকে সিভি আহ্বান। শেষ তারিখ: ১৯ ডিসেম্বর ২০২৬, রাত ১১টা ৫৯ মিনিট (স্থানীয় সময়)।"
 };
 
 const positions = [
@@ -52,7 +52,7 @@ export default function NoticePage() {
             <span className="mt-1 block text-xl sm:text-2xl">ডায়াস্পোরা বিষয়ক উপকমিটি</span>
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-lg font-semibold leading-8">
-            সংযুক্ত আরব আমিরাত এনসিপির আহ্বায়ক কমিটি গঠনের লক্ষ্যে আগ্রহী প্রার্থীদের কাছ থেকে সিভি আহ্বান
+            সকল দেশের ডায়াস্পোরা এনসিপির আহ্বায়ক কমিটি গঠনের লক্ষ্যে আগ্রহী প্রার্থীদের কাছ থেকে সিভি আহ্বান
           </p>
         </div>
 
@@ -63,7 +63,7 @@ export default function NoticePage() {
             নেওয়া হয়েছে।
           </p>
           <p>
-            এরই ধারাবাহিকতায় সংযুক্ত আরব আমিরাত এনসিপির আহ্বায়ক কমিটির নিম্নোক্ত পদসমূহে দায়িত্ব পালনে আগ্রহী ও
+            এরই ধারাবাহিকতায় সকল দেশের ডায়াস্পোরা এনসিপির আহ্বায়ক কমিটির নিম্নোক্ত পদসমূহে দায়িত্ব পালনে আগ্রহী ও
             যোগ্য প্রার্থীদের কাছ থেকে জীবনবৃত্তান্ত (CV) আহ্বান করা হচ্ছে:
           </p>
         </div>
@@ -90,7 +90,7 @@ export default function NoticePage() {
         <div className="mt-4 space-y-5 leading-8 text-muted-foreground">
           <p>
             আগ্রহী প্রার্থীদের জীবনবৃত্তান্তের (CV) সঙ্গে এনসিপিতে যোগদানের তারিখ, পূর্ববর্তী সাংগঠনিক দায়িত্ব ও
-            অভিজ্ঞতা, বর্তমান পেশাগত পরিচিতি এবং সংযুক্ত আরব আমিরাতে দলের সাংগঠনিক কার্যক্রম পরিচালনা ও
+            অভিজ্ঞতা, বর্তমান পেশাগত পরিচিতি এবং নিজ নিজ দেশে দলের সাংগঠনিক কার্যক্রম পরিচালনা ও
             সম্প্রসারণের বিষয়ে নিজস্ব পরিকল্পনা উল্লেখ করতে হবে।
           </p>
           <p>
@@ -101,7 +101,7 @@ export default function NoticePage() {
             হবে।
           </p>
           <p className="rounded-xl border border-primary/30 bg-primary/5 p-5 font-medium text-foreground">
-            আগ্রহী প্রার্থীদের আগামী <strong>১৯ ডিসেম্বর ২০২৬</strong> তারিখে আরব আমিরাতের স্থানীয় সময়{" "}
+            আগ্রহী প্রার্থীদের আগামী <strong>১৯ ডিসেম্বর ২০২৬</strong> তারিখে স্থানীয় সময়{" "}
             <strong>রাত ১১টা ৫৯ মিনিটের</strong> মধ্যে নিম্নোক্ত ইমেইলের মাধ্যমে জীবনবৃত্তান্ত জমা দেওয়ার জন্য
             অনুরোধ করা হলো।
           </p>
@@ -127,7 +127,7 @@ export default function NoticePage() {
             <li><strong className="text-foreground">Step 2:</strong> Fill your personal information, education, experience and political &amp; social activities step by step.</li>
             <li><strong className="text-foreground">Step 3:</strong> Select your <strong className="text-foreground">Apply for Position</strong> from the preset list.</li>
             <li><strong className="text-foreground">Step 4:</strong> Preview and download your CV as PDF.</li>
-            <li><strong className="text-foreground">Step 5:</strong> Email your CV to <a href="mailto:contact@tareqreza.com" className="font-bold text-primary hover:underline">contact@tareqreza.com</a> before <strong className="text-foreground">19 December 2026, 11:59 PM</strong> (UAE time).</li>
+            <li><strong className="text-foreground">Step 5:</strong> Email your CV to <a href="mailto:contact@tareqreza.com" className="font-bold text-primary hover:underline">contact@tareqreza.com</a> before <strong className="text-foreground">19 December 2026, 11:59 PM</strong> (local time).</li>
           </ol>
           <h3 className="mt-6 font-bold">For NCPians</h3>
           <p className="mt-2 leading-7 text-muted-foreground">
