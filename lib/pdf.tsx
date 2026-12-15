@@ -2,7 +2,7 @@ import React from "react";
 import { Document, Image, Page, StyleSheet, Text, View, renderToStream } from "@react-pdf/renderer";
 import { ResumeData, ResumeLayout } from "@/types/resume";
 import { isResumeSectionInPlacement } from "@/lib/resume-section-placement";
-import { translatePoliticalPosition } from "@/lib/political-positions";
+import { displayPoliticalPosition, politicalProfileCustomSection, translatePoliticalPosition } from "@/lib/political-positions";
 
 type ReactClientInternals = {
   A?: Record<string, unknown> | null;
@@ -2006,7 +2006,7 @@ function PoliticalResume({ data }: { data: ResumeData }) {
               {data.personalInfo.fullName || "Candidate Name"}
             </Text>
             <Text style={{ marginTop: 6, fontSize: 10, fontWeight: 700, textTransform: "uppercase", color: "#dbeafe" }}>
-              {political.currentPosition || data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}{political.applyingPosition ? `\nApplying for: ${translatePoliticalPosition(political.applyingPosition)}` : ""}
+              {political.currentPosition || data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}{political.applyingPosition ? `\nApplying for: ${displayPoliticalPosition(political)}` : ""}
             </Text>
             <Text style={{ marginTop: 8, color: "#e5e7eb" }}>{getPdfContactItems(data).join(" | ")}</Text>
           </View>
@@ -2156,7 +2156,7 @@ function NcpPoliticalResume({ data }: { data: ResumeData }) {
                 {data.personalInfo.fullName || "Candidate Name"}
               </Text>
               <Text style={{ marginTop: 6, fontSize: 11, color: "#475569" }}>
-                {political.currentPosition || data.personalInfo.headline || "Political Leader / Candidate"}{political.applyingPosition ? `\nApplying for: ${translatePoliticalPosition(political.applyingPosition)}` : ""}
+                {political.currentPosition || data.personalInfo.headline || "Political Leader / Candidate"}{political.applyingPosition ? `\nApplying for: ${displayPoliticalPosition(political)}` : ""}
               </Text>
               <Text style={{ marginTop: 8, color: "#475569" }}>{getPdfContactItems(data).join("  |  ")}</Text>
             </View>
@@ -2260,10 +2260,11 @@ export function ResumePdfDocument({
   data: ResumeData;
   layout?: ResumeLayout;
 }) {
-  const applyingPosition = translatePoliticalPosition(sourceData.politicalProfile?.applyingPosition);
+  const applyingPosition = displayPoliticalPosition(sourceData.politicalProfile);
+  const politicalSection = layout !== "political" && layout !== "ncp-political" ? politicalProfileCustomSection(sourceData.politicalProfile as Record<string, unknown> | undefined) : null;
   const data: ResumeData =
-    applyingPosition && layout !== "political" && layout !== "ncp-political"
-      ? { ...sourceData, personalInfo: { ...sourceData.personalInfo, headline: sourceData.personalInfo.headline ? `${sourceData.personalInfo.headline} · Applying for: ${applyingPosition}` : `Applying for: ${applyingPosition}` } }
+    layout !== "political" && layout !== "ncp-political" && (applyingPosition || politicalSection)
+      ? { ...sourceData, personalInfo: applyingPosition ? { ...sourceData.personalInfo, headline: sourceData.personalInfo.headline ? `${sourceData.personalInfo.headline} · Applying for: ${applyingPosition}` : `Applying for: ${applyingPosition}` } : sourceData.personalInfo, customSections: politicalSection ? [...(sourceData.customSections ?? []), politicalSection] : sourceData.customSections }
       : sourceData;
 
   if (isDocxOnePageLayout(layout)) {

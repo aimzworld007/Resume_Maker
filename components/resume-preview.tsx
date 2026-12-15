@@ -21,7 +21,7 @@ import {
 import { ResumeData, ResumeLayout } from "@/types/resume";
 import { cn } from "@/lib/utils";
 import { isResumeSectionInPlacement } from "@/lib/resume-section-placement";
-import { translatePoliticalPosition } from "@/lib/political-positions";
+import { displayPoliticalPosition, politicalProfileCustomSection, translatePoliticalPosition } from "@/lib/political-positions";
 
 function getAccentColor(data: ResumeData) {
   return data.customization?.accentColor || "#0f766e";
@@ -1479,7 +1479,7 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
             <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-white/85">
               {political.currentPosition || data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}
             </p>
-            {political.applyingPosition ? <p className="mt-1 text-sm font-semibold text-white/90">Applying for: {translatePoliticalPosition(political.applyingPosition)}</p> : null}
+            {political.applyingPosition ? <p className="mt-1 text-sm font-semibold text-white/90">Applying for: {displayPoliticalPosition(political)}</p> : null}
             <div className="mt-3">
               <ContactItems data={data} inverse compact />
             </div>
@@ -1671,7 +1671,7 @@ function NcpPoliticalPreview({ data }: { data: ResumeData }) {
             <p className="mt-2 text-sm font-medium text-slate-600">
               {political.currentPosition || data.personalInfo.headline || "Political Leader / Candidate"}
             </p>
-            {political.applyingPosition ? <p className="mt-1 text-sm font-semibold" style={{ color: green }}>Applying for: {translatePoliticalPosition(political.applyingPosition)}</p> : null}
+            {political.applyingPosition ? <p className="mt-1 text-sm font-semibold" style={{ color: green }}>Applying for: {displayPoliticalPosition(political)}</p> : null}
             <div className="mt-4">
               <ContactItems data={data} compact />
             </div>
@@ -1796,10 +1796,11 @@ export function ResumePreview({
   data: ResumeData;
   layout?: ResumeLayout;
 }) {
-  const applyingPosition = translatePoliticalPosition(sourceData.politicalProfile?.applyingPosition);
+  const applyingPosition = displayPoliticalPosition(sourceData.politicalProfile);
+  const politicalSection = layout !== "political" && layout !== "ncp-political" ? politicalProfileCustomSection(sourceData.politicalProfile as Record<string, unknown> | undefined) : null;
   const data: ResumeData =
-    applyingPosition && layout !== "political" && layout !== "ncp-political"
-      ? { ...sourceData, personalInfo: { ...sourceData.personalInfo, headline: sourceData.personalInfo.headline ? `${sourceData.personalInfo.headline} · Applying for: ${applyingPosition}` : `Applying for: ${applyingPosition}` } }
+    layout !== "political" && layout !== "ncp-political" && (applyingPosition || politicalSection)
+      ? { ...sourceData, personalInfo: applyingPosition ? { ...sourceData.personalInfo, headline: sourceData.personalInfo.headline ? `${sourceData.personalInfo.headline} · Applying for: ${applyingPosition}` : `Applying for: ${applyingPosition}` } : sourceData.personalInfo, customSections: politicalSection ? [...(sourceData.customSections ?? []), politicalSection] : sourceData.customSections }
       : sourceData;
 
   const accentColor = getAccentColor(data);

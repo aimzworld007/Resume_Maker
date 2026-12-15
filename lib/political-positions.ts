@@ -8,11 +8,43 @@ export const politicalPositions = [
   { en: "Law Secretary", bn: "আইন সম্পাদক" },
   { en: "Publicity and Media Secretary", bn: "প্রচার ও মিডিয়া সম্পাদক" },
   { en: "Program and Planning Secretary", bn: "কর্মসূচি ও পরিকল্পনা সম্পাদক" },
-  { en: "Member and Others", bn: "সদস্য ও অন্যান্য" }
+  { en: "Member & Other", bn: "সদস্য ও অন্যান্য" }
 ] as const;
 
 export function translatePoliticalPosition(value?: string | null): string {
   const trimmed = value?.trim() ?? "";
   if (!trimmed) return "";
   return politicalPositions.find((position) => position.bn === trimmed)?.en ?? trimmed;
+}
+
+export function displayPoliticalPosition(profile?: { applyingPosition?: string; applyingPositionCustom?: string } | null): string {
+  const position = translatePoliticalPosition(profile?.applyingPosition);
+  const custom = profile?.applyingPositionCustom?.trim();
+  if ((position === "Member & Other" || position === "Member & Other") && custom) return custom;
+  return position === "Member & Other" ? "Member & Other" : position;
+}
+
+export function politicalProfileCustomSection(profile?: Record<string, unknown> | null) {
+  if (!profile) return null;
+  const rows: Array<[string, string]> = [
+    ["Father's Name", String(profile.fathersName ?? "")],
+    ["Mother's Name", String(profile.mothersName ?? "")],
+    ["District", String(profile.district ?? "")],
+    ["Upazila", String(profile.upazila ?? "")],
+    ["Union", String(profile.union ?? "")],
+    ["Post Office", String(profile.postOffice ?? "")],
+    ["Village", String(profile.village ?? "")],
+    ["Present Address", String(profile.presentAddress ?? "")],
+    ["Party / Organisation", String(profile.partyOrOrganisation ?? "")],
+    ["Constituency", String(profile.constituency ?? "")],
+    ["Current Position", String(profile.currentPosition ?? "")],
+    ["Personal Statement", String(profile.personalStatement ?? "")]
+  ];
+  const activities = Array.isArray(profile.activities) ? profile.activities as Array<Record<string, unknown>> : [];
+  activities.forEach((item, index) => {
+    const value = [item.title, item.organisation, item.period, item.description].filter(Boolean).join(" — ");
+    if (value) rows.push([`Political Activity ${index + 1}`, value]);
+  });
+  const fields = rows.filter(([, value]) => value.trim()).map(([label, value], index) => ({ id: `political-${index}`, label, value: value.trim() }));
+  return fields.length ? { id: "political-profile", title: "Political Profile", fields } : null;
 }
