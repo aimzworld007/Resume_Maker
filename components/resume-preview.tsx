@@ -1797,12 +1797,18 @@ function NcpPoliticalPreview({ data }: { data: ResumeData }) {
 }
 
 export function ResumePreview({
-  data,
+  data: sourceData,
   layout = "modern"
 }: {
   data: ResumeData;
   layout?: ResumeLayout;
 }) {
+  const applyingPosition = sourceData.politicalProfile?.applyingPosition?.trim();
+  const data: ResumeData =
+    applyingPosition && layout !== "political" && layout !== "ncp-political"
+      ? { ...sourceData, personalInfo: { ...sourceData.personalInfo, headline: sourceData.personalInfo.headline ? `${sourceData.personalInfo.headline} · Applying for: ${applyingPosition}` : `Applying for: ${applyingPosition}` } }
+      : sourceData;
+
   const accentColor = getAccentColor(data);
   const resumeStyle = getResumeStyle(data, layout);
   const isMain = (section: Parameters<typeof isResumeSectionInPlacement>[1]) =>

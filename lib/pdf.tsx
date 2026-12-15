@@ -2255,12 +2255,18 @@ function NcpPoliticalResume({ data }: { data: ResumeData }) {
 }
 
 export function ResumePdfDocument({
-  data,
+  data: sourceData,
   layout = "modern"
 }: {
   data: ResumeData;
   layout?: ResumeLayout;
 }) {
+  const applyingPosition = sourceData.politicalProfile?.applyingPosition?.trim();
+  const data: ResumeData =
+    applyingPosition && layout !== "political" && layout !== "ncp-political"
+      ? { ...sourceData, personalInfo: { ...sourceData.personalInfo, headline: sourceData.personalInfo.headline ? `${sourceData.personalInfo.headline} · Applying for: ${applyingPosition}` : `Applying for: ${applyingPosition}` } }
+      : sourceData;
+
   if (isDocxOnePageLayout(layout)) {
     return <DocxOnePageResume data={data} layout={layout} />;
   }

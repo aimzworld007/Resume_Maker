@@ -265,6 +265,14 @@ function normalizeResumeData(data: ResumeData): ResumeData {
           ].filter(Boolean) as Array<{ id: string; type: string; url: string }>
     },
     customSections: data.customSections ?? [],
+    languages: (data.languages ?? []).map((item) => ({
+      ...item,
+      proficiency:
+        item.proficiency === "Native / Bilingual" ? "Native"
+        : item.proficiency === "Professional working" ? "Working Proficiency"
+        : item.proficiency === "Beginner" ? "Basic"
+        : item.proficiency
+    })),
     politicalProfile: { activities: [], ...(data.politicalProfile ?? {}) },
     hobbies: data.hobbies ?? []
   };
@@ -320,6 +328,7 @@ function hasMeaningfulResumeData(data: ResumeData) {
     politicalProfile.village,
     politicalProfile.presentAddress,
     politicalProfile.partyOrOrganisation,
+    politicalProfile.applyingPosition,
     politicalProfile.constituency,
     politicalProfile.currentPosition,
     politicalProfile.personalStatement,
@@ -3203,6 +3212,43 @@ export function ResumeBuilder({
                 </div>
               </div>
 
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {currentStep === "review" ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Share Your CV</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm leading-6 text-muted-foreground">
+                Share on social media. Tip: publish your CV link from Dashboard → More options → Publish CV, then share that link.
+              </p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {[
+                  ["WhatsApp", `https://wa.me/?text=${encodeURIComponent("I made my CV with BuildCV.online — make yours free: https://buildcv.online")}`, "bg-[#25D366] text-white"],
+                  ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent("https://buildcv.online")}`, "bg-[#1877F2] text-white"],
+                  ["Telegram", `https://t.me/share/url?url=${encodeURIComponent("https://buildcv.online")}&text=${encodeURIComponent("I made my CV with BuildCV.online")}`, "bg-[#229ED9] text-white"],
+                  ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent("https://buildcv.online")}`, "bg-[#0A66C2] text-white"],
+                  ["X (Twitter)", `https://twitter.com/intent/tweet?text=${encodeURIComponent("I made my CV with BuildCV.online")}&url=${encodeURIComponent("https://buildcv.online")}`, "bg-black text-white"]
+                ].map(([label, href, cls]) => (
+                  <a key={label} href={href} target="_blank" rel="noreferrer" className={`flex h-11 items-center justify-center rounded-full text-sm font-bold ${cls}`}>
+                    {label}
+                  </a>
+                ))}
+                <button
+                  type="button"
+                  className="flex h-11 items-center justify-center rounded-full border text-sm font-bold"
+                  onClick={async () => {
+                    const shareData = { title: "BuildCV.online", text: "I made my CV with BuildCV.online", url: "https://buildcv.online" };
+                    if (navigator.share) { await navigator.share(shareData).catch(() => undefined); }
+                    else { await navigator.clipboard.writeText(shareData.url).catch(() => undefined); setMessage("Link copied."); }
+                  }}
+                >
+                  More / Copy Link
+                </button>
+              </div>
             </CardContent>
           </Card>
         ) : null}
