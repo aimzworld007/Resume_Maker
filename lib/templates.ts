@@ -1,8 +1,8 @@
 import type { TemplateSummary } from "@/types/resume";
 
 export const defaultTemplates = [
-  ["ncp-political-resume", "NCP Political", "Simple, minimal political CV for NCP leaders, candidates, and organisers.", "FREE"],
-  ["political-resume", "Political Resume", "For candidates and public leaders: public service, campaign leadership, policy priorities, and community impact.", "FREE"],
+  ["ncp-political-resume", "NCP Diaspora Political — Minimal Version", "Simple, minimal political CV for NCP diaspora leaders, candidates, and organisers.", "FREE"],
+  ["political-resume", "NCP Diaspora Political — Standard Version", "Standard political CV for NCP diaspora candidates and public leaders: public service, campaign leadership, and community impact.", "FREE"],
   ["modern", "Modern", "Clean single-column layout with strong headings.", "FREE"],
   ["classic", "Classic", "Traditional resume for conservative industries.", "FREE"],
   ["compact", "Compact", "Dense layout for experienced professionals.", "FREE"],

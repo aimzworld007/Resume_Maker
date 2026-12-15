@@ -74,4 +74,4 @@ export const getActiveTemplates = unstable_cache(async () => {
     console.error("Unable to load templates from database. Falling back to bundled templates.", error);
     return uniqueTemplatesByLayout(defaultTemplateSummaries);
   }
-}, ["active-templates-v5"], { revalidate: 60 });
+}, ["active-templates-v6"], { revalidate: 60 });

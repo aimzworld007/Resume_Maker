@@ -1474,7 +1474,7 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em]" style={{ color: gold }}>
               <Landmark className="h-3.5 w-3.5" />
-              Political Resume
+              NCP Diaspora Political — Standard Version
             </p>
             <h1 className="mt-2 font-serif text-4xl font-bold uppercase leading-none">
               {data.personalInfo.fullName || "Candidate Name"}
@@ -1670,7 +1670,7 @@ function NcpPoliticalPreview({ data }: { data: ResumeData }) {
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: green }}>
               <span className="h-2 w-2 rounded-full" style={{ backgroundColor: red }} />
-              NCP Political
+              NCP Diaspora Political — Minimal Version
             </p>
             <h1 className="mt-3 text-4xl font-bold leading-none tracking-tight">
               {data.personalInfo.fullName || "Candidate Name"}
