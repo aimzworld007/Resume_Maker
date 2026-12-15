@@ -1988,7 +1988,7 @@ function PoliticalResume({ data }: { data: ResumeData }) {
       ];
 
   return (
-    <Document title={`${data.personalInfo.fullName || "Resume"} Political Resume`}>
+    <Document title={`${data.personalInfo.fullName || "Resume"} NCP Diaspora Political — Standard Version`}>
       <Page size="A4" wrap={false} style={{ padding: 0, fontFamily: getPdfFont(data, "political"), fontSize: 9, color: getPdfTextColor(data), lineHeight: 1.35 }}>
         <View style={{ flexDirection: "row", height: 6 }}>
           <View style={{ flex: 1, backgroundColor: navy }} />
@@ -2001,7 +2001,7 @@ function PoliticalResume({ data }: { data: ResumeData }) {
             <Image src={data.personalInfo.photo} style={{ width: 80, height: 80, objectFit: "cover", border: "2px solid #ffffff" }} />
           ) : null}
           <View style={{ flex: 1 }}>
-            <Text style={{ color: gold, fontSize: 8, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2 }}>Political Resume</Text>
+            <Text style={{ color: gold, fontSize: 8, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2 }}>NCP Diaspora Political — Standard Version</Text>
             <Text style={{ marginTop: 6, fontSize: 27, fontWeight: 700, textTransform: "uppercase", lineHeight: 1.05 }}>
               {data.personalInfo.fullName || "Candidate Name"}
             </Text>
@@ -2146,13 +2146,13 @@ function NcpPoliticalResume({ data }: { data: ResumeData }) {
   const heading = { fontSize: 11, fontWeight: 700 as const, textTransform: "uppercase" as const, letterSpacing: 1.2, color: green, marginBottom: 6 };
 
   return (
-    <Document title={`${data.personalInfo.fullName || "Resume"} NCP Political Resume`}>
+    <Document title={`${data.personalInfo.fullName || "Resume"} NCP Diaspora Political — Minimal Version`}>
       <Page size="A4" style={{ padding: 0, fontFamily: getPdfFont(data, "ncp-political"), fontSize: 9.5, color: getPdfTextColor(data), lineHeight: 1.4 }}>
         <View style={{ height: 5, backgroundColor: green }} />
         <View style={{ paddingHorizontal: 42, paddingVertical: 32 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 18, borderBottom: "1px solid #e2e8f0", paddingBottom: 18 }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: green, fontSize: 8, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2.5 }}>NCP Political</Text>
+              <Text style={{ color: green, fontSize: 8, fontWeight: 700, textTransform: "uppercase", letterSpacing: 2.5 }}>NCP Diaspora Political — Minimal Version</Text>
               <Text style={{ marginTop: 8, fontSize: 28, fontWeight: 700, lineHeight: 1.05 }}>
                 {data.personalInfo.fullName || "Candidate Name"}
               </Text>
