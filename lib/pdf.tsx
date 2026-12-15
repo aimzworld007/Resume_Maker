@@ -837,6 +837,7 @@ function PersonalDetails({ data }: { data: ResumeData }) {
     data.personalDetails?.visaStatus && `Visa: ${data.personalDetails.visaStatus}`,
     data.personalDetails?.drivingLicense && `License: ${data.personalDetails.drivingLicense}`,
     data.personalDetails?.passportNo && `Passport: ${data.personalDetails.passportNo}`,
+    data.personalDetails?.emiratesId && `EID: ${data.personalDetails.emiratesId}`,
     data.personalDetails?.dateOfBirth && `DOB: ${data.personalDetails.dateOfBirth}`
   ].filter(Boolean);
 
@@ -1539,7 +1540,8 @@ function UaeGulfResume({ data }: { data: ResumeData }) {
     data.personalDetails?.nationality && ["Nationality", data.personalDetails.nationality],
     data.personalDetails?.visaStatus && ["Visa status", data.personalDetails.visaStatus],
     data.personalDetails?.drivingLicense && ["Driving license", data.personalDetails.drivingLicense],
-    data.personalDetails?.passportNo && ["Passport", data.personalDetails.passportNo]
+    data.personalDetails?.passportNo && ["Passport", data.personalDetails.passportNo],
+    data.personalDetails?.emiratesId && ["Emirates ID", data.personalDetails.emiratesId]
   ].filter(Boolean) as Array<[string, string]>;
   const languages = data.languages.length ? data.languages : [
     { id: "lang-en", name: "English", proficiency: "Professional" },

@@ -39,6 +39,7 @@ export type ResumeData = {
     visaStatus?: string;
     drivingLicense?: string;
     passportNo?: string;
+    emiratesId?: string;
   };
   politicalProfile?: {
     fathersName?: string;

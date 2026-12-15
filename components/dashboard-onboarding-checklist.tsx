@@ -41,7 +41,7 @@ export function DashboardOnboardingChecklist({
         <CardTitle className="flex items-center justify-between gap-3 text-lg">
           <span className="flex items-center gap-2">
             <Radio className="h-5 w-5 text-primary" />
-            Resume Launch Checklist
+            Get started
           </span>
           <span className="text-sm font-medium text-muted-foreground">{completed}/{items.length}</span>
         </CardTitle>
@@ -50,9 +50,9 @@ export function DashboardOnboardingChecklist({
         <div className="h-2 overflow-hidden rounded-full bg-secondary">
           <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
         </div>
-        <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
           {items.map(({ label, complete, href, icon: Icon }) => (
-            <Link key={label} href={href} className="flex items-center gap-3 rounded-md border bg-background p-3 text-sm hover:bg-secondary/60">
+            <Link key={label} href={href} className="flex min-h-11 items-center gap-2 rounded-md border bg-background p-2.5 text-[13px] hover:bg-secondary/60 sm:gap-3 sm:p-3 sm:text-sm">
               {complete ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <Icon className="h-4 w-4 text-muted-foreground" />}
               <span className={complete ? "font-medium" : "text-muted-foreground"}>{label}</span>
             </Link>

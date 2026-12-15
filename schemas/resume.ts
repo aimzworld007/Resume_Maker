@@ -76,7 +76,8 @@ export const resumeDataSchema = z.object({
     dateOfBirth: z.string().trim().max(40).optional().or(z.literal("")),
     visaStatus: z.string().trim().max(120).optional().or(z.literal("")),
     drivingLicense: z.string().trim().max(120).optional().or(z.literal("")),
-    passportNo: z.string().trim().max(80).optional().or(z.literal(""))
+    passportNo: z.string().trim().max(80).optional().or(z.literal("")),
+    emiratesId: z.string().trim().max(40).optional().or(z.literal(""))
   }).optional(),
   politicalProfile: z.object({
     fathersName: z.string().trim().max(120).optional().or(z.literal("")),

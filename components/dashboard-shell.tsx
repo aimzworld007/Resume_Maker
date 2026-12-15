@@ -19,8 +19,8 @@ import { LogoutButton } from "@/components/auth/logout-button";
 const userNav = [
   { href: "/dashboard", label: "Resumes", icon: FileText },
   { href: "/profile", label: "CV Profile", icon: UserRound },
-  { href: "/settings/account", label: "Account Settings", icon: Settings },
-  { href: "/settings/ai", label: "AI API Key", icon: KeyRound },
+  { href: "/settings/account", label: "Settings", icon: Settings },
+  { href: "/settings/ai", label: "AI Key", icon: KeyRound },
   { href: "/templates", label: "Templates", icon: LayoutTemplate },
   { href: donateUrl, label: "Donate", icon: Sparkles, external: true }
 ];
@@ -41,8 +41,32 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
 
   return (
     <div className="min-h-screen bg-secondary/35">
+      {/* Mobile: compact top bar + swipeable menu chips */}
+      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur lg:hidden">
+        <div className="flex items-center justify-between gap-3 px-4 pt-3">
+          <div className="min-w-0">
+            <p className="font-semibold leading-tight">My Dashboard</p>
+            <p className="truncate text-xs text-muted-foreground">{session?.user?.email ?? ""}</p>
+          </div>
+          <LogoutButton />
+        </div>
+        <nav className="flex gap-2 overflow-x-auto px-4 py-3 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              target={"external" in item && item.external ? "_blank" : undefined}
+              rel={"external" in item && item.external ? "noreferrer" : undefined}
+              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border bg-background px-4 text-sm font-medium text-muted-foreground active:bg-secondary"
+            >
+              <item.icon className="h-4 w-4" />
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </header>
       <div className="grid lg:grid-cols-[240px_1fr]">
-        <aside className="border-r bg-background lg:min-h-screen">
+        <aside className="hidden border-r bg-background lg:block lg:min-h-screen">
           <div className="border-b p-5">
             <p className="font-semibold">AI Resume Builder</p>
             <p className="mt-1 truncate text-xs text-muted-foreground">{session?.user?.email ?? "Dashboard"}</p>
@@ -65,7 +89,7 @@ export async function DashboardShell({ children }: { children: React.ReactNode }
             <LogoutButton />
           </div>
         </aside>
-        <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 p-4 pb-24 sm:p-6 lg:p-8 lg:pb-8">{children}</main>
       </div>
     </div>
   );
