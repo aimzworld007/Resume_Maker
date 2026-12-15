@@ -4,6 +4,7 @@ import { defaultTemplateSummaries } from "@/lib/templates";
 import { getLayoutForTemplate } from "@/lib/template-layout";
 
 const preferredTemplateByLayout = new Map([
+  ["ncp-political", "ncp-political-resume"],
   ["political", "political-resume"],
   ["modern", "modern"],
   ["classic", "classic"],
@@ -73,4 +74,4 @@ export const getActiveTemplates = unstable_cache(async () => {
     console.error("Unable to load templates from database. Falling back to bundled templates.", error);
     return uniqueTemplatesByLayout(defaultTemplateSummaries);
   }
-}, ["active-templates-v4"], { revalidate: 60 });
+}, ["active-templates-v5"], { revalidate: 60 });

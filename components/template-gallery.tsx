@@ -35,6 +35,7 @@ type SortMode = "featured" | "name" | "free" | "premium" | "layout";
 function getTemplateCategory(template: TemplateSummary) {
   const layout = getLayoutForTemplate(template.slug);
 
+  if (layout === "ncp-political" || layout === "political") return "Political";
   if (layout === "uae-gulf") return "UAE";
   if (layout.startsWith("docx-")) return "DOCX";
   if (layout === "3d-template") return "3D";

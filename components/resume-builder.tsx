@@ -1898,7 +1898,7 @@ export function ResumeBuilder({
         </Card>
         ) : null}
 
-        {layout === "political" && currentStep === "details" ? (
+        {(layout === "political" || layout === "ncp-political") && currentStep === "details" ? (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between gap-3">

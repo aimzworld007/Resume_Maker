@@ -135,7 +135,8 @@ export const resumeLayoutValues = [
   "premium-baxter",
   "premium-taylor-mono",
   "premium-taylor-teal",
-  "political"
+  "political",
+  "ncp-political"
 ] as const;
 
 export type ResumeLayout = (typeof resumeLayoutValues)[number];
