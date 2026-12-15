@@ -2742,7 +2742,7 @@ export function ResumeBuilder({
                     >
                       {signatureFontOptions.map((option) => (
                         <option key={option.id} value={option.id}>
-                          {t(`builder.fontWeight.${option.id}` as TranslationKey)}
+                          {t(`builder.signatureFont.${option.id}` as TranslationKey)}
                         </option>
                       ))}
                     </select>
@@ -2763,7 +2763,7 @@ export function ResumeBuilder({
                             })
                           }
                         >
-                          {t(`builder.fontWeight.${option.id}` as TranslationKey)}
+                          {t(`builder.signatureSize.${option.id}` as TranslationKey)}
                         </Button>
                       ))}
                     </div>
@@ -2953,7 +2953,7 @@ export function ResumeBuilder({
                     >
                       <span className="flex items-center gap-2 font-medium">
                         <Type className="h-4 w-4" />
-                        {t(`builder.fontWeight.${option.id}` as TranslationKey)}
+                        {option.title}
                       </span>
                       <span className="mt-1 block text-xs text-muted-foreground">{t(`builder.font.${option.id}.desc` as TranslationKey)}</span>
                     </button>
