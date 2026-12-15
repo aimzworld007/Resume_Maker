@@ -55,6 +55,12 @@ export function LandingFooter() {
             Naxas IT
           </a>
         </div>
+        <p className="mt-3 text-center text-sm text-muted-foreground">
+          সার্বিক সহযোগীতায় —{" "}
+          <a href="https://ncpdauae.org" target="_blank" rel="noreferrer" className="font-medium text-foreground hover:text-primary">
+            NCP DA UAE (NCPDAUAE.ORG)
+          </a>
+        </p>
       </div>
     </footer>
   );

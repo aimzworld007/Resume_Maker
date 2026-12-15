@@ -98,6 +98,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <LanguageProvider>
           {children}
+          <footer className="border-t px-4 py-5 text-center text-sm text-muted-foreground">
+            <p>
+              সার্বিক সহযোগীতায় —{" "}
+              <a href="https://ncpdauae.org" target="_blank" rel="noreferrer" className="font-medium text-foreground hover:text-primary">
+                NCP DA UAE (NCPDAUAE.ORG)
+              </a>
+            </p>
+            <p className="mt-1">
+              Build with ❤ &amp; Developed by{" "}
+              <a href="https://naxasit.com" target="_blank" rel="noreferrer" className="font-medium text-foreground hover:text-primary">
+                Naxas IT
+              </a>
+            </p>
+          </footer>
           <div aria-hidden className="h-[calc(60px+env(safe-area-inset-bottom))] md:hidden" />
           <MobileBottomNav />
           <PwaInstall />
