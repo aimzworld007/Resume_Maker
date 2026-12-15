@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Briefcase, Download, Eye, LayoutTemplate, Share2, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage, type TranslationKey } from "@/lib/i18n";
 
-const steps: Array<{ number: string; title: TranslationKey }> = [
-  { number: "1", title: "home.step1" },
-  { number: "2", title: "home.step2" },
-  { number: "3", title: "home.step3" }
+const steps: Array<{ icon: typeof LayoutTemplate; title: TranslationKey; desc: TranslationKey }> = [
+  { icon: LayoutTemplate, title: "home.step1", desc: "home.step1Desc" },
+  { icon: UserRound, title: "home.step2", desc: "home.step2Desc" },
+  { icon: Briefcase, title: "home.step3", desc: "home.step3Desc" },
+  { icon: Eye, title: "home.step4", desc: "home.step4Desc" },
+  { icon: Download, title: "home.step5", desc: "home.step5Desc" },
+  { icon: Share2, title: "home.step6", desc: "home.step6Desc" }
 ];
 
 export function LandingHowItWorks() {
@@ -17,11 +20,16 @@ export function LandingHowItWorks() {
     <section className="border-b bg-slate-950 py-14 text-white sm:py-16">
       <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold tracking-tight">{t("home.steps")}</h2>
-        <div className="mx-auto mt-10 grid max-w-3xl gap-4 sm:grid-cols-3">
-          {steps.map(({ number, title }) => (
-            <div key={number} className="rounded-2xl border border-white/10 bg-white/5 p-6">
-              <span className="text-2xl font-bold text-emerald-300">{number}</span>
-              <p className="mt-2 font-semibold">{t(title)}</p>
+        <p className="mx-auto mt-3 max-w-xl text-white/70">{t("home.guideSub")}</p>
+        <div className="mx-auto mt-10 grid max-w-5xl gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
+          {steps.map(({ icon: Icon, title, desc }, index) => (
+            <div key={title} className="relative rounded-2xl border border-white/10 bg-white/5 p-6">
+              <span className="absolute right-5 top-4 text-3xl font-black text-white/10">{index + 1}</span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <Icon className="h-6 w-6" />
+              </span>
+              <p className="mt-4 font-semibold">{t(title)}</p>
+              <p className="mt-1 text-sm leading-6 text-white/70">{t(desc)}</p>
             </div>
           ))}
         </div>
