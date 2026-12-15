@@ -2264,7 +2264,7 @@ export function ResumePdfDocument({
   const politicalSection = layout !== "political" && layout !== "ncp-political" ? politicalProfileCustomSection(sourceData.politicalProfile as Record<string, unknown> | undefined) : null;
   const data: ResumeData =
     layout !== "political" && layout !== "ncp-political" && (applyingPosition || politicalSection)
-      ? { ...sourceData, personalInfo: applyingPosition ? { ...sourceData.personalInfo, headline: sourceData.personalInfo.headline ? `${sourceData.personalInfo.headline} · Applying for: ${applyingPosition}` : `Applying for: ${applyingPosition}` } : sourceData.personalInfo, customSections: politicalSection ? [...(sourceData.customSections ?? []), politicalSection] : sourceData.customSections }
+      ? { ...sourceData, personalInfo: applyingPosition ? { ...sourceData.personalInfo, headline: sourceData.personalInfo.headline ? `${sourceData.personalInfo.headline} · Applying for: ${applyingPosition}` : `Applying for: ${applyingPosition}` } : sourceData.personalInfo, customSections: politicalSection ? [politicalSection, ...(sourceData.customSections ?? [])] : sourceData.customSections }
       : sourceData;
 
   if (isDocxOnePageLayout(layout)) {

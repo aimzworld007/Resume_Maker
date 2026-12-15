@@ -2037,13 +2037,6 @@ export function ResumeBuilder({
                 onChange={(event) => form.setValue("data.personalDetails.dateOfBirth", dobFromInputValue(event.target.value), { shouldDirty: true })}
               />
             </div>
-            {layout !== "political" && layout !== "ncp-political" ? (
-              <div className="grid gap-2">
-                <Label>Apply for Position <OptionalBadge /></Label>
-                <Input placeholder="e.g. Sales Executive, Driver, Office Assistant" {...form.register("data.politicalProfile.applyingPosition")} />
-                <OptionalNote />
-              </div>
-            ) : null}
             <div className="grid gap-2">
               <Label>{t("builder.visaStatus")} <OptionalBadge /></Label>
               <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.visaStatus")}>
@@ -2177,7 +2170,7 @@ export function ResumeBuilder({
                   </select>
                   {translatePoliticalPosition(form.watch("data.politicalProfile.applyingPosition")) === "Member & Other" ? (
                     <Input
-                      placeholder="Write your position (optional)"
+                      placeholder={t("builder.customPositionPh")}
                       {...form.register("data.politicalProfile.applyingPositionCustom")}
                     />
                   ) : null}
@@ -3389,7 +3382,7 @@ export function ResumeBuilder({
           </Card>
         ) : null}
 
-        {currentStep === "review" && (layout === "political" || layout === "ncp-political") ? (
+        {currentStep === "review" && (layout === "political" || layout === "ncp-political" || politicalPositions.some((position) => position.en === translatePoliticalPosition(form.watch("data.politicalProfile.applyingPosition")))) ? (
           <Card>
             <CardHeader>
               <CardTitle>CV Complete — Send CV?</CardTitle>
