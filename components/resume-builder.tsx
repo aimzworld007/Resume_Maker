@@ -3490,21 +3490,13 @@ export function ResumeBuilder({
 
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
         <DialogContent className="max-h-[94vh] w-[min(96vw,860px)] overflow-y-auto p-3 sm:p-5">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 pr-10">
             <DialogTitle className="text-lg">{t("builder.preview")}</DialogTitle>
             <div className="flex gap-2">
               <Button type="button" size="sm" className="rounded-full" onClick={downloadPdf}>
                 <Download className="h-4 w-4" />
                 {t("builder.download")}
               </Button>
-              <button
-                type="button"
-                onClick={() => setIsPreviewOpen(false)}
-                aria-label="Close preview"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary"
-              >
-                <X className="h-4 w-4" />
-              </button>
             </div>
           </div>
           <DialogDescription className="sr-only">Large CV preview</DialogDescription>
