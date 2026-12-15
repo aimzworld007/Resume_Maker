@@ -10,12 +10,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
   const session = await auth().catch(() => null);
+  const resumeId = typeof body?.resumeId === "string" ? body.resumeId.slice(0, 80) : null;
+  if (type === "cv_created" && resumeId) {
+    const existing = await prisma.analyticsEvent.findFirst({
+      where: { type, visitorId, resumeId },
+      select: { id: true }
+    }).catch(() => null);
+    if (existing) return NextResponse.json({ ok: true, deduped: true });
+  }
   await prisma.analyticsEvent.create({
     data: {
       type,
       visitorId,
       userId: session?.user?.id ?? null,
-      resumeId: typeof body?.resumeId === "string" ? body.resumeId.slice(0, 80) : null
+      resumeId
     }
   }).catch(() => null);
   return NextResponse.json({ ok: true });

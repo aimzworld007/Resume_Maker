@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { PdfThankYouDialog } from "@/components/pdf-thank-you-dialog";
 import { ResumeShareControls, type ResumeShareSummary } from "@/components/resume-share-controls";
 import { ResumeVersionHistory } from "@/components/resume-version-history";
+import { trackEvent } from "@/lib/track-event";
 
 export function DashboardResumeActions({
   resumeId,
@@ -55,6 +56,7 @@ export function DashboardResumeActions({
       anchor.download = getDownloadFilename(response.headers.get("content-disposition"));
       anchor.click();
       URL.revokeObjectURL(url);
+      trackEvent("cv_downloaded", resumeId);
       setIsPdfThankYouOpen(true);
     } catch {
       setPdfError("Unable to generate the PDF. Please check your connection and try again.");

@@ -12,7 +12,7 @@ Website updates appear in the app automatically. No video/file is stored in the 
    `public/.well-known/assetlinks.json`, deploy, then verify it opens at
    `https://buildcv.online/.well-known/assetlinks.json`.
 6. Create a Google Play Console account (one-time $25), create the app
-   `online.buildcv.app`, upload the `.aab`, add screenshots/description, submit.
+   `online.buildcv.twa`, upload the `.aab`, add screenshots/description, submit.
 
 ## Alternative: Bubblewrap CLI
 ```bash
@@ -25,6 +25,6 @@ This creates `app-release-signed.aab` and prints the SHA-256 fingerprint for
 `assetlinks.json` (step 5 above).
 
 ## Notes
-- Package ID: `online.buildcv.app` (cannot change after Play Store publish).
+- Package ID: `online.buildcv.twa` (cannot change after Play Store publish).
 - Keep the keystore + passwords backed up. Losing them blocks app updates.
 - Every Play Store update needs a higher version code.
