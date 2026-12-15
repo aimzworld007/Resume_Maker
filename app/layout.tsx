@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { LanguageProvider } from "@/lib/i18n";
 import { PwaInstall } from "@/components/pwa-install";
+import { NoticePopup } from "@/components/notice-popup";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
 const roboto = Roboto({
@@ -100,6 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div aria-hidden className="h-[calc(60px+env(safe-area-inset-bottom))] md:hidden" />
           <MobileBottomNav />
           <PwaInstall />
+          <NoticePopup />
           </LanguageProvider>
         </ThemeProvider>
         <Script
