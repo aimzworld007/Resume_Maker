@@ -204,7 +204,8 @@ function RequiredStar() {
 }
 
 function OptionalNote() {
-  return <p className="text-xs text-muted-foreground">Optional — only add if you want it shown on your CV.</p>;
+  const { t } = useLanguage();
+  return <p className="text-xs text-muted-foreground">{t("builder.optionalNote")}</p>;
 }
 
 function FieldHelp({ text }: { text: string }) {
@@ -279,7 +280,8 @@ function hasMeaningfulResumeData(data: ResumeData) {
     personalDetails.dateOfBirth,
     personalDetails.visaStatus,
     personalDetails.drivingLicense,
-    personalDetails.passportNo
+    personalDetails.passportNo,
+    personalDetails.emiratesId
   ].some(hasText);
   const hasExperience = (data.experience ?? []).some((item) =>
     [item.role, item.company, item.location, item.startDate, item.endDate, ...(item.bullets ?? [])].some(hasText)
@@ -1713,7 +1715,7 @@ export function ResumeBuilder({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">{t("builder.personalInfo")} <span className="text-xs font-normal text-primary">{t("builder.basicEssentials")}</span></CardTitle>
-            <p className="text-xs text-muted-foreground"><span className="font-bold text-red-600">*</span> Required basic info for your CV.</p>
+            <p className="text-xs text-muted-foreground"><span className="font-bold text-red-600">*</span> {t("builder.requiredBasic")}</p>
           </CardHeader>
           <CardContent className="grid gap-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -1873,7 +1875,7 @@ export function ResumeBuilder({
             <div className="grid gap-2">
               <Label>{t("builder.visaStatus")} <OptionalBadge /></Label>
               <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.visaStatus")}>
-                <option value="">Select visa status (optional)</option>
+                <option value="">{t("builder.selectVisaOptional")}</option>
                 {["Employment Visa", "Residence Visa", "Visit Visa", "Tourist Visa", "Golden Visa", "Freelance Visa", "Student Visa", "Family Visa", "Own Visa", "No Visa"].map((option) => (
                   <option key={option} value={option}>{option}</option>
                 ))}
@@ -1881,7 +1883,7 @@ export function ResumeBuilder({
               <OptionalNote />
             </div>
             <div className="grid gap-2">
-              <Label>Driving License <OptionalBadge /></Label>
+              <Label>{t("builder.drivingLicense")} <OptionalBadge /></Label>
               <select
                 className="h-11 w-full rounded-md border bg-background px-3 text-sm"
                 value={showDrivingLicense ? "yes" : "no"}
@@ -1891,12 +1893,12 @@ export function ResumeBuilder({
                   if (!show) form.setValue("data.personalDetails.drivingLicense", "", { shouldDirty: true });
                 }}
               >
-                <option value="no">Don&apos;t show (optional)</option>
-                <option value="yes">Add driving license</option>
+                <option value="no">{t("builder.dontShowOptional")}</option>
+                <option value="yes">{t("builder.addDrivingLicense")}</option>
               </select>
               {showDrivingLicense ? (
                 <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.drivingLicense")}>
-                  <option value="">Select license type</option>
+                  <option value="">{t("builder.selectLicenseType")}</option>
                   {["UAE Driving License", "GCC Driving License", "Bangladesh Driving License", "International Driving License", "Valid Driving License"].map((option) => (
                     <option key={option} value={option}>{option}</option>
                   ))}
@@ -1905,7 +1907,7 @@ export function ResumeBuilder({
               <OptionalNote />
             </div>
             <div className="grid gap-2">
-              <Label>Passport Number <OptionalBadge /></Label>
+              <Label>{t("builder.passportNumber")} <OptionalBadge /></Label>
               <select
                 className="h-11 w-full rounded-md border bg-background px-3 text-sm"
                 value={showPassport ? "yes" : "no"}
@@ -1915,14 +1917,14 @@ export function ResumeBuilder({
                   if (!show) form.setValue("data.personalDetails.passportNo", "", { shouldDirty: true });
                 }}
               >
-                <option value="no">Don&apos;t show (optional)</option>
-                <option value="yes">Add passport number</option>
+                <option value="no">{t("builder.dontShowOptional")}</option>
+                <option value="yes">{t("builder.addPassport")}</option>
               </select>
-              {showPassport ? <Input placeholder="Passport number" {...form.register("data.personalDetails.passportNo")} /> : null}
+              {showPassport ? <Input placeholder={t("builder.passportNumberPh")} {...form.register("data.personalDetails.passportNo")} /> : null}
               <OptionalNote />
             </div>
             <div className="grid gap-2">
-              <Label>Emirates ID (EID) <OptionalBadge /></Label>
+              <Label>{t("builder.emiratesId")} <OptionalBadge /></Label>
               <select
                 className="h-11 w-full rounded-md border bg-background px-3 text-sm"
                 value={showEmiratesId ? "yes" : "no"}
@@ -1932,8 +1934,8 @@ export function ResumeBuilder({
                   if (!show) form.setValue("data.personalDetails.emiratesId", "", { shouldDirty: true });
                 }}
               >
-                <option value="no">Don&apos;t show (optional)</option>
-                <option value="yes">Add Emirates ID</option>
+                <option value="no">{t("builder.dontShowOptional")}</option>
+                <option value="yes">{t("builder.addEmiratesId")}</option>
               </select>
               {showEmiratesId ? <Input placeholder="784-XXXX-XXXXXXX-X" {...form.register("data.personalDetails.emiratesId")} /> : null}
               <OptionalNote />
