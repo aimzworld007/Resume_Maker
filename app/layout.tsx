@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Roboto } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -9,10 +8,6 @@ import { PwaInstall } from "@/components/pwa-install";
 import { NoticePopup } from "@/components/notice-popup";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700", "900"]
-});
 const googleAnalyticsId = "G-JN83Y148G8";
 
 export const viewport: Viewport = {
@@ -94,7 +89,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={roboto.className}>
+      <body className={""}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <LanguageProvider>
           {children}
