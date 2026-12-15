@@ -55,6 +55,7 @@
   body {
     @apply bg-background text-foreground antialiased;
     overflow-x: clip;
+    font-family: Roboto, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   }
 
   img,
