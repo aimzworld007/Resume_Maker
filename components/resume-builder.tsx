@@ -199,6 +199,14 @@ function OptionalBadge() {
   return <span className="rounded-full bg-secondary px-2 py-1 text-[10px] font-medium uppercase tracking-normal text-muted-foreground">{t("builder.optional")}</span>;
 }
 
+function RequiredStar() {
+  return <span className="font-bold text-red-600" aria-label="required"> *</span>;
+}
+
+function OptionalNote() {
+  return <p className="text-xs text-muted-foreground">Optional — only add if you want it shown on your CV.</p>;
+}
+
 function FieldHelp({ text }: { text: string }) {
   return (
     <span
@@ -541,6 +549,7 @@ export function ResumeBuilder({
   const socialLinkFields = useFieldArray({ control: form.control, name: "data.personalInfo.socialLinks" });
   const [showPassport, setShowPassport] = useState(Boolean(initialValues.data.personalDetails?.passportNo));
   const [showDrivingLicense, setShowDrivingLicense] = useState(Boolean(initialValues.data.personalDetails?.drivingLicense));
+  const [showEmiratesId, setShowEmiratesId] = useState(Boolean(initialValues.data.personalDetails?.emiratesId));
   const [customizeChoice, setCustomizeChoice] = useState<"yes" | "no" | null>(null);
 
   const data = useWatch({ control: form.control, name: "data" });
@@ -1704,6 +1713,7 @@ export function ResumeBuilder({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">{t("builder.personalInfo")} <span className="text-xs font-normal text-primary">{t("builder.basicEssentials")}</span></CardTitle>
+            <p className="text-xs text-muted-foreground"><span className="font-bold text-red-600">*</span> Required basic info for your CV.</p>
           </CardHeader>
           <CardContent className="grid gap-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -1757,7 +1767,7 @@ export function ResumeBuilder({
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <Label>{t("builder.fullName")}</Label>
+                <Label>{t("builder.fullName").replace(" *", "")}<RequiredStar /></Label>
                 <Input
                   placeholder="Your full name"
                   aria-invalid={Boolean(getFieldMessage("data.personalInfo.fullName"))}
@@ -1780,7 +1790,7 @@ export function ResumeBuilder({
                 </div>
               </div>
               <div className="grid gap-2">
-                <Label>{t("builder.email")}</Label>
+                <Label>{t("builder.email").replace(" *", "")}<RequiredStar /></Label>
                 <Input
                   type="email"
                   placeholder="you@example.com"
@@ -1861,38 +1871,72 @@ export function ResumeBuilder({
               />
             </div>
             <div className="grid gap-2">
-              <Label>{t("builder.visaStatus")}</Label>
-              <Input placeholder="e.g. Employment visa" {...form.register("data.personalDetails.visaStatus")} />
+              <Label>{t("builder.visaStatus")} <OptionalBadge /></Label>
+              <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.visaStatus")}>
+                <option value="">Select visa status (optional)</option>
+                {["Employment Visa", "Residence Visa", "Visit Visa", "Tourist Visa", "Golden Visa", "Freelance Visa", "Student Visa", "Family Visa", "Own Visa", "No Visa"].map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+              <OptionalNote />
             </div>
             <div className="grid gap-2">
-              <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md border bg-background px-3 text-sm font-medium">
-                {t("builder.addDrivingLicense")}
-                <input
-                  type="checkbox"
-                  className="h-5 w-5 accent-primary"
-                  checked={showDrivingLicense}
-                  onChange={(event) => {
-                    setShowDrivingLicense(event.target.checked);
-                    if (!event.target.checked) form.setValue("data.personalDetails.drivingLicense", "", { shouldDirty: true });
-                  }}
-                />
-              </label>
-              {showDrivingLicense ? <Input placeholder="e.g. UAE driving license" {...form.register("data.personalDetails.drivingLicense")} /> : null}
+              <Label>Driving License <OptionalBadge /></Label>
+              <select
+                className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                value={showDrivingLicense ? "yes" : "no"}
+                onChange={(event) => {
+                  const show = event.target.value === "yes";
+                  setShowDrivingLicense(show);
+                  if (!show) form.setValue("data.personalDetails.drivingLicense", "", { shouldDirty: true });
+                }}
+              >
+                <option value="no">Don&apos;t show (optional)</option>
+                <option value="yes">Add driving license</option>
+              </select>
+              {showDrivingLicense ? (
+                <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.drivingLicense")}>
+                  <option value="">Select license type</option>
+                  {["UAE Driving License", "GCC Driving License", "Bangladesh Driving License", "International Driving License", "Valid Driving License"].map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+              ) : null}
+              <OptionalNote />
             </div>
             <div className="grid gap-2">
-              <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md border bg-background px-3 text-sm font-medium">
-                {t("builder.addPassport")}
-                <input
-                  type="checkbox"
-                  className="h-5 w-5 accent-primary"
-                  checked={showPassport}
-                  onChange={(event) => {
-                    setShowPassport(event.target.checked);
-                    if (!event.target.checked) form.setValue("data.personalDetails.passportNo", "", { shouldDirty: true });
-                  }}
-                />
-              </label>
+              <Label>Passport Number <OptionalBadge /></Label>
+              <select
+                className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                value={showPassport ? "yes" : "no"}
+                onChange={(event) => {
+                  const show = event.target.value === "yes";
+                  setShowPassport(show);
+                  if (!show) form.setValue("data.personalDetails.passportNo", "", { shouldDirty: true });
+                }}
+              >
+                <option value="no">Don&apos;t show (optional)</option>
+                <option value="yes">Add passport number</option>
+              </select>
               {showPassport ? <Input placeholder="Passport number" {...form.register("data.personalDetails.passportNo")} /> : null}
+              <OptionalNote />
+            </div>
+            <div className="grid gap-2">
+              <Label>Emirates ID (EID) <OptionalBadge /></Label>
+              <select
+                className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                value={showEmiratesId ? "yes" : "no"}
+                onChange={(event) => {
+                  const show = event.target.value === "yes";
+                  setShowEmiratesId(show);
+                  if (!show) form.setValue("data.personalDetails.emiratesId", "", { shouldDirty: true });
+                }}
+              >
+                <option value="no">Don&apos;t show (optional)</option>
+                <option value="yes">Add Emirates ID</option>
+              </select>
+              {showEmiratesId ? <Input placeholder="784-XXXX-XXXXXXX-X" {...form.register("data.personalDetails.emiratesId")} /> : null}
+              <OptionalNote />
             </div>
           </CardContent>
         </Card>
@@ -2026,7 +2070,7 @@ export function ResumeBuilder({
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              {t("builder.summary")}
+              {t("builder.summary")}<RequiredStar />
               <span className="text-xs font-normal text-primary">{t("builder.basicEssential")}</span>
               <FieldHelp text={t("builder.summaryHelp")} />
             </CardTitle>
