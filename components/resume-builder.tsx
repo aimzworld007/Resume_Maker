@@ -53,7 +53,7 @@ import { buildResumePdfFilename, buildResumeTitle } from "@/lib/resume-title";
 import { johnDoeResumeData } from "@/lib/sample-resume";
 import professionPresets from "@/lib/profession-presets.json";
 import { useLanguage, type TranslationKey } from "@/lib/i18n";
-import { politicalPositions, translatePoliticalPosition } from "@/lib/political-positions";
+import { displayPoliticalPosition, politicalPositions, translatePoliticalPosition } from "@/lib/political-positions";
 
 function BuilderLoadingText({ messageKey }: { messageKey: TranslationKey }) {
   const { t } = useLanguage();
@@ -949,9 +949,7 @@ export function ResumeBuilder({
   }
 
   const stepBarRef = useRef<HTMLDivElement>(null);
-  const visibleSteps = builderSteps.filter(
-    (step) => step.id !== "political" || layout === "political" || layout === "ncp-political"
-  );
+  const visibleSteps = builderSteps;
 
   function stepIndex(stepId = currentStep) {
     return visibleSteps.findIndex((step) => step.id === stepId);
@@ -1123,16 +1121,6 @@ export function ResumeBuilder({
     setCurrentStep(nextStep);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
-  // Political Profile step only exists for political templates. If the user
-  // lands on it with another template (old link, back button, template
-  // switch), send them to Personal Profile instead of a hidden step.
-  useEffect(() => {
-    if (currentStep === "political" && layout !== "political" && layout !== "ncp-political") {
-      goToStep("profile");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStep, layout]);
 
   useEffect(() => {
     const bar = stepBarRef.current;
@@ -2187,6 +2175,12 @@ export function ResumeBuilder({
                       <option key={position.en} value={position.en}>{index + 1}. {position.en} ({position.bn})</option>
                     ))}
                   </select>
+                  {translatePoliticalPosition(form.watch("data.politicalProfile.applyingPosition")) === "Member & Other" ? (
+                    <Input
+                      placeholder="Write your position (optional)"
+                      {...form.register("data.politicalProfile.applyingPositionCustom")}
+                    />
+                  ) : null}
                   <OptionalNote />
                 </div>
                 <div className="grid gap-2">
@@ -3429,7 +3423,7 @@ export function ResumeBuilder({
                       1. Download PDF
                     </Button>
                     <a
-                      href={`mailto:contact@tareqreza.com?subject=${encodeURIComponent(`CV Submission — ${form.watch("data.personalInfo.fullName") || "Candidate"}${form.watch("data.politicalProfile.applyingPosition") ? ` — ${form.watch("data.politicalProfile.applyingPosition")}` : ""}`)}&body=${encodeURIComponent(`Assalamu Alaikum,\n\nI am submitting my CV for the position${form.watch("data.politicalProfile.applyingPosition") ? ` of ${form.watch("data.politicalProfile.applyingPosition")}` : ""} in the NCP UAE Convening Committee.\n\nName: ${form.watch("data.personalInfo.fullName") || ""}\nMobile: ${form.watch("data.personalInfo.phone") || ""}\n\nMy CV PDF is attached.\n\nThank you.`)}`}
+                      href={`mailto:contact@tareqreza.com?subject=${encodeURIComponent(`CV Submission — ${form.watch("data.personalInfo.fullName") || "Candidate"}${form.watch("data.politicalProfile.applyingPosition") ? ` — ${displayPoliticalPosition(form.watch("data.politicalProfile"))}` : ""}`)}&body=${encodeURIComponent(`Assalamu Alaikum,\n\nI am submitting my CV for the position${form.watch("data.politicalProfile.applyingPosition") ? ` of ${displayPoliticalPosition(form.watch("data.politicalProfile"))}` : ""} in the NCP UAE Convening Committee.\n\nName: ${form.watch("data.personalInfo.fullName") || ""}\nMobile: ${form.watch("data.personalInfo.phone") || ""}\n\nMy CV PDF is attached.\n\nThank you.`)}`}
                       className="flex h-12 items-center justify-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground"
                     >
                       2. Open Email App
