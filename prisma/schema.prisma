@@ -354,3 +354,16 @@ model FeatureFlag {
 
   @@map("feature_flags")
 }
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  type      String
+  visitorId String
+  userId    String?
+  resumeId  String?
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([visitorId, type])
+  @@map("analytics_events")
+}

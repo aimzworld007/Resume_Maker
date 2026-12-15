@@ -54,6 +54,7 @@ import { johnDoeResumeData } from "@/lib/sample-resume";
 import professionPresets from "@/lib/profession-presets.json";
 import { useLanguage, type TranslationKey } from "@/lib/i18n";
 import { displayPoliticalPosition, politicalPositions, translatePoliticalPosition } from "@/lib/political-positions";
+import { trackEvent } from "@/lib/track-event";
 
 function BuilderLoadingText({ messageKey }: { messageKey: TranslationKey }) {
   const { t } = useLanguage();
@@ -1481,6 +1482,8 @@ export function ResumeBuilder({
       anchor.download = buildResumePdfFilename(compactData);
       anchor.click();
       URL.revokeObjectURL(url);
+      trackEvent("cv_created", resumeId);
+      trackEvent("cv_downloaded", resumeId);
       if (canSave) {
         setIsPdfThankYouOpen(true);
       } else {
