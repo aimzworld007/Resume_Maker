@@ -51,6 +51,7 @@ export type ResumeData = {
     village?: string;
     presentAddress?: string;
     partyOrOrganisation?: string;
+    applyingPosition?: string;
     constituency?: string;
     currentPosition?: string;
     personalStatement?: string;

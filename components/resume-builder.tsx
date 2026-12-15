@@ -176,6 +176,18 @@ type StartingPoint = "import" | "profession";
 
 const countryOptions = ["Bangladesh","India","Pakistan","Nepal","Sri Lanka","Bhutan","Maldives","United Arab Emirates","Saudi Arabia","Qatar","Kuwait","Oman","Bahrain","Malaysia","Singapore","Indonesia","Philippines","Thailand","Vietnam","Myanmar","China","Japan","South Korea","United Kingdom","United States","Canada","Australia","Germany","Italy","Other"];
 const nationalityOptions = ["Bangladeshi","Indian","Pakistani","Nepali","Sri Lankan","Bhutanese","Maldivian","Emirati","Saudi","Qatari","Kuwaiti","Omani","Bahraini","Malaysian","Singaporean","Indonesian","Filipino","Thai","Vietnamese","Myanmar","Chinese","Japanese","South Korean","British","American","Canadian","Australian","German","Italian","Other"];
+const politicalPositionPresets = [
+  "আহ্বায়ক",
+  "সদস্যসচিব",
+  "সাংগঠনিক সম্পাদক",
+  "অর্থ সম্পাদক",
+  "আন্তর্জাতিক লিয়াজোঁ বিষয়ক সম্পাদক",
+  "দপ্তর সম্পাদক",
+  "আইন সম্পাদক",
+  "প্রচার ও মিডিয়া সম্পাদক",
+  "কর্মসূচি ও পরিকল্পনা সম্পাদক",
+  "সদস্য ও অন্যান্য"
+];
 const educationPresets = ["PSC", "JSC", "SSC", "HSC", "Diploma", "Honours", "Fazil", "Kamil", "Masters", "MPhil", "PhD", "BBA", "BSc", "BA", "MBA", "Custom"];
 const socialLinkTypes = ["LinkedIn","Facebook","GitHub","Website","WhatsApp","Instagram","X (Twitter)","YouTube","Behance","Portfolio","Other"];
 
@@ -1926,6 +1938,13 @@ export function ResumeBuilder({
                 onChange={(event) => form.setValue("data.personalDetails.dateOfBirth", dobFromInputValue(event.target.value), { shouldDirty: true })}
               />
             </div>
+            {layout !== "political" && layout !== "ncp-political" ? (
+              <div className="grid gap-2">
+                <Label>Apply for Position <OptionalBadge /></Label>
+                <Input placeholder="e.g. Sales Executive, Driver, Office Assistant" {...form.register("data.politicalProfile.applyingPosition")} />
+                <OptionalNote />
+              </div>
+            ) : null}
             <div className="grid gap-2">
               <Label>{t("builder.visaStatus")} <OptionalBadge /></Label>
               <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.visaStatus")}>
@@ -2047,6 +2066,20 @@ export function ResumeBuilder({
                 <div className="grid gap-2">
                   <Label>{t("builder.presentAddress")}</Label>
                   <Input placeholder={t("builder.presentAddressPh")} {...form.register("data.politicalProfile.presentAddress")} />
+                </div>
+                <div className="grid gap-2 sm:col-span-2">
+                  <Label>Apply for Position (আবেদনকৃত পদ) <OptionalBadge /></Label>
+                  <select
+                    className="h-11 w-full rounded-md border bg-background px-3 text-sm"
+                    value={politicalPositionPresets.includes(form.watch("data.politicalProfile.applyingPosition") ?? "") ? form.watch("data.politicalProfile.applyingPosition") : ""}
+                    onChange={(event) => form.setValue("data.politicalProfile.applyingPosition", event.target.value, { shouldDirty: true })}
+                  >
+                    <option value="">Select position (optional)</option>
+                    {politicalPositionPresets.map((position, index) => (
+                      <option key={position} value={position}>{index + 1}. {position}</option>
+                    ))}
+                  </select>
+                  <OptionalNote />
                 </div>
                 <div className="grid gap-2">
                   <Label>{t("builder.partyOrganisation")}</Label>

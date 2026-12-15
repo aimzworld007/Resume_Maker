@@ -1482,6 +1482,7 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
             <p className="mt-2 text-sm font-semibold uppercase tracking-wide text-white/85">
               {political.currentPosition || data.personalInfo.headline || "Candidate / Elected Official / Public Leader"}
             </p>
+            {political.applyingPosition ? <p className="mt-1 text-sm font-semibold text-white/90">Applying for: {political.applyingPosition}</p> : null}
             <div className="mt-3">
               <ContactItems data={data} inverse compact />
             </div>
@@ -1677,6 +1678,7 @@ function NcpPoliticalPreview({ data }: { data: ResumeData }) {
             <p className="mt-2 text-sm font-medium text-slate-600">
               {political.currentPosition || data.personalInfo.headline || "Political Leader / Candidate"}
             </p>
+            {political.applyingPosition ? <p className="mt-1 text-sm font-semibold" style={{ color: green }}>Applying for: {political.applyingPosition}</p> : null}
             <div className="mt-4">
               <ContactItems data={data} compact />
             </div>

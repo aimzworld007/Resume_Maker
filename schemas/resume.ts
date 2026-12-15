@@ -89,6 +89,7 @@ export const resumeDataSchema = z.object({
     village: z.string().trim().max(120).optional().or(z.literal("")),
     presentAddress: z.string().trim().max(240).optional().or(z.literal("")),
     partyOrOrganisation: z.string().trim().max(160).optional().or(z.literal("")),
+    applyingPosition: z.string().trim().max(160).optional().or(z.literal("")),
     constituency: z.string().trim().max(160).optional().or(z.literal("")),
     currentPosition: z.string().trim().max(160).optional().or(z.literal("")),
     personalStatement: z.string().trim().max(1500).optional().or(z.literal("")),
