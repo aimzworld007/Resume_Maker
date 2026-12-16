@@ -17,3 +17,12 @@ export function formatCurrency(amount: number, currency = "USD") {
     maximumFractionDigits: 0
   }).format(amount);
 }
+
+export function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** "smooth" unless the user asked the system for reduced motion. */
+export function scrollBehavior(): ScrollBehavior {
+  return prefersReducedMotion() ? "auto" : "smooth";
+}

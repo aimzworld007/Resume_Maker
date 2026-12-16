@@ -20,7 +20,7 @@ export function LanguageToggle() {
         className="h-10 cursor-pointer appearance-none rounded-full bg-transparent pl-3.5 pr-8 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value} aria-label={option.name}>
+          <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}

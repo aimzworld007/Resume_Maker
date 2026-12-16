@@ -8,19 +8,19 @@
     --foreground: 207 52% 16%;
     --card: 0 0% 100%;
     --card-foreground: 207 52% 16%;
-    --primary: 172 90% 29%;
+    --primary: 172 90% 24%;
     --primary-foreground: 0 0% 100%;
     --secondary: 210 40% 96%;
     --secondary-foreground: 207 52% 16%;
     --muted: 210 40% 96%;
-    --muted-foreground: 215 19% 47%;
+    --muted-foreground: 215 19% 44%;
     --accent: 33 100% 50%;
     --accent-foreground: 222 47% 11%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
     --border: 213 32% 92%;
     --input: 213 32% 92%;
-    --ring: 172 90% 29%;
+    --ring: 172 90% 24%;
     --radius: 0.75rem;
   }
 
@@ -70,5 +70,20 @@
     textarea {
       font-size: 16px;
     }
+  }
+}
+
+/* Honour the system "reduce motion" setting: no transitions or animations
+   (loading spinners keep spinning, as they carry meaning). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *:not(.animate-spin),
+  *:not(.animate-spin)::before,
+  *:not(.animate-spin)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

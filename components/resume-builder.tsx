@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProfilePhotoCropDialog } from "@/components/profile-photo-crop-dialog";
 import { PdfThankYouDialog } from "@/components/pdf-thank-you-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -36,6 +36,23 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
   const [isStepSheetOpen, setIsStepSheetOpen] = useState(false);
   const keyboardOpen = useVirtualKeyboardOpen();
   const { activeStep, aiFieldError, applyProfile, autosaveStatus, canSave, currentStep, currentStepIndex, customizeChoice, dialogZoom, displayPreviewData, downloadPdf, form, goNext, goPrevious, goToStepGuarded, isAccountReminderOpen, isLinkedinHelpOpen, isPdfThankYouOpen, isPending, isPhotoCropOpen, isPreviewOpen, layout, message, missingFields, openAccountReminder, photoCropSource, previewZoom, progressPercentage, resumeId, saveCroppedPhoto, saveCurrentLocalDraft, saveMode, setDialogZoom, setIsAccountReminderOpen, setIsLinkedinHelpOpen, setIsPdfThankYouOpen, setIsPhotoCropOpen, setIsPreviewOpen, setMissingFields, setPreviewZoom, skipCurrentStep, stepBarRef, submitForm, t, updateProfileFromCurrentResume, visibleSteps } = builder;
+  const stepRegionRef = useRef<HTMLDivElement>(null);
+  const isFirstStepRender = useRef(true);
+
+  // After a step change, move focus to the new step so screen readers announce
+  // it and Tab continues from its first field. Skipped on first load, and when
+  // a dialog (e.g. the required-fields warning) has taken focus.
+  useEffect(() => {
+    if (isFirstStepRender.current) {
+      isFirstStepRender.current = false;
+      return;
+    }
+    const frame = window.requestAnimationFrame(() => {
+      if (document.activeElement?.closest('[role="dialog"]')) return;
+      stepRegionRef.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [currentStep]);
 
   return (
     <BuilderContext.Provider value={builder}>
@@ -186,7 +203,6 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
                 const Icon = step.icon;
                 const active = step.id === currentStep;
                 const complete = index < currentStepIndex;
-                const distance = Math.abs(index - currentStepIndex);
                 return (
                   <button
                     key={step.id}
@@ -194,7 +210,6 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
                     data-active-step={active ? "true" : undefined}
                     onClick={() => goToStepGuarded(step.id)}
                     aria-current={active ? "step" : undefined}
-                    style={{ opacity: active ? 1 : Math.max(0.28, 0.75 - distance * 0.16) }}
                     className={cn(
                       "flex shrink-0 snap-center items-center gap-2 whitespace-nowrap rounded-full border font-semibold transition-all duration-500",
                       active
@@ -243,7 +258,14 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
         onSubmit={submitForm}
         className="space-y-4"
       >
-        <div key={currentStep} className="space-y-4 animate-in fade-in slide-in-from-right-2 duration-300">
+        <div
+          key={currentStep}
+          ref={stepRegionRef}
+          tabIndex={-1}
+          role="region"
+          aria-label={`${t("builder.step")} ${Math.max(1, currentStepIndex + 1)} ${t("builder.of")} ${visibleSteps.length}: ${t(`step.${activeStep.id}` as TranslationKey)}`}
+          className="space-y-4 outline-none animate-in fade-in slide-in-from-right-2 duration-300"
+        >
         {currentStep === "start" ? (<StartStep />) : null}
 
         {(currentStep === "profile" || currentStep === "political" || currentStep === "details" || currentStep === "summary") ? (
@@ -391,7 +413,7 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
         <div className="mb-2 flex items-center justify-between gap-2">
           <p className="text-sm font-semibold">{t("builder.preview")}</p>
           <div className="flex items-center gap-2">
-            <label className="flex items-center gap-1 rounded-full border bg-background px-2 shadow-sm">
+            <label className="flex items-center gap-1 rounded-full border bg-background px-2 shadow-sm focus-within:ring-2 focus-within:ring-ring">
               <ZoomIn className="h-4 w-4 text-muted-foreground" />
               <select
                 aria-label={t("builder.previewZoom")}

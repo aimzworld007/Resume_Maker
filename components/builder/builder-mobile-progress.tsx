@@ -40,7 +40,6 @@ export function BuilderMobileProgress({
           type="button"
           onClick={onOpenSteps}
           aria-haspopup="dialog"
-          aria-label={`${t("builder.allSteps")}: ${t("builder.step")} ${stepNumber} ${t("builder.of")} ${stepCount}, ${stepTitle}`}
           className="-m-2 min-h-11 min-w-0 rounded-xl p-2 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="block text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -50,6 +49,7 @@ export function BuilderMobileProgress({
             <span className="truncate">{stepTitle}</span>
             <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </span>
+          <span className="sr-only">, {t("builder.allSteps")}</span>
         </button>
         <div className="flex shrink-0 items-center gap-2">
           <span className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary">

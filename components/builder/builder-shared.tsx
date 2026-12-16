@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useId, useRef, useState } from "react";
 // Constants, types and pure helpers of the resume builder (moved from resume-builder.tsx).
 import { type TranslationKey, useLanguage } from "@/lib/i18n";
 import dynamic from "next/dynamic";
@@ -171,14 +172,60 @@ export function OptionalNote() {
 }
 
 export function FieldHelp({ text }: { text: string }) {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const [shift, setShift] = useState(0);
+  const wrapperRef = useRef<HTMLSpanElement>(null);
+  const bubbleId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!wrapperRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
   return (
-    <span
-      className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      title={text}
-      aria-label={text}
-      tabIndex={0}
-    >
-      <HelpCircle className="h-4 w-4" />
+    <span ref={wrapperRef} className="relative inline-flex shrink-0">
+      <button
+        type="button"
+        className="relative inline-flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors before:absolute before:-inset-3 before:content-[''] hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        title={text}
+        aria-label={`${t("builder.helpToggle")}: ${text}`}
+        aria-expanded={open}
+        aria-controls={open ? bubbleId : undefined}
+        onClick={() => {
+          if (!open) {
+            // Measure before the bubble exists (once shown it can widen the page on phones),
+            // and nudge it left when the icon sits near the right edge.
+            const rect = wrapperRef.current?.getBoundingClientRect();
+            const viewportWidth = document.documentElement.clientWidth;
+            if (rect) setShift(Math.min(0, viewportWidth - 12 - rect.left - Math.min(288, viewportWidth - 24)));
+          }
+          setOpen((value) => !value);
+        }}
+      >
+        <HelpCircle className="h-4 w-4" aria-hidden="true" />
+      </button>
+      {open ? (
+        <span
+          id={bubbleId}
+          role="note"
+          style={{ transform: `translateX(${shift}px)` }}
+          className="absolute left-0 top-full z-40 mt-2 block w-[min(18rem,calc(100vw-1.5rem))] rounded-xl border bg-card p-3 text-left text-sm font-normal normal-case leading-5 tracking-normal text-card-foreground shadow-lg"
+        >
+          {text}
+        </span>
+      ) : null}
     </span>
   );
 }
