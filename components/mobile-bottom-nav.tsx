@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FilePlus2, Home, LayoutTemplate, Menu, Wrench } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { FilePlus2, Home, LayoutTemplate, Menu, Wrench, X } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { initialsFrom } from "@/components/auth/account-menu";
 import { MobileMenuPanel } from "@/components/mobile-menu-panel";
 import { cn } from "@/lib/utils";
@@ -54,6 +54,7 @@ export function MobileBottomNav() {
   const pathname = usePathname();
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const user = useSessionUser(pathname);
 
   useEffect(() => {
@@ -69,7 +70,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile"
-      className="fixed inset-x-0 bottom-0 z-50 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_16px_rgba(0,0,0,0.10)] backdrop-blur md:hidden"
+      className="pointer-events-auto fixed inset-x-0 bottom-0 z-[60] border-t bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_16px_rgba(0,0,0,0.10)] backdrop-blur md:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-5">
         {items.map(({ href, label, icon: Icon, center }) => {
@@ -91,10 +92,18 @@ export function MobileBottomNav() {
         })}
 
         <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-          <DialogTrigger asChild>
-            <button type="button" className={cn(tabClass, accountActive && "text-primary")}>
+          <button
+            ref={toggleRef}
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+            className={cn(tabClass, accountActive && "text-primary")}
+          >
               <span className={cn("flex h-8 w-14 items-center justify-center rounded-full transition-all", accountActive && "bg-primary/15")}>
-                {isLoggedIn ? (
+                {menuOpen ? (
+                  <X className="h-6 w-6" strokeWidth={2.4} aria-hidden="true" />
+                ) : isLoggedIn ? (
                   <span
                     aria-hidden="true"
                     className={cn(
@@ -114,17 +123,23 @@ export function MobileBottomNav() {
                 )}
               </span>
               <span>{isLoggedIn ? t("nav.account") : t("nav.menu")}</span>
-            </button>
-          </DialogTrigger>
+          </button>
           <DialogContent
+            onPointerDownOutside={(event) => {
+              // The tab toggles the drawer itself; don't let the outside-press close race it.
+              if (toggleRef.current?.contains(event.target as Node)) event.preventDefault();
+            }}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              toggleRef.current?.focus();
+            }}
             className={cn(
-              "bottom-0 left-0 top-auto w-full max-w-none translate-x-0 translate-y-0 gap-0 rounded-b-none rounded-t-3xl p-0",
-              "max-h-[85dvh] pb-[env(safe-area-inset-bottom)] md:hidden",
-              "duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom"
+              "bottom-[calc(69px+env(safe-area-inset-bottom))] left-auto right-0 top-0 w-[min(85vw,340px)] max-w-none translate-x-0 translate-y-0",
+              "max-h-none content-start gap-0 rounded-none rounded-l-3xl border-y-0 border-r-0 p-0 md:hidden",
+              "duration-300 data-[state=open]:animate-in data-[state=open]:slide-in-from-right data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right"
             )}
           >
-            <div className="border-b px-5 pb-4 pr-14 pt-3">
-              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-muted-foreground/30" aria-hidden="true" />
+            <div className="border-b px-5 pb-4 pr-14 pt-[calc(1.25rem+env(safe-area-inset-top))]">
               <div className="flex items-center gap-3">
                 {isLoggedIn ? (
                   <span
