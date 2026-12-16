@@ -15,8 +15,8 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-4 sm:h-16 sm:px-6 lg:px-8">
-        <Link href="/" className="flex min-w-0 items-center gap-2 rounded-md" aria-label="BuildCV.online home">
-          <BrandLogo compactBelow400 className="h-8 sm:h-9" />
+        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md" aria-label="BuildCV.online home">
+          <BrandLogo compactBelow400 compactTablet className="h-8 sm:h-9" />
         </Link>
         <HeaderNav isLoggedIn={isLoggedIn} donateUrl={donateUrl} />
         <div className="hidden shrink-0 items-center gap-2 md:flex">

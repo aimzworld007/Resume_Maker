@@ -7,7 +7,7 @@ import { useLanguage } from "@/lib/i18n";
 export function HeaderNav({ isLoggedIn, donateUrl }: { isLoggedIn: boolean; donateUrl: string }) {
   const { t } = useLanguage();
   return (
-    <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+    <nav className="hidden items-center gap-4 whitespace-nowrap text-sm text-muted-foreground md:flex lg:gap-6">
       <Link href="/templates">{t("nav.templates")}</Link>
       <Link href="/builder">{t("nav.builder")}</Link>
       <Link href="/resume-tools">{t("nav.tools")}</Link>
