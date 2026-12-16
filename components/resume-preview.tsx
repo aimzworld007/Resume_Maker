@@ -747,7 +747,7 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
             <div className="mt-2"><ContactItems data={data} compact align="center" /></div>
           </div>
         </header>
-        <div className="grid gap-5 pt-3 sm:grid-cols-[1fr_210px]">
+        <div className="grid gap-5 pt-3 grid-cols-[1fr_210px]">
           <main>{Summary}{CoreMainContent}{promoteSidebarSections ? CoreSidebarContent : null}{Experience}{MainExtras}</main>
           <aside>{promoteSidebarSections ? null : CoreSidebarContent}{isSidebar("languages") && languages.length ? <DocxOnePageSection data={data} title="Languages" icon={Languages} tight><SmartLanguageList data={data} languages={languages} compact /></DocxOnePageSection> : null}{isSidebar("hobbies") && data.hobbies?.length && !compactMode ? <DocxOnePageSection data={data} title="Hobbies" icon={Heart} tight><p>{data.hobbies.join(" | ")}</p></DocxOnePageSection> : null}{isSidebar("signature") ? <SignatureBlock data={data} /> : null}</aside>
         </div>
@@ -756,7 +756,7 @@ function DocxOnePagePreview({ data, layout }: { data: ResumeData; layout: DocxOn
   }
 
   return (
-    <article className={cn(onePageClassName, "grid sm:grid-cols-[220px_1fr]")} style={getResumeStyle(data, layout)}>
+    <article className={cn(onePageClassName, "grid grid-cols-[220px_1fr]")} style={getResumeStyle(data, layout)}>
       <aside
         className={cn("p-6", isDarkSidebar ? "text-white" : "border-r bg-slate-50 text-slate-900")}
         style={isDarkSidebar ? { backgroundColor: isElon ? "#111827" : accentColor } : { borderColor: `${accentColor}33` }}
@@ -858,7 +858,7 @@ function ThreeDTemplatePreview({ data }: { data: ResumeData }) {
 
   return (
     <article
-      className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-sm border border-[#d7d8d8] bg-[#f4f4f2] p-5 sm:p-8 text-[#2e3438]"
+      className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-sm border border-[#d7d8d8] bg-[#f4f4f2] p-8 text-[#2e3438]"
       style={{
         ...getResumeStyle(data, "3d-template"),
         boxShadow: "0 22px 38px rgba(30, 34, 38, 0.22), inset 0 0 0 1px rgba(255,255,255,0.75)"
@@ -1346,7 +1346,7 @@ function UaeGulfPreview({ data }: { data: ResumeData }) {
         </section>
       </aside>
 
-      <main className="px-5 py-6 sm:px-9 sm:py-8">
+      <main className="px-9 py-8">
         <header className="border-b pb-5" style={{ borderColor: `${accent}55` }}>
           <p className="text-sm font-semibold uppercase tracking-normal" style={{ color: accent }}>
             {data.personalInfo.headline || "Target Role"}
@@ -1463,7 +1463,7 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
         <span className="flex-1" style={{ backgroundColor: red }} />
       </div>
 
-      <header className="px-5 pb-6 pt-6 sm:px-9 sm:pt-8 text-white" style={{ backgroundColor: navy }}>
+      <header className="px-9 pb-6 pt-8 text-white" style={{ backgroundColor: navy }}>
         <div className="flex items-start gap-5">
           {data.personalInfo.photo ? (
             <ProfilePhoto src={data.personalInfo.photo} className="h-28 w-28 shrink-0 border-2 border-white/70" />
@@ -1487,7 +1487,7 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
         </div>
       </header>
 
-      <div className="grid gap-7 px-5 sm:px-9 py-7 sm:grid-cols-[1fr_210px]">
+      <div className="grid gap-7 px-9 py-7 grid-cols-[1fr_210px]">
         <main>
           <section>
             <SectionHeading data={data} title="Personal Statement" icon={Flag} className="border-b-2 pb-2" />
@@ -1563,7 +1563,7 @@ function PoliticalPreview({ data }: { data: ResumeData }) {
           </div>
         </main>
 
-        <aside className="space-y-6 border-slate-200 sm:border-l sm:pl-5">
+        <aside className="space-y-6 border-slate-200 border-l pl-5">
           {identityDetails.length ? (
             <section>
               <SectionHeading data={data} title="Personal Details" icon={UserRound} />
@@ -1662,7 +1662,7 @@ function NcpPoliticalPreview({ data }: { data: ResumeData }) {
       style={getResumeStyle(data, "ncp-political")}
     >
       <div className="h-1.5" style={{ backgroundColor: green }} />
-      <div className="px-6 py-8 sm:px-10">
+      <div className="px-10 py-8">
         <header className="flex items-start justify-between gap-5 border-b border-slate-200 pb-6">
           <div className="min-w-0">
             <h1 className="text-4xl font-bold leading-none tracking-tight">
@@ -1754,7 +1754,7 @@ function NcpPoliticalPreview({ data }: { data: ResumeData }) {
           {identityDetails.length ? (
             <section>
               <SectionHeading data={data} title="Personal Details" icon={UserRound} />
-              <div className="mt-3 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+              <div className="mt-3 grid gap-x-8 gap-y-2 text-sm grid-cols-2">
                 {identityDetails.map(([label, value]) => (
                   <p key={label} className="flex justify-between gap-4 border-b border-slate-100 pb-1.5">
                     <span className="text-slate-500">{label}</span>
@@ -1845,7 +1845,7 @@ export function ResumePreview({
   if (layout === "executive") {
     return (
       <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm" style={resumeStyle}>
-        <header className="flex items-center gap-5 px-5 sm:px-8 py-7 text-white" style={{ backgroundColor: accentColor }}>
+        <header className="flex items-center gap-5 px-8 py-7 text-white" style={{ backgroundColor: accentColor }}>
           <ProfilePhoto src={data.personalInfo.photo} className="h-28 w-28 shrink-0 border border-white/20" />
           <div>
             <h1 className="text-4xl font-bold uppercase leading-tight">{data.personalInfo.fullName || "Candidate Name"}</h1>
@@ -1855,7 +1855,7 @@ export function ResumePreview({
             </div>
           </div>
         </header>
-        <div className="grid gap-6 px-5 sm:px-8 py-7 sm:grid-cols-[1fr_240px]">
+        <div className="grid gap-6 px-8 py-7 grid-cols-[1fr_240px]">
           <main>
             <CorporateMainSection title="Career Objective" data={data} icon={UserRound}>
               <p>{data.summary || "A focused career objective will appear here."}</p>
@@ -1886,7 +1886,7 @@ export function ResumePreview({
             {isMain("certifications") ? <CertificationsBlock data={data} /> : null}
             {isMain("customSections") ? <CustomSectionsBlock data={data} /> : null}
           </main>
-          <aside className="space-y-5 border-slate-200 sm:border-l sm:pl-5">
+          <aside className="space-y-5 border-slate-200 border-l pl-5">
             {isSidebar("skills") ? <SkillsBlock data={data} /> : null}
             {isSidebar("hobbies") ? <HobbiesBlock data={data} /> : null}
             {isSidebar("education") ? <EducationBlock data={data} /> : null}
@@ -1912,7 +1912,7 @@ export function ResumePreview({
     const details = [data.personalDetails?.nationality, data.personalDetails?.visaStatus, data.personalDetails?.drivingLicense].filter(Boolean);
 
     return (
-      <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm sm:grid-cols-[220px_1fr]" style={resumeStyle}>
+      <article className="mx-auto grid aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white text-slate-950 shadow-sm grid-cols-[220px_1fr]" style={resumeStyle}>
         <aside className="px-6 py-8 text-white" style={{ backgroundColor: accentColor }}>
           <div className="mb-8">
             <ProfilePhoto src={data.personalInfo.photo} className="mb-4 h-28 w-28 border border-white/20" />
@@ -1970,7 +1970,7 @@ export function ResumePreview({
           {isSidebar("signature") ? <SignatureBlock data={data} inverse /> : null}
         </aside>
 
-        <main className="px-5 py-6 sm:px-8 sm:py-8">
+        <main className="px-8 py-8">
           <CorporateMainSection title="Summary" data={data} icon={UserRound}>
             <p>{data.summary || "A concise professional summary will appear here."}</p>
           </CorporateMainSection>
@@ -2054,7 +2054,7 @@ export function ResumePreview({
 
   if (layout === "classic") {
     return (
-      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-5 sm:p-9 text-slate-950 shadow-sm" style={resumeStyle}>
+      <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-9 text-slate-950 shadow-sm" style={resumeStyle}>
         <header className="border-b-2 pb-4 text-center" style={{ borderColor: accentColor }}>
           <ProfilePhoto src={data.personalInfo.photo} className="mx-auto mb-3 rounded-full" />
           <h1 className="text-3xl font-bold uppercase" style={{ color: getHeadingColor(data) }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
@@ -2073,7 +2073,7 @@ export function ResumePreview({
 
         <ExperienceSection data={data} />
 
-        <section className="mt-5 grid gap-5 sm:grid-cols-2">
+        <section className="mt-5 grid gap-5 grid-cols-2">
           <EducationBlock data={data} />
           <SkillsBlock data={data} />
           <HobbiesBlock data={data} />
@@ -2089,7 +2089,7 @@ export function ResumePreview({
   if (layout === "compact") {
     return (
       <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-6 text-slate-950 shadow-sm" style={resumeStyle}>
-        <header className="grid gap-4 border-b pb-4 sm:grid-cols-[1fr_180px]">
+        <header className="grid gap-4 border-b pb-4 grid-cols-[1fr_180px]">
           <div>
             <ProfilePhoto src={data.personalInfo.photo} className="mb-3 h-20 w-20" />
             <h1 className="text-2xl font-bold" style={{ color: getHeadingColor(data) }}>{data.personalInfo.fullName || "Candidate Name"}</h1>
@@ -2097,12 +2097,12 @@ export function ResumePreview({
               {data.personalInfo.headline || "Target Role"}
             </p>
           </div>
-          <div className="text-xs leading-5 text-slate-600 sm:text-right">
+          <div className="text-xs leading-5 text-slate-600 text-right">
             <ContactItems data={data} compact align="right" />
           </div>
         </header>
 
-        <div className="mt-4 grid gap-5 sm:grid-cols-[1fr_170px]">
+        <div className="mt-4 grid gap-5 grid-cols-[1fr_170px]">
           <main>
             <section>
               <SectionHeading data={data} title="Summary" icon={UserRound} />
@@ -2115,7 +2115,7 @@ export function ResumePreview({
             {isMain("certifications") ? <CertificationsBlock data={data} /> : null}
             {isMain("customSections") ? <CustomSectionsBlock data={data} /> : null}
           </main>
-          <aside className="space-y-5 border-slate-200 sm:border-l sm:pl-4">
+          <aside className="space-y-5 border-slate-200 border-l pl-4">
             {isSidebar("skills") ? <SkillsBlock data={data} /> : null}
             {isSidebar("hobbies") ? <HobbiesBlock data={data} /> : null}
             {isSidebar("education") ? <EducationBlock data={data} /> : null}
@@ -2130,7 +2130,7 @@ export function ResumePreview({
   }
 
   return (
-    <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-5 sm:p-8 text-slate-950 shadow-sm" style={resumeStyle}>
+    <article className="mx-auto aspect-[0.707/1] w-full max-w-[760px] overflow-hidden rounded-lg border bg-white p-8 text-slate-950 shadow-sm" style={resumeStyle}>
       <header className="flex items-start gap-4 border-b pb-4">
         <ProfilePhoto src={data.personalInfo.photo} className="shrink-0" />
         <div>
@@ -2153,7 +2153,7 @@ export function ResumePreview({
 
       <ExperienceSection data={data} />
 
-      <section className="mt-5 grid gap-5 sm:grid-cols-2">
+      <section className="mt-5 grid gap-5 grid-cols-2">
         <EducationBlock data={data} />
         <SkillsBlock data={data} />
         <HobbiesBlock data={data} />
