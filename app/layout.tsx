@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     description: siteDescription,
     images: [
       {
-        url: "/buildcv-social-preview.png",
+        url: "/social-preview.png",
         width: 1200,
         height: 630,
         alt: "BuildCV.online AI resume builder social preview"
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Free AI Resume Builder & CV Maker",
     description: siteDescription,
-    images: ["/buildcv-social-preview.png"]
+    images: ["/social-preview.png"]
   },
   robots: {
     index: true,
