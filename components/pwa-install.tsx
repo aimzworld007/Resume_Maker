@@ -51,7 +51,7 @@ export function PwaInstall() {
   return (
     <div className="fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 rounded-2xl border bg-background/95 p-3 shadow-xl backdrop-blur md:inset-x-auto md:right-4 md:bottom-4 md:max-w-sm">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/pwa-icon?size=192" alt="" className="h-11 w-11 rounded-xl" />
+      <img src="/android-chrome-192x192.png" alt="" className="h-11 w-11 rounded-xl border" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold">Install BuildCV app</p>
         <p className="text-xs text-muted-foreground">Faster, works offline.</p>
