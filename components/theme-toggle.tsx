@@ -28,7 +28,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
       {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-      <span className="hidden sm:inline">{isDark ? t("theme.light") : t("theme.dark")}</span>
+      <span className="hidden lg:inline">{isDark ? t("theme.light") : t("theme.dark")}</span>
     </Button>
   );
 }
