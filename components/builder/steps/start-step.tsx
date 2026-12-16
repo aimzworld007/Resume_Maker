@@ -8,7 +8,7 @@ import { type TranslationKey } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { useBuilder } from "@/components/builder/builder-context";
-import { FieldHelp, importOptions, professionOptions } from "@/components/builder/builder-shared";
+import { FieldHelp, importOptions, professionOptions, SectionIcon } from "@/components/builder/builder-shared";
 
 export function StartStep() {
   const { applyProfessionPreset, cvTitleCard, importCvFile, importError, importSource, selectedProfessionId, selectedTemplate, setIsLinkedinHelpOpen, setMessage, setStartingPoint, startingPoint, t } = useBuilder();
@@ -33,7 +33,7 @@ export function StartStep() {
     <div className="hidden space-y-4 md:block">
     <Card>
       <CardHeader>
-        <CardTitle>{t("builder.haveExistingCv")}</CardTitle>
+        <CardTitle className="flex items-center gap-3"><SectionIcon icon={FileUp} />{t("builder.haveExistingCv")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="rounded-md border bg-secondary/50 p-3">
@@ -95,7 +95,7 @@ export function StartStep() {
         <CardHeader>
           <CardTitle className="flex flex-wrap items-center justify-between gap-3">
             <span className="flex items-center gap-2">
-              <FileUp className="h-5 w-5" />
+              <SectionIcon icon={FileUp} />
               {t("builder.importExistingTitle")}
             </span>
             <span className="rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
@@ -160,7 +160,7 @@ export function StartStep() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Briefcase className="h-5 w-5" />
+            <SectionIcon icon={Briefcase} />
             {t("builder.selectProfessionCustom")}
           </CardTitle>
         </CardHeader>

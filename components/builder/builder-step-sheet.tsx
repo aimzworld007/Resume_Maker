@@ -42,47 +42,66 @@ export function BuilderStepSheet({
             {t("builder.step")} {currentStepIndex + 1} {t("builder.of")} {steps.length}
           </DialogDescription>
         </div>
-        <ol className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2">
-          {steps.map((step, index) => {
-            const Icon = step.icon;
-            const active = index === currentStepIndex;
-            const complete = index < currentStepIndex;
-            return (
-              <li key={step.id}>
-                <button
-                  type="button"
-                  aria-current={active ? "step" : undefined}
-                  onClick={() => onSelectStep(step.id)}
-                  className={cn(
-                    "flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors",
-                    active ? "bg-primary/10" : "hover:bg-secondary"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
-                      active && "bg-primary text-primary-foreground",
-                      complete && "bg-primary/15 text-primary",
-                      !active && !complete && "bg-secondary text-muted-foreground"
-                    )}
-                  >
-                    {complete ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={cn("block truncate font-semibold", active && "text-primary")}>
-                      {index + 1}. {t(`step.${step.id}` as TranslationKey)}
-                    </span>
-                    <span className="block text-xs text-muted-foreground">
-                      {active ? t("builder.currentStep") : complete ? t("builder.stepDone") : step.optional ? t("builder.optional") : null}
-                    </span>
-                  </span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        <StepList steps={steps} currentStepIndex={currentStepIndex} onSelectStep={onSelectStep} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2" />
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The 13 steps with done / current / optional status; shared by the phone sheet and the desktop menu. */
+export function StepList({
+  steps,
+  currentStepIndex,
+  onSelectStep,
+  className
+}: {
+  steps: readonly Step[];
+  currentStepIndex: number;
+  onSelectStep: (id: BuilderStepId) => void;
+  className?: string;
+}) {
+  const { t } = useLanguage();
+
+  return (
+    <ol className={className}>
+      {steps.map((step, index) => {
+        const Icon = step.icon;
+        const active = index === currentStepIndex;
+        const complete = index < currentStepIndex;
+        return (
+          <li key={step.id}>
+            <button
+              type="button"
+              aria-current={active ? "step" : undefined}
+              onClick={() => onSelectStep(step.id)}
+              className={cn(
+                "flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors",
+                active ? "bg-primary/10" : "hover:bg-secondary"
+              )}
+            >
+              <span
+                className={cn(
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
+                  active && "bg-primary text-primary-foreground",
+                  complete && "bg-primary/15 text-primary",
+                  !active && !complete && "bg-secondary text-muted-foreground"
+                )}
+              >
+                {complete ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className={cn("block truncate font-semibold", active && "text-primary")}>
+                  {index + 1}. {t(`step.${step.id}` as TranslationKey)}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {active ? t("builder.currentStep") : complete ? t("builder.stepDone") : step.optional ? t("builder.optional") : null}
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </button>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

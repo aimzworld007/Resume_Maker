@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Download, LogIn, Maximize2, Printer, Save, ShieldCheck, UserPlus, ZoomIn, ZoomOut } from "lucide-react";
 import Link from "next/link";
 import { BuilderMobileProgress } from "@/components/builder/builder-mobile-progress";
+import { BuilderStepMenu } from "@/components/builder/builder-step-menu";
 import { BuilderStepSheet } from "@/components/builder/builder-step-sheet";
 import { useVirtualKeyboardOpen } from "@/components/builder/use-virtual-keyboard";
 import { type TranslationKey } from "@/lib/i18n";
@@ -35,7 +36,7 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
   const builder = useResumeBuilder(props);
   const [isStepSheetOpen, setIsStepSheetOpen] = useState(false);
   const keyboardOpen = useVirtualKeyboardOpen();
-  const { activeStep, aiFieldError, applyProfile, autosaveStatus, canSave, currentStep, currentStepIndex, customizeChoice, dialogZoom, displayPreviewData, downloadPdf, form, goNext, goPrevious, goToStepGuarded, isAccountReminderOpen, isLinkedinHelpOpen, isPdfThankYouOpen, isPending, isPhotoCropOpen, isPreviewOpen, layout, message, missingFields, openAccountReminder, photoCropSource, previewZoom, progressPercentage, resumeId, saveCroppedPhoto, saveCurrentLocalDraft, saveMode, setDialogZoom, setIsAccountReminderOpen, setIsLinkedinHelpOpen, setIsPdfThankYouOpen, setIsPhotoCropOpen, setIsPreviewOpen, setMissingFields, setPreviewZoom, skipCurrentStep, stepBarRef, submitForm, t, updateProfileFromCurrentResume, visibleSteps } = builder;
+  const { activeStep, aiFieldError, applyProfile, autosaveStatus, canSave, currentStep, currentStepIndex, customizeChoice, dialogZoom, displayPreviewData, downloadPdf, form, goNext, goPrevious, goToStepGuarded, isAccountReminderOpen, isLinkedinHelpOpen, isPdfThankYouOpen, isPending, isPhotoCropOpen, isPreviewOpen, layout, message, missingFields, openAccountReminder, photoCropSource, previewZoom, progressPercentage, resumeId, saveCroppedPhoto, saveCurrentLocalDraft, saveMode, setDialogZoom, setIsAccountReminderOpen, setIsLinkedinHelpOpen, setIsPdfThankYouOpen, setIsPhotoCropOpen, setIsPreviewOpen, setMissingFields, setPreviewZoom, skipCurrentStep, submitForm, t, updateProfileFromCurrentResume, visibleSteps } = builder;
   const stepRegionRef = useRef<HTMLDivElement>(null);
   const isFirstStepRender = useRef(true);
 
@@ -157,23 +158,18 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
         />
         <div
           className={cn(
-            "z-30 hidden rounded-xl border bg-card/95 p-3 shadow-sm backdrop-blur sm:p-4 md:block xl:col-span-2",
+            "z-30 hidden items-center gap-4 rounded-2xl border bg-card/95 px-4 py-2.5 shadow-sm backdrop-blur md:flex xl:col-span-2",
             saveMode === "profile" ? "lg:sticky lg:top-4" : "sticky top-16 xl:top-[72px]"
           )}
         >
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-sm font-semibold">
-                {t("builder.step")} {Math.max(1, currentStepIndex + 1)} {t("builder.of")} {visibleSteps.length}: {t(`step.${activeStep.id}` as TranslationKey)}
-              </p>
-              <p className="hidden text-xs text-muted-foreground sm:block">{t("builder.stepHint")}</p>
-            </div>
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-              {progressPercentage}%
+          <p className="flex min-w-0 shrink-0 items-baseline gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {t("builder.step")} {Math.max(1, currentStepIndex + 1)} {t("builder.of")} {visibleSteps.length}
             </span>
-          </div>
+            <span className="truncate text-base font-bold">{t(`step.${activeStep.id}` as TranslationKey)}</span>
+          </p>
           <div
-            className="h-1.5 overflow-hidden rounded-full bg-secondary sm:mb-3 sm:h-2"
+            className="h-2 min-w-24 flex-1 overflow-hidden rounded-full bg-secondary"
             role="progressbar"
             aria-label={t("builder.progressAria")}
             aria-valuemin={0}
@@ -185,73 +181,14 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
-          <div className="hidden items-center gap-2 sm:flex">
-            <button
-              type="button"
-              onClick={goPrevious}
-              disabled={currentStepIndex <= 0}
-              aria-label="Previous step"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-background shadow-sm transition hover:border-primary disabled:opacity-30"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <div
-              ref={stepBarRef}
-              className="relative flex flex-1 snap-x items-center gap-2 overflow-x-auto scroll-smooth px-[38%] py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {visibleSteps.map((step, index) => {
-                const Icon = step.icon;
-                const active = step.id === currentStep;
-                const complete = index < currentStepIndex;
-                return (
-                  <button
-                    key={step.id}
-                    type="button"
-                    data-active-step={active ? "true" : undefined}
-                    onClick={() => goToStepGuarded(step.id)}
-                    aria-current={active ? "step" : undefined}
-                    className={cn(
-                      "flex shrink-0 snap-center items-center gap-2 whitespace-nowrap rounded-full border font-semibold transition-all duration-500",
-                      active
-                        ? "min-h-12 scale-105 border-primary bg-primary px-5 text-sm text-primary-foreground shadow-md"
-                        : "min-h-10 bg-background px-3.5 text-xs text-muted-foreground hover:border-primary/50",
-                      complete && !active && "border-primary/40 text-primary"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "flex shrink-0 items-center justify-center rounded-full",
-                        active ? "h-7 w-7 bg-primary-foreground/20" : "h-6 w-6 bg-secondary"
-                      )}
-                    >
-                      {complete ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
-                    </span>
-                    {t(`step.${step.id}` as TranslationKey)}
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              type="button"
-              onClick={goNext}
-              disabled={currentStepIndex >= visibleSteps.length - 1}
-              aria-label="Next step"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-background shadow-sm transition hover:border-primary disabled:opacity-30"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
-          <div className="mt-2 hidden items-center justify-center gap-1.5 sm:flex" aria-hidden="true">
-            {visibleSteps.map((step, index) => (
-              <span
-                key={step.id}
-                className={cn(
-                  "h-1.5 rounded-full transition-all duration-300",
-                  index === currentStepIndex ? "w-6 bg-primary" : index < currentStepIndex ? "w-1.5 bg-primary/60" : "w-1.5 bg-secondary"
-                )}
-              />
-            ))}
-          </div>
+          <span className="shrink-0 rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+            {progressPercentage}%
+          </span>
+          <BuilderStepMenu
+            steps={visibleSteps}
+            currentStepIndex={Math.max(0, currentStepIndex)}
+            onSelectStep={goToStepGuarded}
+          />
         </div>
 
       <form

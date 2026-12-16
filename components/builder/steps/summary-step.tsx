@@ -1,5 +1,6 @@
 "use client";
 
+import { FileText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -7,7 +8,7 @@ import { type TranslationKey } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useBuilder } from "@/components/builder/builder-context";
-import { FieldHelp, RequiredStar, hobbyOptions, professionOptions, quickSelectClass, skillPresetGroups, softSkillOptions } from "@/components/builder/builder-shared";
+import { FieldHelp, hobbyOptions, professionOptions, quickSelectClass, RequiredStar, SectionIcon, skillPresetGroups, softSkillOptions } from "@/components/builder/builder-shared";
 import { AiSuggestButton, FieldError } from "@/components/builder/fields";
 
 export function SummaryStep() {
@@ -17,7 +18,7 @@ export function SummaryStep() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          {t("builder.summary")}<RequiredStar />
+          <SectionIcon icon={FileText} />{t("builder.summary")}<RequiredStar />
           <span className="text-xs font-normal text-primary">{t("builder.basicEssential")}</span>
           <FieldHelp text={t("builder.summaryHelp")} />
         </CardTitle>

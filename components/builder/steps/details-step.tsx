@@ -1,10 +1,11 @@
 "use client";
 
+import { BookOpen, CalendarDays, Flag, IdCard } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { FieldIcon, Input } from "@/components/ui/input";
 import { useBuilder } from "@/components/builder/builder-context";
-import { OptionalBadge, OptionalNote, dobFromInputValue, dobToInputValue, nationalityOptions } from "@/components/builder/builder-shared";
+import { dobFromInputValue, dobToInputValue, nationalityOptions, OptionalBadge, OptionalNote, SectionIcon } from "@/components/builder/builder-shared";
 
 export function DetailsStep() {
   const { form, setShowEmiratesId, setShowPassport, showEmiratesId, showPassport, t } = useBuilder();
@@ -12,21 +13,23 @@ export function DetailsStep() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">{t("builder.moreDetails")} <OptionalBadge /></CardTitle>
+        <CardTitle className="flex items-center gap-2"><SectionIcon icon={IdCard} />{t("builder.moreDetails")} <OptionalBadge /></CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <Label htmlFor="field-data-personalDetails-nationality">{t("builder.nationality")}</Label>
-          <select id="field-data-personalDetails-nationality" className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.nationality")}>
-            <option value="">{t("builder.selectNationality")}</option>
-            {nationalityOptions.map((nationality) => (
-              <option key={nationality} value={nationality}>{nationality}</option>
-            ))}
-          </select>
+          <FieldIcon icon={Flag}>
+            <select id="field-data-personalDetails-nationality" className="h-11 w-full rounded-md border bg-background px-3 pl-10 text-sm" {...form.register("data.personalDetails.nationality")}>
+              <option value="">{t("builder.selectNationality")}</option>
+              {nationalityOptions.map((nationality) => (
+                <option key={nationality} value={nationality}>{nationality}</option>
+              ))}
+            </select>
+          </FieldIcon>
         </div>
         <div className="grid gap-2">
           <Label htmlFor="field-dateOfBirth">{t("builder.dateOfBirth")}</Label>
-          <Input id="field-dateOfBirth"
+          <Input icon={CalendarDays} id="field-dateOfBirth"
             type="date"
             value={dobToInputValue(form.watch("data.personalDetails.dateOfBirth"))}
             onChange={(event) => form.setValue("data.personalDetails.dateOfBirth", dobFromInputValue(event.target.value), { shouldDirty: true })}
@@ -66,7 +69,7 @@ export function DetailsStep() {
             <option value="no">{t("builder.dontShowOptional")}</option>
             <option value="yes">{t("builder.addPassport")}</option>
           </select>
-          {showPassport ? <Input placeholder={t("builder.passportNumberPh")} {...form.register("data.personalDetails.passportNo")} /> : null}
+          {showPassport ? <Input icon={BookOpen} placeholder={t("builder.passportNumberPh")} {...form.register("data.personalDetails.passportNo")} /> : null}
           <OptionalNote />
         </div>
         <div className="grid gap-2">
@@ -83,7 +86,7 @@ export function DetailsStep() {
             <option value="no">{t("builder.dontShowOptional")}</option>
             <option value="yes">{t("builder.addEmiratesId")}</option>
           </select>
-          {showEmiratesId ? <Input placeholder="784-XXXX-XXXXXXX-X" {...form.register("data.personalDetails.emiratesId")} /> : null}
+          {showEmiratesId ? <Input icon={IdCard} placeholder="784-XXXX-XXXXXXX-X" {...form.register("data.personalDetails.emiratesId")} /> : null}
           <OptionalNote />
         </div>
       </CardContent>

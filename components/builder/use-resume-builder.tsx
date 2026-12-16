@@ -516,8 +516,6 @@ export function useResumeBuilder({
     setMessage(rationale ?? t("builder.msg.templateRecommendationApplied"));
   }
 
-  const stepBarRef = useRef<HTMLDivElement>(null);
-
   const visibleSteps = builderSteps;
 
   function stepIndex(stepId = currentStep) {
@@ -650,14 +648,6 @@ export function useResumeBuilder({
     setCurrentStep(nextStep);
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }
-
-  useEffect(() => {
-    const bar = stepBarRef.current;
-    const active = bar?.querySelector<HTMLElement>('[data-active-step="true"]');
-    if (bar && active) {
-      bar.scrollTo({ left: active.offsetLeft - bar.clientWidth / 2 + active.clientWidth / 2, behavior: scrollBehavior() });
-    }
-  }, [currentStep]);
 
   function missingRequiredFor(stepId: BuilderStepId): string[] {
     const missing: string[] = [];
@@ -1150,7 +1140,6 @@ export function useResumeBuilder({
     applyAiSkills,
     applyAiBullets,
     applyAiLayout,
-    stepBarRef,
     visibleSteps,
     stepIndex,
     getFieldMessage,

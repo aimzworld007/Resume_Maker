@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2, Plus } from "lucide-react";
+import { FolderKanban, Languages, Link2, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { ResumeFormInput } from "@/schemas/resume";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useBuilder } from "@/components/builder/builder-context";
-import { FieldHelp, OptionalBadge, languageOptions, languageProficiencyOptions, quickSelectClass } from "@/components/builder/builder-shared";
+import { AddItemButton, FieldHelp, languageOptions, languageProficiencyOptions, OptionalBadge, quickSelectClass, SectionIcon } from "@/components/builder/builder-shared";
 import { AiSuggestButton, FieldError } from "@/components/builder/fields";
 
 export function ProjectsSection() {
@@ -19,16 +19,7 @@ export function ProjectsSection() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2">{t("builder.projects")} <OptionalBadge /></span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
-            onClick={() => projectFields.append({ id: uid("project"), name: "", description: "", highlights: [] })}
-          >
-            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
-            {t("builder.add")}
-          </Button>
+          <span className="flex items-center gap-2"><SectionIcon icon={FolderKanban} />{t("builder.projects")} <OptionalBadge /></span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -41,7 +32,7 @@ export function ProjectsSection() {
               </Button>
             </div>
             <div className="grid gap-2">
-              <Input
+              <Input icon={FolderKanban}
                 placeholder="Customer Onboarding Redesign"
                 aria-invalid={Boolean(getFieldMessage(`data.projects.${index}.name` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.projects.${index}.name` as FieldPath<ResumeFormInput>)}
@@ -49,7 +40,7 @@ export function ProjectsSection() {
               />
               <FieldError path={`data.projects.${index}.name` as FieldPath<ResumeFormInput>} />
             </div>
-            <Input placeholder="https://johndoe.example.com/project" {...form.register(`data.projects.${index}.url`)} />
+            <Input icon={Link2} placeholder="https://johndoe.example.com/project" {...form.register(`data.projects.${index}.url`)} />
             <div className="grid gap-2">
               <div className="flex gap-2">
                 <Textarea
@@ -78,6 +69,7 @@ export function ProjectsSection() {
           </div>
         ))}
         {!projectFields.fields.length ? <p className="text-sm text-muted-foreground">{t("builder.noProjects")}</p> : null}
+        <AddItemButton onClick={() => projectFields.append({ id: uid("project"), name: "", description: "", highlights: [] })}>{t("builder.addProject")}</AddItemButton>
       </CardContent>
     </Card>
   );
@@ -90,7 +82,7 @@ export function LanguagesSection() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2">{t("builder.languages")} <OptionalBadge /></span>
+          <span className="flex items-center gap-2"><SectionIcon icon={Languages} />{t("builder.languages")} <OptionalBadge /></span>
           <span className="flex gap-2">
             <Button
               type="button"
@@ -100,14 +92,6 @@ export function LanguagesSection() {
               onClick={() => form.setValue("data.languages", [], { shouldDirty: true, shouldValidate: true })}
             >
               {t("builder.skipLanguages")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm" className="max-md:h-11"
-              onClick={() => languageFields.append({ id: uid("lang"), name: "", proficiency: "" })}
-            >
-              {t("builder.addManually")}
             </Button>
           </span>
         </CardTitle>
@@ -152,7 +136,7 @@ export function LanguagesSection() {
                   <option key={language} value={language}>{language}</option>
                 ))}
               </select>
-              <Input
+              <Input icon={Languages}
                 placeholder={t("builder.typeAnotherLanguage")}
                 aria-invalid={Boolean(getFieldMessage(`data.languages.${index}.name` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.languages.${index}.name` as FieldPath<ResumeFormInput>)}
@@ -188,6 +172,7 @@ export function LanguagesSection() {
           </div>
         ))}
         {!languageFields.fields.length ? <p className="text-sm text-muted-foreground">{t("builder.noLanguages")}</p> : null}
+        <AddItemButton onClick={() => languageFields.append({ id: uid("lang"), name: "", proficiency: "" })}>{t("builder.addLanguage")}</AddItemButton>
       </CardContent>
     </Card>
   );

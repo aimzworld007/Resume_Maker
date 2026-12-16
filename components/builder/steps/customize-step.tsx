@@ -1,13 +1,13 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Download, Palette, Type } from "lucide-react";
+import { Download, Palette, Sparkles, Type } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { type TranslationKey } from "@/lib/i18n";
 import { useBuilder } from "@/components/builder/builder-context";
-import { colorOptions, fontOptions, fontWeightOptions, headingColorOptions, textColorOptions } from "@/components/builder/builder-shared";
+import { colorOptions, fontOptions, fontWeightOptions, headingColorOptions, SectionIcon, textColorOptions } from "@/components/builder/builder-shared";
 
 export function CustomizeChoice() {
   const { goToStep, setCustomizeChoice, t } = useBuilder();
@@ -15,7 +15,7 @@ export function CustomizeChoice() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t("builder.customizeQuestion")}</CardTitle>
+        <CardTitle className="flex items-center gap-3"><SectionIcon icon={Sparkles} />{t("builder.customizeQuestion")}</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3 sm:grid-cols-2">
         <button
@@ -55,7 +55,7 @@ export function CustomizeOptions() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Palette className="h-5 w-5" />
+          <SectionIcon icon={Palette} />
           {t("builder.design")}
         </CardTitle>
       </CardHeader>
