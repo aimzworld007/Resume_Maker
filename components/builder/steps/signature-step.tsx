@@ -34,7 +34,7 @@ export function SignatureStep() {
               <Label htmlFor="signature-font">{t("builder.signatureFont")}</Label>
               <select
                 id="signature-font"
-                className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+                className="h-10 w-full rounded-md border bg-background px-3 text-sm max-md:h-11"
                 value={signatureFont ?? "script"}
                 onChange={(event) =>
                   form.setValue(
@@ -59,7 +59,8 @@ export function SignatureStep() {
                     key={option.id}
                     type="button"
                     variant={signatureSize === option.id ? "secondary" : "outline"}
-                    size="sm"
+                    size="sm" className="max-md:h-11"
+                    aria-pressed={signatureSize === option.id}
                     onClick={() =>
                       form.setValue("data.customization.signatureSize", option.id, {
                         shouldDirty: true,

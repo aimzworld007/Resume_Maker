@@ -6,6 +6,7 @@ import { HeaderAuthButtons, HeaderNav } from "@/components/header-controls";
 import { donateUrl } from "@/lib/donate";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { BrandLogo } from "@/components/brand-logo";
+import { MobileHeaderMenu } from "@/components/mobile-header-menu";
 
 export async function SiteHeader() {
   const session = await getOptionalSession();
@@ -18,7 +19,7 @@ export async function SiteHeader() {
           <BrandLogo compactBelow400 className="h-8 sm:h-9" />
         </Link>
         <HeaderNav isLoggedIn={isLoggedIn} donateUrl={donateUrl} />
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="hidden shrink-0 items-center gap-2 md:flex">
           <LanguageToggle />
           <ThemeToggle />
           {isLoggedIn ? (
@@ -31,6 +32,15 @@ export async function SiteHeader() {
           ) : (
             <HeaderAuthButtons />
           )}
+        </div>
+        <div className="shrink-0 md:hidden">
+          <MobileHeaderMenu
+            isLoggedIn={isLoggedIn}
+            name={session?.user?.name}
+            email={session?.user?.email}
+            image={session?.user?.image}
+            isAdmin={session?.user?.role === "ADMIN"}
+          />
         </div>
       </div>
     </header>

@@ -74,7 +74,7 @@ export function CvTitleCard({
               </button>
             ) : null}
           </div>
-          <Button type="button" variant="secondary" size="icon" onClick={startEditing} aria-label={t("builder.cvTitleEdit")} title={t("builder.cvTitleEdit")}>
+          <Button type="button" variant="secondary" size="icon" className="shrink-0" onClick={startEditing} aria-label={t("builder.cvTitleEdit")} title={t("builder.cvTitleEdit")}>
             <PencilLine className="h-5 w-5" />
           </Button>
         </div>

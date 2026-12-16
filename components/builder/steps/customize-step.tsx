@@ -69,7 +69,7 @@ export function CustomizeOptions() {
                 type="button"
                 onClick={() => form.setValue("data.customization.accentColor", color, { shouldDirty: true, shouldValidate: true })}
                 className={cn(
-                  "h-10 w-10 rounded-md border transition-transform hover:scale-105",
+                  "h-10 w-10 rounded-md border transition-transform max-md:h-11 max-md:w-11 hover:scale-105",
                   accentColor === color && "ring-2 ring-primary ring-offset-2"
                 )}
                 style={{ backgroundColor: color }}
@@ -80,7 +80,7 @@ export function CustomizeOptions() {
               type="color"
               value={accentColor || "#0f766e"}
               onChange={(event) => form.setValue("data.customization.accentColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
-              className="h-10 w-16 p-1"
+              className="h-10 w-16 p-1 max-md:h-11"
               aria-label={t("builder.customAccentColor")}
             />
           </div>
@@ -95,7 +95,7 @@ export function CustomizeOptions() {
                 type="button"
                 onClick={() => form.setValue("data.customization.textColor", color, { shouldDirty: true, shouldValidate: true })}
                 className={cn(
-                  "h-10 w-10 rounded-md border transition-transform hover:scale-105",
+                  "h-10 w-10 rounded-md border transition-transform max-md:h-11 max-md:w-11 hover:scale-105",
                   textColor === color && "ring-2 ring-primary ring-offset-2"
                 )}
                 style={{ backgroundColor: color }}
@@ -106,7 +106,7 @@ export function CustomizeOptions() {
               type="color"
               value={textColor || "#111827"}
               onChange={(event) => form.setValue("data.customization.textColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
-              className="h-10 w-16 p-1"
+              className="h-10 w-16 p-1 max-md:h-11"
               aria-label={t("builder.customFontColor")}
             />
           </div>
@@ -121,7 +121,7 @@ export function CustomizeOptions() {
                 type="button"
                 onClick={() => form.setValue("data.customization.headingColor", color, { shouldDirty: true, shouldValidate: true })}
                 className={cn(
-                  "h-10 w-10 rounded-md border transition-transform hover:scale-105",
+                  "h-10 w-10 rounded-md border transition-transform max-md:h-11 max-md:w-11 hover:scale-105",
                   headingColor === color && "ring-2 ring-primary ring-offset-2"
                 )}
                 style={{ backgroundColor: color }}
@@ -132,7 +132,7 @@ export function CustomizeOptions() {
               type="color"
               value={headingColor || "#334155"}
               onChange={(event) => form.setValue("data.customization.headingColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
-              className="h-10 w-16 p-1"
+              className="h-10 w-16 p-1 max-md:h-11"
               aria-label={t("builder.customHeadingColor")}
             />
           </div>

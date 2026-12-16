@@ -124,7 +124,7 @@ export function StartStep() {
                     </div>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <Button asChild type="button" variant={option.id === "linkedin" ? "default" : "outline"} size="sm" disabled={Boolean(importSource)}>
+                    <Button asChild type="button" variant={option.id === "linkedin" ? "default" : "outline"} size="sm" className="max-md:h-11" disabled={Boolean(importSource)}>
                       <label>
                         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
                         {loading ? t("builder.importing") : t("builder.chooseFile")}
@@ -141,7 +141,7 @@ export function StartStep() {
                       </label>
                     </Button>
                     {option.id === "linkedin" ? (
-                      <Button type="button" variant="ghost" size="sm" onClick={() => setIsLinkedinHelpOpen(true)}>
+                      <Button type="button" variant="ghost" size="sm" className="max-md:h-11" onClick={() => setIsLinkedinHelpOpen(true)}>
                         <HelpCircle className="h-4 w-4" />
                         {t("builder.howToExport")}
                       </Button>
@@ -174,7 +174,7 @@ export function StartStep() {
               <Briefcase className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <select
                 id="profession"
-                className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm"
+                className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm max-md:h-11"
                 value={selectedProfessionId}
                 onChange={(event) => applyProfessionPreset(event.target.value)}
               >

@@ -55,7 +55,7 @@ export function SummaryStep() {
                         { shouldDirty: true, shouldValidate: true }
                       )
                     }
-                    className={active ? "min-h-9 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground" : "min-h-9 rounded-full border bg-background px-3 text-xs font-medium text-muted-foreground"}
+                    className={active ? "min-h-9 max-md:min-h-11 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground" : "min-h-9 max-md:min-h-11 rounded-full border bg-background px-3 text-xs font-medium text-muted-foreground"}
                   >
                     {skill}
                   </button>
@@ -124,7 +124,7 @@ export function SummaryStep() {
                         { shouldDirty: true, shouldValidate: true }
                       )
                     }
-                    className={active ? "min-h-9 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground" : "min-h-9 rounded-full border bg-background px-3 text-xs font-medium text-muted-foreground"}
+                    className={active ? "min-h-9 max-md:min-h-11 rounded-full bg-primary px-3 text-xs font-semibold text-primary-foreground" : "min-h-9 max-md:min-h-11 rounded-full border bg-background px-3 text-xs font-medium text-muted-foreground"}
                   >
                     {skill}
                   </button>
@@ -151,7 +151,7 @@ export function SummaryStep() {
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size="sm" className="max-md:h-11"
               disabled={!form.watch("data.skills").length}
               onClick={() => form.setValue("data.skills", [], { shouldDirty: true })}
             >
@@ -194,7 +194,7 @@ export function SummaryStep() {
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size="sm" className="max-md:h-11"
               disabled={!(form.watch("data.hobbies") ?? []).length}
               onClick={() => form.setValue("data.hobbies", [], { shouldDirty: true })}
             >

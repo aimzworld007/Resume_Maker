@@ -149,7 +149,7 @@ export function ProfileStep() {
               <p className="text-sm font-semibold">{t("builder.socialLinks")}</p>
               <p className="text-xs text-muted-foreground">{t("builder.socialLinksDesc")}</p>
             </div>
-            <Button type="button" variant="outline" size="sm" onClick={() => socialLinkFields.append({ id: uid("social"), type: "LinkedIn", url: "" })}>
+            <Button type="button" variant="outline" size="sm" className="max-md:h-11" onClick={() => socialLinkFields.append({ id: uid("social"), type: "LinkedIn", url: "" })}>
               <ListPlus className="h-4 w-4" /> {t("builder.addLink")}
             </Button>
           </div>
@@ -161,7 +161,7 @@ export function ProfileStep() {
                 ))}
               </select>
               <Input placeholder="Paste your link" {...form.register(`data.personalInfo.socialLinks.${index}.url`)} />
-              <Button type="button" variant="ghost" size="sm" onClick={() => socialLinkFields.remove(index)}>
+              <Button type="button" variant="ghost" size="sm" className="max-md:text-red-600 max-md:hover:bg-red-50 max-md:hover:text-red-700 max-md:dark:text-red-400 max-md:dark:hover:bg-red-950/40 max-md:h-11" onClick={() => socialLinkFields.remove(index)}>
                 <X className="h-4 w-4" /> Remove
               </Button>
             </div>

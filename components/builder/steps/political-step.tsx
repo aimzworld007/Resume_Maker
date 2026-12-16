@@ -26,7 +26,7 @@ export function PoliticalStep() {
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="sm" className="max-md:h-11"
             onClick={() =>
               politicalActivityFields.append({
                 id: uid("political-activity"),
@@ -129,7 +129,7 @@ export function PoliticalStep() {
                 />
                 <Input placeholder={t("builder.organisationPh")} {...form.register(`data.politicalProfile.activities.${index}.organisation`)} />
                 <Input placeholder={t("builder.periodPh")} {...form.register(`data.politicalProfile.activities.${index}.period`)} />
-                <Button type="button" variant="ghost" size="sm" className="justify-self-start" onClick={() => politicalActivityFields.remove(index)}>
+                <Button type="button" variant="ghost" size="sm" className="justify-self-start max-md:text-red-600 max-md:hover:bg-red-50 max-md:hover:text-red-700 max-md:dark:text-red-400 max-md:dark:hover:bg-red-950/40 max-md:h-11" onClick={() => politicalActivityFields.remove(index)}>
                   <X className="h-4 w-4" />
                   {t("builder.removeActivity")}
                 </Button>

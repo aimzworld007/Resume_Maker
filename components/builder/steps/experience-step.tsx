@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2, Plus } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +28,7 @@ export function ExperienceStep() {
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
             onClick={() =>
               experienceFields.append({
                 id: uid("exp"),
@@ -40,6 +41,7 @@ export function ExperienceStep() {
               })
             }
           >
+            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
             {t("builder.add")}
           </Button>
         </CardTitle>
@@ -48,7 +50,8 @@ export function ExperienceStep() {
         {experienceFields.fields.map((field, index) => (
           <div key={field.id} className="space-y-3 rounded-md border p-3">
             <div className="flex justify-end">
-              <Button type="button" variant="ghost" size="sm" onClick={() => experienceFields.remove(index)}>
+              <Button type="button" variant="ghost" size="sm" className="max-md:text-red-600 max-md:hover:bg-red-50 max-md:hover:text-red-700 max-md:dark:text-red-400 max-md:dark:hover:bg-red-950/40 max-md:h-11" onClick={() => experienceFields.remove(index)}>
+                <Trash2 className="h-4 w-4 md:hidden" aria-hidden="true" />
                 {t("builder.remove")}
               </Button>
             </div>
