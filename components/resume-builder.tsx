@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, useTransition, type CSSProperties, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BarChart3,
@@ -31,7 +31,7 @@ import {
   Users,
   UserPlus,
   Wand2,
-  X, Landmark, Maximize2, Printer, ZoomIn, Lightbulb, UserRound } from "lucide-react";
+  X, Landmark, Maximize2, Printer, ZoomIn, ZoomOut, Lightbulb, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
@@ -45,6 +45,7 @@ import { AiEnhancementPanel } from "@/components/ai-enhancement-panel";
 import { ProfilePhotoCropDialog } from "@/components/profile-photo-crop-dialog";
 import { PdfThankYouDialog } from "@/components/pdf-thank-you-dialog";
 import { ResumePreview } from "@/components/resume-preview";
+import { ScaledResumePage } from "@/components/scaled-resume-page";
 import { TemplateCarousel } from "@/components/template-carousel";
 import { BuilderMobileProgress } from "@/components/builder/builder-mobile-progress";
 import { CvTitleCard } from "@/components/builder/cv-title-card";
@@ -565,6 +566,9 @@ export function ResumeBuilder({
   const [importSource, setImportSource] = useState<ImportSource | null>(null);
   const [importError, setImportError] = useState("");
   const [layout, setLayout] = useState<ResumeLayout>(() => {
+    // A template chosen in the URL (?template=) decides the layout; otherwise keep the saved one.
+    const urlTemplate = initialTemplateId ? templates.find((item) => item.id === initialTemplateId) : undefined;
+    if (urlTemplate) return getLayoutForTemplate(urlTemplate.slug);
     const template = templates.find((item) => item.id === initialSelectedTemplateId);
     return initialValues.layout ?? getLayoutForTemplate(template?.slug);
   });
@@ -578,7 +582,7 @@ export function ResumeBuilder({
   const defaultValues = {
     ...initialValues,
     templateId: initialSelectedTemplateId,
-    layout: initialValues.layout ?? layout,
+    layout,
     data: normalizedInitialData
   };
   const form = useForm<ResumeFormInput>({
@@ -602,6 +606,7 @@ export function ResumeBuilder({
   const [sendCvChoice, setSendCvChoice] = useState<"yes" | "no" | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(100);
+  const [dialogZoom, setDialogZoom] = useState(1);
   const [autosaveStatus, setAutosaveStatus] = useState<"saved" | "saving" | "error">("saved");
   const [shareUrl, setShareUrl] = useState("");
   const [isPublishingShare, setIsPublishingShare] = useState(false);
@@ -3628,11 +3633,9 @@ export function ResumeBuilder({
             </button>
           </div>
         </div>
-        <div className="overflow-auto rounded-xl border bg-white shadow-sm">
-          <div style={{ zoom: previewZoom / 100 } as CSSProperties}>
-            <ResumePreview data={displayPreviewData} layout={layout} />
-          </div>
-        </div>
+        <ScaledResumePage zoom={previewZoom / 100} className="rounded-xl border bg-white shadow-sm">
+          <ResumePreview data={displayPreviewData} layout={layout} />
+        </ScaledResumePage>
       </div>
 
       <button
@@ -3645,19 +3648,52 @@ export function ResumeBuilder({
         {t("builder.preview")}
       </button>
 
-      <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-        <DialogContent className="max-h-[94dvh] w-[min(96vw,860px)] overflow-y-auto p-3 sm:p-5">
+      <Dialog
+        open={isPreviewOpen}
+        onOpenChange={(open) => {
+          setIsPreviewOpen(open);
+          if (!open) setDialogZoom(1);
+        }}
+      >
+        <DialogContent className="h-[94dvh] w-[min(96vw,860px)] grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden p-3 sm:p-5 max-md:inset-0 max-md:h-[100dvh] max-md:max-h-none max-md:w-full max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:border-0 max-md:pb-[calc(12px+env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between gap-3 pr-10">
             <DialogTitle className="text-lg">{t("builder.preview")}</DialogTitle>
-            <div className="flex gap-2">
-              <Button type="button" size="sm" className="rounded-full" onClick={downloadPdf}>
-                <Download className="h-4 w-4" />
-                {t("builder.download")}
-              </Button>
-            </div>
+            <Button type="button" size="sm" onClick={downloadPdf}>
+              <Download className="h-4 w-4" />
+              {t("builder.download")}
+            </Button>
           </div>
           <DialogDescription className="sr-only">Large CV preview</DialogDescription>
-          <ResumePreview data={displayPreviewData} layout={layout} />
+          <div className="flex items-center justify-center gap-2" role="group" aria-label={t("builder.previewZoom")}>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => setDialogZoom((zoom) => Math.max(1, zoom - 0.5))}
+              disabled={dialogZoom <= 1}
+              aria-label={t("builder.zoomOut")}
+              title={t("builder.zoomOut")}
+            >
+              <ZoomOut className="h-4 w-4" />
+            </Button>
+            <Button type="button" variant="outline" size="sm" className="min-w-24" onClick={() => setDialogZoom(1)} title={t("builder.zoomFit")}>
+              {dialogZoom === 1 ? t("builder.zoomFit") : `${Math.round(dialogZoom * 100)}%`}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => setDialogZoom((zoom) => Math.min(3, zoom + 0.5))}
+              disabled={dialogZoom >= 3}
+              aria-label={t("builder.zoomIn")}
+              title={t("builder.zoomIn")}
+            >
+              <ZoomIn className="h-4 w-4" />
+            </Button>
+          </div>
+          <ScaledResumePage zoom={dialogZoom} className="h-full rounded-lg border bg-white">
+            <ResumePreview data={displayPreviewData} layout={layout} />
+          </ScaledResumePage>
         </DialogContent>
       </Dialog>
 

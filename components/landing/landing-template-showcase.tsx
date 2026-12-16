@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResumePreview } from "@/components/resume-preview";
+import { ScaledResumePage } from "@/components/scaled-resume-page";
 import { DecorativePreview, LazyPreview } from "@/components/lazy-preview";
 import { johnDoeResumeData } from "@/lib/sample-resume";
 import { getLayoutForTemplate } from "@/lib/template-layout";
@@ -120,7 +121,11 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
         <aside className="mx-auto mt-8 max-w-xl rounded-2xl border bg-background p-4 shadow-xl shadow-primary/10 sm:p-6">
           <h3 className="text-center text-2xl font-bold">{selectedTemplate.name}</h3>
           <div className="mt-5 overflow-hidden rounded-xl border bg-white">
-            <DecorativePreview><ResumePreview data={johnDoeResumeData} layout={selectedLayout} /></DecorativePreview>
+            <DecorativePreview>
+              <ScaledResumePage>
+                <ResumePreview data={johnDoeResumeData} layout={selectedLayout} />
+              </ScaledResumePage>
+            </DecorativePreview>
           </div>
           <Button asChild size="lg" className="mt-6 w-full">
             <Link href={`/builder?template=${encodeURIComponent(selectedTemplate.id)}&step=template`}>

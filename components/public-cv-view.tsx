@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Download, FileX2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResumePreview } from "@/components/resume-preview";
+import { ScaledResumePage } from "@/components/scaled-resume-page";
 import type { ResumeData, ResumeLayout } from "@/types/resume";
 
 export function PublicCvView({
@@ -53,10 +54,10 @@ export function PublicCvView({
           </Link>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border bg-background p-3 shadow-sm sm:p-6">
-          <div className="min-w-[680px]">
+        <div className="rounded-xl border bg-background p-3 shadow-sm sm:p-6">
+          <ScaledResumePage>
             <ResumePreview data={data} layout={layout} />
-          </div>
+          </ScaledResumePage>
         </div>
       </main>
     </div>
