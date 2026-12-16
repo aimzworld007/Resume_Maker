@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye } from "lucide-react";
+import { ChevronDown, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ export function BuilderMobileProgress({
   stepTitle,
   progressPercentage,
   onOpenPreview,
+  onOpenSteps,
   sticky
 }: {
   stepNumber: number;
@@ -22,6 +23,7 @@ export function BuilderMobileProgress({
   stepTitle: string;
   progressPercentage: number;
   onOpenPreview: () => void;
+  onOpenSteps: () => void;
   sticky: boolean;
 }) {
   const { t } = useLanguage();
@@ -34,12 +36,21 @@ export function BuilderMobileProgress({
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <button
+          type="button"
+          onClick={onOpenSteps}
+          aria-haspopup="dialog"
+          aria-label={`${t("builder.allSteps")}: ${t("builder.step")} ${stepNumber} ${t("builder.of")} ${stepCount}, ${stepTitle}`}
+          className="-m-2 min-h-11 min-w-0 rounded-xl p-2 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="block text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {t("builder.step")} {stepNumber} {t("builder.of")} {stepCount}
-          </p>
-          <p className="mt-0.5 truncate text-lg font-bold leading-tight">{stepTitle}</p>
-        </div>
+          </span>
+          <span className="mt-0.5 flex min-w-0 items-center gap-1 text-lg font-bold leading-tight">
+            <span className="truncate">{stepTitle}</span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          </span>
+        </button>
         <div className="flex shrink-0 items-center gap-2">
           <span className="rounded-full bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary">
             {progressPercentage}% <span className="font-medium">{t("builder.percentComplete")}</span>

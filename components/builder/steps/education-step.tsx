@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2, Plus } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -21,7 +22,7 @@ export function EducationSection() {
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
             onClick={() =>
               educationFields.append({
                 id: uid("edu"),
@@ -30,6 +31,7 @@ export function EducationSection() {
               })
             }
           >
+            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
             {t("builder.add")}
           </Button>
         </CardTitle>
@@ -38,7 +40,8 @@ export function EducationSection() {
         {educationFields.fields.map((field, index) => (
           <div key={field.id} className="space-y-3 rounded-md border p-3">
             <div className="flex justify-end">
-              <Button type="button" variant="ghost" size="sm" onClick={() => educationFields.remove(index)}>
+              <Button type="button" variant="ghost" size="sm" className="max-md:text-red-600 max-md:hover:bg-red-50 max-md:hover:text-red-700 max-md:dark:text-red-400 max-md:dark:hover:bg-red-950/40 max-md:h-11" onClick={() => educationFields.remove(index)}>
+                <Trash2 className="h-4 w-4 md:hidden" aria-hidden="true" />
                 {t("builder.remove")}
               </Button>
             </div>
@@ -119,9 +122,10 @@ export function CertificationsSection() {
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
             onClick={() => certificationFields.append({ id: uid("cert"), name: "", issuer: "", issuedAt: "" })}
           >
+            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
             {t("builder.add")}
           </Button>
         </CardTitle>
@@ -130,7 +134,8 @@ export function CertificationsSection() {
         {certificationFields.fields.map((field, index) => (
           <div key={field.id} className="space-y-3 rounded-md border p-3">
             <div className="flex justify-end">
-              <Button type="button" variant="ghost" size="sm" onClick={() => certificationFields.remove(index)}>
+              <Button type="button" variant="ghost" size="sm" className="max-md:text-red-600 max-md:hover:bg-red-50 max-md:hover:text-red-700 max-md:dark:text-red-400 max-md:dark:hover:bg-red-950/40 max-md:h-11" onClick={() => certificationFields.remove(index)}>
+                <Trash2 className="h-4 w-4 md:hidden" aria-hidden="true" />
                 {t("builder.remove")}
               </Button>
             </div>

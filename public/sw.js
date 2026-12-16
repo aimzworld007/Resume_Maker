@@ -1,6 +1,6 @@
-const CACHE = "buildcv-v1";
+const CACHE = "buildcv-v2";
 const OFFLINE_URL = "/offline";
-const PRECACHE = [OFFLINE_URL, "/buildcv-online-logo.svg"];
+const PRECACHE = [OFFLINE_URL, "/brand/logo.png", "/brand/logo-dark.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type FieldPath } from "react-hook-form";
 import { ResumeFormInput } from "@/schemas/resume";
-import { ListPlus } from "lucide-react";
+import { ListPlus, Trash2, Plus } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { useBuilder } from "@/components/builder/builder-context";
 import { OptionalBadge } from "@/components/builder/builder-shared";
@@ -18,13 +18,14 @@ export function ReferencesSection() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2">{t("builder.references")} <OptionalBadge /></span>
+          <span className="flex items-center gap-2 max-md:min-w-0 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-1">{t("builder.references")} <OptionalBadge /></span>
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
             onClick={() => referenceFields.append({ id: uid("ref"), name: "", relation: "", contact: "" })}
           >
+            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
             {t("builder.add")}
           </Button>
         </CardTitle>
@@ -33,7 +34,8 @@ export function ReferencesSection() {
         {referenceFields.fields.map((field, index) => (
           <div key={field.id} className="space-y-3 rounded-md border p-3">
             <div className="flex justify-end">
-              <Button type="button" variant="ghost" size="sm" onClick={() => referenceFields.remove(index)}>
+              <Button type="button" variant="ghost" size="sm" className="max-md:text-red-600 max-md:hover:bg-red-50 max-md:hover:text-red-700 max-md:dark:text-red-400 max-md:dark:hover:bg-red-950/40 max-md:h-11" onClick={() => referenceFields.remove(index)}>
+                <Trash2 className="h-4 w-4 md:hidden" aria-hidden="true" />
                 {t("builder.remove")}
               </Button>
             </div>
@@ -79,7 +81,7 @@ export function CustomSectionsSection() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2">
+          <span className="flex items-center gap-2 max-md:min-w-0 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-1">
             <ListPlus className="h-5 w-5" />
             {t("builder.extras")}
             <OptionalBadge />
@@ -87,7 +89,7 @@ export function CustomSectionsSection() {
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
             onClick={() =>
               customSectionFields.append({
                 id: uid("section"),
@@ -96,6 +98,7 @@ export function CustomSectionsSection() {
               })
             }
           >
+            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
             {t("builder.addSection")}
           </Button>
         </CardTitle>
@@ -116,7 +119,8 @@ export function CustomSectionsSection() {
                   />
                   <FieldError path={`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>} />
                 </div>
-                <Button type="button" variant="ghost" size="sm" onClick={() => customSectionFields.remove(sectionIndex)}>
+                <Button type="button" variant="ghost" size="sm" className="max-md:text-red-600 max-md:hover:bg-red-50 max-md:hover:text-red-700 max-md:dark:text-red-400 max-md:dark:hover:bg-red-950/40 max-md:h-11" onClick={() => customSectionFields.remove(sectionIndex)}>
+                  <Trash2 className="h-4 w-4 md:hidden" aria-hidden="true" />
                   {t("builder.removeSection")}
                 </Button>
               </div>
@@ -145,14 +149,15 @@ export function CustomSectionsSection() {
                       </div>
                       <FieldError path={`data.customSections.${sectionIndex}.fields.${fieldIndex}.value` as FieldPath<ResumeFormInput>} />
                     </div>
-                    <Button type="button" variant="ghost" size="sm" onClick={() => removeCustomField(sectionIndex, fieldIndex)}>
+                    <Button type="button" variant="ghost" size="sm" className="max-md:text-red-600 max-md:hover:bg-red-50 max-md:hover:text-red-700 max-md:dark:text-red-400 max-md:dark:hover:bg-red-950/40 max-md:h-11" onClick={() => removeCustomField(sectionIndex, fieldIndex)}>
+                      <Trash2 className="h-4 w-4 md:hidden" aria-hidden="true" />
                       {t("builder.remove")}
                     </Button>
                   </div>
                 ))}
               </div>
 
-              <Button type="button" variant="outline" size="sm" onClick={() => addCustomField(sectionIndex)}>
+              <Button type="button" variant="outline" size="sm" className="max-md:h-11" onClick={() => addCustomField(sectionIndex)}>
                 {t("builder.addField")}
               </Button>
             </div>

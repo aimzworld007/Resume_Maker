@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ProfilePhotoCropDialog } from "@/components/profile-photo-crop-dialog";
 import { PdfThankYouDialog } from "@/components/pdf-thank-you-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -7,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Download, LogIn, Maximize2, Printer, Save, ShieldCheck, UserPlus, ZoomIn, ZoomOut } from "lucide-react";
 import Link from "next/link";
 import { BuilderMobileProgress } from "@/components/builder/builder-mobile-progress";
+import { BuilderStepSheet } from "@/components/builder/builder-step-sheet";
+import { useVirtualKeyboardOpen } from "@/components/builder/use-virtual-keyboard";
 import { type TranslationKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { politicalPositions, translatePoliticalPosition } from "@/lib/political-positions";
@@ -30,6 +33,8 @@ import { ReviewTools, SendCvCard, ShareCvCard } from "@/components/builder/steps
 
 export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
   const builder = useResumeBuilder(props);
+  const [isStepSheetOpen, setIsStepSheetOpen] = useState(false);
+  const keyboardOpen = useVirtualKeyboardOpen();
   const { activeStep, aiFieldError, applyProfile, autosaveStatus, canSave, currentStep, currentStepIndex, customizeChoice, dialogZoom, displayPreviewData, downloadPdf, form, goNext, goPrevious, goToStepGuarded, isAccountReminderOpen, isLinkedinHelpOpen, isPdfThankYouOpen, isPending, isPhotoCropOpen, isPreviewOpen, layout, message, missingFields, openAccountReminder, photoCropSource, previewZoom, progressPercentage, resumeId, saveCroppedPhoto, saveCurrentLocalDraft, saveMode, setDialogZoom, setIsAccountReminderOpen, setIsLinkedinHelpOpen, setIsPdfThankYouOpen, setIsPhotoCropOpen, setIsPreviewOpen, setMissingFields, setPreviewZoom, skipCurrentStep, stepBarRef, submitForm, t, updateProfileFromCurrentResume, visibleSteps } = builder;
 
   return (
@@ -120,7 +125,18 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
           stepTitle={t(`step.${activeStep.id}` as TranslationKey)}
           progressPercentage={progressPercentage}
           onOpenPreview={() => setIsPreviewOpen(true)}
+          onOpenSteps={() => setIsStepSheetOpen(true)}
           sticky={saveMode !== "profile"}
+        />
+        <BuilderStepSheet
+          open={isStepSheetOpen}
+          onOpenChange={setIsStepSheetOpen}
+          steps={visibleSteps}
+          currentStepIndex={Math.max(0, currentStepIndex)}
+          onSelectStep={(id) => {
+            setIsStepSheetOpen(false);
+            goToStepGuarded(id);
+          }}
         />
         <div
           className={cn(
@@ -298,7 +314,7 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
         </div>
                 ) : null}
 
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-2 border-t bg-card/95 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 shadow-[0_-2px_16px_rgba(0,0,0,0.08)] backdrop-blur md:sticky md:inset-x-auto md:bottom-3 md:z-20 md:gap-3 md:rounded-2xl md:border md:p-3 md:shadow-lg">
+        <div className={cn("fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-2 border-t bg-card/95 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 shadow-[0_-2px_16px_rgba(0,0,0,0.08)] backdrop-blur md:sticky md:inset-x-auto md:bottom-3 md:z-20 md:gap-3 md:rounded-2xl md:border md:p-3 md:shadow-lg", keyboardOpen && "max-md:hidden")}>
           <div className="hidden min-w-0 md:block">
             <p className="text-sm font-semibold">{t(`step.${activeStep.id}` as TranslationKey)}</p>
             <p className="text-xs text-muted-foreground">{progressPercentage}{t("builder.progressCompleteSuffix")}</p>
@@ -379,7 +395,7 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
               <ZoomIn className="h-4 w-4 text-muted-foreground" />
               <select
                 aria-label={t("builder.previewZoom")}
-                className="h-9 bg-transparent text-sm font-medium outline-none"
+                className="h-9 bg-transparent text-sm font-medium outline-none max-md:h-11"
                 value={previewZoom}
                 onChange={(event) => setPreviewZoom(Number(event.target.value))}
               >
@@ -392,7 +408,7 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
               type="button"
               onClick={() => setIsPreviewOpen(true)}
               aria-label="Open large preview"
-              className="flex h-10 w-10 items-center justify-center rounded-full border bg-background shadow-sm"
+              className="flex h-10 w-10 items-center justify-center rounded-full border bg-background shadow-sm max-md:h-11 max-md:w-11"
             >
               <Maximize2 className="h-4 w-4" />
             </button>
@@ -400,7 +416,7 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
               type="button"
               onClick={downloadPdf}
               aria-label={t("builder.printDownload")}
-              className="flex h-10 w-10 items-center justify-center rounded-full border bg-background shadow-sm"
+              className="flex h-10 w-10 items-center justify-center rounded-full border bg-background shadow-sm max-md:h-11 max-md:w-11"
             >
               <Printer className="h-4 w-4" />
             </button>
@@ -428,7 +444,7 @@ export function ResumeBuilder(props: Parameters<typeof useResumeBuilder>[0]) {
           if (!open) setDialogZoom(1);
         }}
       >
-        <DialogContent className="h-[94dvh] w-[min(96vw,860px)] grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden p-3 sm:p-5 max-md:inset-0 max-md:h-[100dvh] max-md:max-h-none max-md:w-full max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:border-0 max-md:pb-[calc(12px+env(safe-area-inset-bottom))]">
+        <DialogContent className="h-[94dvh] max-h-none w-[min(96vw,860px)] grid-rows-[auto_auto_minmax(0,1fr)] overflow-hidden p-3 sm:p-5 max-md:inset-0 max-md:h-[100dvh] max-md:max-h-none max-md:w-full max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:border-0 max-md:pb-[calc(12px+env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between gap-3 pr-10">
             <DialogTitle className="text-lg">{t("builder.preview")}</DialogTitle>
             <Button type="button" size="sm" onClick={downloadPdf}>

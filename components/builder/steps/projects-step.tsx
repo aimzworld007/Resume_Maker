@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2, Plus } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,9 +23,10 @@ export function ProjectsSection() {
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
             onClick={() => projectFields.append({ id: uid("project"), name: "", description: "", highlights: [] })}
           >
+            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
             {t("builder.add")}
           </Button>
         </CardTitle>
@@ -33,7 +35,8 @@ export function ProjectsSection() {
         {projectFields.fields.map((field, index) => (
           <div key={field.id} className="space-y-3 rounded-md border p-3">
             <div className="flex justify-end">
-              <Button type="button" variant="ghost" size="sm" onClick={() => projectFields.remove(index)}>
+              <Button type="button" variant="ghost" size="sm" className="max-md:text-red-600 max-md:hover:bg-red-50 max-md:hover:text-red-700 max-md:dark:text-red-400 max-md:dark:hover:bg-red-950/40 max-md:h-11" onClick={() => projectFields.remove(index)}>
+                <Trash2 className="h-4 w-4 md:hidden" aria-hidden="true" />
                 {t("builder.remove")}
               </Button>
             </div>
@@ -92,7 +95,7 @@ export function LanguagesSection() {
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size="sm" className="max-md:h-11"
               disabled={!languageFields.fields.length}
               onClick={() => form.setValue("data.languages", [], { shouldDirty: true, shouldValidate: true })}
             >
@@ -101,7 +104,7 @@ export function LanguagesSection() {
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              size="sm" className="max-md:h-11"
               onClick={() => languageFields.append({ id: uid("lang"), name: "", proficiency: "" })}
             >
               {t("builder.addManually")}
@@ -176,7 +179,8 @@ export function LanguagesSection() {
               <FieldError path={`data.languages.${index}.proficiency` as FieldPath<ResumeFormInput>} />
               <p className="text-xs text-muted-foreground">{t("builder.proficiencyNote")}</p>
             </div>
-            <Button type="button" variant="ghost" size="sm" onClick={() => languageFields.remove(index)}>
+            <Button type="button" variant="ghost" size="sm" className="max-md:text-red-600 max-md:hover:bg-red-50 max-md:hover:text-red-700 max-md:dark:text-red-400 max-md:dark:hover:bg-red-950/40 max-md:h-11" onClick={() => languageFields.remove(index)}>
+              <Trash2 className="h-4 w-4 md:hidden" aria-hidden="true" />
               {t("builder.remove")}
             </Button>
           </div>

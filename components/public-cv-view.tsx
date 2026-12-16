@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { Download, FileX2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResumePreview } from "@/components/resume-preview";
@@ -25,9 +26,8 @@ export function PublicCvView({
     <div className="min-h-screen bg-secondary/30">
       <header className="border-b bg-background">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
-          <Link href="/" className="rounded-md bg-white px-1 py-0.5" aria-label="BuildCV.online home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/buildcv-online-logo.svg" alt="BuildCV.online" className="h-10 w-auto max-w-[220px]" />
+          <Link href="/" className="rounded-md" aria-label="BuildCV.online home">
+            <BrandLogo className="h-9" />
           </Link>
           {share.allowDownload ? (
             <Button asChild>

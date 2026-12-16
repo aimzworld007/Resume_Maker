@@ -136,7 +136,7 @@ export function StartStepMobile({
           <button
             type="button"
             onClick={onOpenLinkedinHelp}
-            className="mt-2 flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            className="mt-2 flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
             <HelpCircle className="h-4 w-4" />
             {t("builder.howToExport")}

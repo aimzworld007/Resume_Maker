@@ -12,7 +12,7 @@ type AccountMenuProps = {
   isAdmin?: boolean;
 };
 
-function initialsFrom(name?: string | null, email?: string | null) {
+export function initialsFrom(name?: string | null, email?: string | null) {
   const label = name || email || "User";
   const parts = label.trim().split(/\s+/).filter(Boolean);
 
