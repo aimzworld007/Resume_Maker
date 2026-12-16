@@ -51,7 +51,7 @@ export default async function EditResumePage({
     <div>
       <SiteHeader />
       <main className="mx-auto w-full max-w-[1800px] px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
-        <div className="sr-only md:not-sr-only md:mb-6">
+        <div className="sr-only">
           <h1 className="text-3xl font-bold">Edit Resume</h1>
           <p className="mt-2 hidden text-muted-foreground md:block">Update saved details, regenerate sections, and download the latest PDF.</p>
         </div>
