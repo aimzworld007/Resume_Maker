@@ -1,0 +1,188 @@
+"use client";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Download, Palette, Type } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
+import { type TranslationKey } from "@/lib/i18n";
+import { useBuilder } from "@/components/builder/builder-context";
+import { colorOptions, fontOptions, fontWeightOptions, headingColorOptions, textColorOptions } from "@/components/builder/builder-shared";
+
+export function CustomizeChoice() {
+  const { goToStep, setCustomizeChoice, t } = useBuilder();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("builder.customizeQuestion")}</CardTitle>
+      </CardHeader>
+      <CardContent className="grid gap-3 sm:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => setCustomizeChoice("yes")}
+          className="flex min-h-[120px] flex-col items-start justify-between rounded-lg border bg-background p-4 text-left transition-colors hover:border-primary"
+        >
+          <Palette className="h-6 w-6 text-primary" />
+          <span>
+            <span className="block text-base font-semibold">{t("builder.yesCustomize")}</span>
+            <span className="mt-1 block text-sm text-muted-foreground">{t("builder.yesCustomizeDesc")}</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setCustomizeChoice("no");
+            goToStep("review");
+          }}
+          className="flex min-h-[120px] flex-col items-start justify-between rounded-lg border bg-background p-4 text-left transition-colors hover:border-primary"
+        >
+          <Download className="h-6 w-6 text-primary" />
+          <span>
+            <span className="block text-base font-semibold">{t("builder.noDownload")}</span>
+            <span className="mt-1 block text-sm text-muted-foreground">{t("builder.noDownloadDesc")}</span>
+          </span>
+        </button>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function CustomizeOptions() {
+  const { accentColor, fontFamily, fontWeight, form, headingColor, t, textColor } = useBuilder();
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Palette className="h-5 w-5" />
+          {t("builder.design")}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <div className="grid gap-3">
+          <Label>{t("builder.accentColor")}</Label>
+          <div className="flex flex-wrap gap-2">
+            {colorOptions.map((color) => (
+              <button
+                key={color}
+                type="button"
+                onClick={() => form.setValue("data.customization.accentColor", color, { shouldDirty: true, shouldValidate: true })}
+                className={cn(
+                  "h-10 w-10 rounded-md border transition-transform hover:scale-105",
+                  accentColor === color && "ring-2 ring-primary ring-offset-2"
+                )}
+                style={{ backgroundColor: color }}
+                aria-label={`${t("builder.useColorPrefix")}${color}${t("builder.useColorSuffix")}`}
+              />
+            ))}
+            <Input
+              type="color"
+              value={accentColor || "#0f766e"}
+              onChange={(event) => form.setValue("data.customization.accentColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
+              className="h-10 w-16 p-1"
+              aria-label={t("builder.customAccentColor")}
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3">
+          <Label>{t("builder.fontColor")}</Label>
+          <div className="flex flex-wrap gap-2">
+            {textColorOptions.map((color) => (
+              <button
+                key={color}
+                type="button"
+                onClick={() => form.setValue("data.customization.textColor", color, { shouldDirty: true, shouldValidate: true })}
+                className={cn(
+                  "h-10 w-10 rounded-md border transition-transform hover:scale-105",
+                  textColor === color && "ring-2 ring-primary ring-offset-2"
+                )}
+                style={{ backgroundColor: color }}
+                aria-label={`${t("builder.useFontColorPrefix")}${color}${t("builder.useFontColorSuffix")}`}
+              />
+            ))}
+            <Input
+              type="color"
+              value={textColor || "#111827"}
+              onChange={(event) => form.setValue("data.customization.textColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
+              className="h-10 w-16 p-1"
+              aria-label={t("builder.customFontColor")}
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3">
+          <Label>{t("builder.headingColor")}</Label>
+          <div className="flex flex-wrap gap-2">
+            {headingColorOptions.map((color) => (
+              <button
+                key={color}
+                type="button"
+                onClick={() => form.setValue("data.customization.headingColor", color, { shouldDirty: true, shouldValidate: true })}
+                className={cn(
+                  "h-10 w-10 rounded-md border transition-transform hover:scale-105",
+                  headingColor === color && "ring-2 ring-primary ring-offset-2"
+                )}
+                style={{ backgroundColor: color }}
+                aria-label={`${t("builder.useHeadingColorPrefix")}${color}${t("builder.useHeadingColorSuffix")}`}
+              />
+            ))}
+            <Input
+              type="color"
+              value={headingColor || "#334155"}
+              onChange={(event) => form.setValue("data.customization.headingColor", event.target.value, { shouldDirty: true, shouldValidate: true })}
+              className="h-10 w-16 p-1"
+              aria-label={t("builder.customHeadingColor")}
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3">
+          <Label>{t("builder.font")}</Label>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {fontOptions.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => form.setValue("data.customization.fontFamily", option.id, { shouldDirty: true, shouldValidate: true })}
+                className={cn(
+                  "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",
+                  fontFamily === option.id && "border-primary bg-secondary"
+                )}
+              >
+                <span className="flex items-center gap-2 font-medium">
+                  <Type className="h-4 w-4" />
+                  {option.title}
+                </span>
+                <span className="mt-1 block text-xs text-muted-foreground">{t(`builder.font.${option.id}.desc` as TranslationKey)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-3">
+          <Label>{t("builder.fontBoldness")}</Label>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {fontWeightOptions.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => form.setValue("data.customization.fontWeight", option.id, { shouldDirty: true, shouldValidate: true })}
+                className={cn(
+                  "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",
+                  fontWeight === option.id && "border-primary bg-secondary"
+                )}
+              >
+                <span className={cn("block", option.id === "medium" && "font-medium", option.id === "bold" && "font-bold")}>
+                  {t(`builder.fontWeight.${option.id}` as TranslationKey)}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+      </CardContent>
+    </Card>
+  );
+}
