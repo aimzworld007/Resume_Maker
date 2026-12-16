@@ -1,4 +1,6 @@
 export type ResumeData = {
+  /** Title typed by the user; when set it replaces the auto-generated title. */
+  customTitle?: string;
   personalInfo: {
     fullName: string;
     headline?: string;

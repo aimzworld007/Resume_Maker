@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BarChart3,
   Briefcase,
+  ArrowRight,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -25,6 +26,7 @@ import {
   Palette,
   PencilLine,
   Save,
+  ShieldCheck,
   Type,
   Users,
   UserPlus,
@@ -35,7 +37,7 @@ import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -44,6 +46,9 @@ import { ProfilePhotoCropDialog } from "@/components/profile-photo-crop-dialog";
 import { PdfThankYouDialog } from "@/components/pdf-thank-you-dialog";
 import { ResumePreview } from "@/components/resume-preview";
 import { TemplateCarousel } from "@/components/template-carousel";
+import { BuilderMobileProgress } from "@/components/builder/builder-mobile-progress";
+import { CvTitleCard } from "@/components/builder/cv-title-card";
+import { StartStepMobile } from "@/components/builder/start-step-mobile";
 import { resumeCreateSchema, ResumeFormInput } from "@/schemas/resume";
 import { emptyResumeData, ResumeData, ResumeLayout, TemplateSummary } from "@/types/resume";
 import { cn } from "@/lib/utils";
@@ -1498,11 +1503,18 @@ export function ResumeBuilder({
   const activeStep = visibleSteps[currentStepIndex] ?? visibleSteps[0];
   const nextStep = visibleSteps[currentStepIndex + 1];
   const progressPercentage = Math.round((Math.max(0, currentStepIndex) / (visibleSteps.length - 1)) * 100);
+  const cvTitleCard = (
+    <CvTitleCard
+      title={generatedTitle}
+      customTitle={data?.customTitle}
+      onChange={(customTitle) => form.setValue("data.customTitle", customTitle, { shouldDirty: true, shouldValidate: true })}
+    />
+  );
   const showSamplePreview = !resumeId && saveMode === "resume" && !hasMeaningfulResumeData(data as ResumeData);
   const displayPreviewData = showSamplePreview ? johnDoeResumeData : previewData;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-24 md:pb-20 xl:gap-8 xl:gap-8 xl:pb-0 xl:grid-cols-[minmax(480px,640px)_minmax(680px,1fr)] 2xl:grid-cols-[minmax(560px,720px)_minmax(760px,1fr)]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-28 md:pb-20 xl:gap-8 xl:pb-0 xl:grid-cols-[minmax(480px,640px)_minmax(680px,1fr)] 2xl:grid-cols-[minmax(560px,720px)_minmax(760px,1fr)]">
       <ProfilePhotoCropDialog
         open={isPhotoCropOpen}
         source={photoCropSource}
@@ -1526,6 +1538,28 @@ export function ResumeBuilder({
           <Button type="button" size="lg" className="h-12 w-full rounded-full" onClick={() => setMissingFields([])}>
             OK, I will fill them
           </Button>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={isLinkedinHelpOpen} onOpenChange={setIsLinkedinHelpOpen}>
+        <DialogContent>
+          <DialogTitle>Export Your LinkedIn CV</DialogTitle>
+          <DialogDescription>
+            LinkedIn does not provide a reliable direct profile import, so upload the PDF generated from your account.
+          </DialogDescription>
+          <div className="grid gap-3 text-sm leading-6">
+            <div className="rounded-md border bg-secondary/40 p-3">
+              <p className="font-semibold">{t("builder.linkedinStepsTitle")}</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
+                <li>{t("builder.linkedinStep1")}</li>
+                <li>{t("builder.linkedinStep2")}</li>
+                <li>{t("builder.linkedinStep3")}</li>
+                <li>{t("builder.linkedinStep4")}</li>
+              </ol>
+            </div>
+            <p className="text-muted-foreground">
+              After import, review names, dates, bullets, skills, and contact details because LinkedIn PDFs can vary by language and profile layout.
+            </p>
+          </div>
         </DialogContent>
       </Dialog>
       <Dialog open={isAccountReminderOpen} onOpenChange={setIsAccountReminderOpen}>
@@ -1560,7 +1594,20 @@ export function ResumeBuilder({
           </div>
         </DialogContent>
       </Dialog>
-        <div className="sticky top-16 z-30 xl:col-span-2 xl:top-[72px] rounded-xl border bg-card/95 p-3 shadow-sm backdrop-blur sm:p-4">
+        <BuilderMobileProgress
+          stepNumber={Math.max(1, currentStepIndex + 1)}
+          stepCount={visibleSteps.length}
+          stepTitle={t(`step.${activeStep.id}` as TranslationKey)}
+          progressPercentage={progressPercentage}
+          onOpenPreview={() => setIsPreviewOpen(true)}
+          sticky={saveMode !== "profile"}
+        />
+        <div
+          className={cn(
+            "z-30 hidden rounded-xl border bg-card/95 p-3 shadow-sm backdrop-blur sm:p-4 md:block xl:col-span-2",
+            saveMode === "profile" ? "lg:sticky lg:top-4" : "sticky top-16 xl:top-[72px]"
+          )}
+        >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-semibold">
@@ -1663,6 +1710,22 @@ export function ResumeBuilder({
         <div key={currentStep} className="space-y-4 animate-in fade-in slide-in-from-right-2 duration-300">
         {currentStep === "start" ? (
           <>
+        <StartStepMobile
+          startingPoint={startingPoint}
+          onSelectStartingPoint={(value) => {
+            setStartingPoint(value);
+            setMessage("");
+          }}
+          importing={Boolean(importSource)}
+          importError={importError}
+          onImportFile={(file) => importCvFile(file, file?.name.toLowerCase().endsWith(".docx") ? "word" : "file")}
+          onOpenLinkedinHelp={() => setIsLinkedinHelpOpen(true)}
+          professions={professionOptions}
+          selectedProfessionId={selectedProfessionId}
+          onSelectProfession={applyProfessionPreset}
+          titleCard={cvTitleCard}
+        />
+        <div className="hidden space-y-4 md:block">
         <Card>
           <CardHeader>
             <CardTitle>{t("builder.haveExistingCv")}</CardTitle>
@@ -1718,10 +1781,7 @@ export function ResumeBuilder({
                 </span>
               </button>
             </div>
-            <div className="rounded-md border bg-secondary/50 p-3">
-              <p className="text-xs font-medium uppercase tracking-normal text-muted-foreground">{t("builder.autoCvTitle")}</p>
-              <p className="mt-1 text-sm font-semibold">{generatedTitle}</p>
-            </div>
+            {cvTitleCard}
           </CardContent>
         </Card>
 
@@ -1776,34 +1836,10 @@ export function ResumeBuilder({
                           </label>
                         </Button>
                         {option.id === "linkedin" ? (
-                          <Dialog open={isLinkedinHelpOpen} onOpenChange={setIsLinkedinHelpOpen}>
-                            <DialogTrigger asChild>
-                              <Button type="button" variant="ghost" size="sm">
-                                <HelpCircle className="h-4 w-4" />
-                                {t("builder.howToExport")}
-                              </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                              <DialogTitle>Export Your LinkedIn CV</DialogTitle>
-                              <DialogDescription>
-                                LinkedIn does not provide a reliable direct profile import, so upload the PDF generated from your account.
-                              </DialogDescription>
-                              <div className="grid gap-3 text-sm leading-6">
-                                <div className="rounded-md border bg-secondary/40 p-3">
-                                  <p className="font-semibold">{t("builder.linkedinStepsTitle")}</p>
-                                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
-                                    <li>{t("builder.linkedinStep1")}</li>
-                                    <li>{t("builder.linkedinStep2")}</li>
-                                    <li>{t("builder.linkedinStep3")}</li>
-                                    <li>{t("builder.linkedinStep4")}</li>
-                                  </ol>
-                                </div>
-                                <p className="text-muted-foreground">
-                                  After import, review names, dates, bullets, skills, and contact details because LinkedIn PDFs can vary by language and profile layout.
-                                </p>
-                              </div>
-                            </DialogContent>
-                          </Dialog>
+                          <Button type="button" variant="ghost" size="sm" onClick={() => setIsLinkedinHelpOpen(true)}>
+                            <HelpCircle className="h-4 w-4" />
+                            {t("builder.howToExport")}
+                          </Button>
                         ) : null}
                       </div>
                     </div>
@@ -1852,6 +1888,7 @@ export function ResumeBuilder({
             </CardContent>
           </Card>
         ) : null}
+        </div>
           </>
         ) : null}
 
@@ -3461,7 +3498,20 @@ export function ResumeBuilder({
         </div>
 
                 {saveMode === "resume" ? (
-                <div className="flex items-center justify-between gap-2 rounded-full border bg-card px-4 py-2 text-xs text-muted-foreground shadow-sm">
+                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm md:hidden" role="status">
+          <span className={cn("flex items-center gap-1.5 font-medium", autosaveStatus === "error" ? "text-destructive" : "text-primary")}>
+            {autosaveStatus === "saved" && !isPending ? <Check className="h-4 w-4" /> : null}
+            {isPending || autosaveStatus === "saving" ? t("builder.autosave.saving") : autosaveStatus === "error" ? t("builder.autosave.error") : t("builder.autosave.saved")}
+          </span>
+          <span aria-hidden="true" className="h-4 w-px bg-border" />
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <ShieldCheck className="h-4 w-4" />
+            {t("builder.autosaveEnabled")}
+          </span>
+        </div>
+                ) : null}
+                {saveMode === "resume" ? (
+                <div className="hidden items-center justify-between gap-2 rounded-full border bg-card px-4 py-2 text-xs text-muted-foreground shadow-sm md:flex">
           <span className="flex items-center gap-1.5 font-medium">
             {autosaveStatus === "saved" && !isPending ? <Check className="h-3.5 w-3.5 text-primary" /> : null}
             {isPending || autosaveStatus === "saving" ? t("builder.autosave.saving") : autosaveStatus === "error" ? t("builder.autosave.error") : t("builder.autosave.saved")}
@@ -3470,33 +3520,40 @@ export function ResumeBuilder({
         </div>
                 ) : null}
 
-        <div className="sticky bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-2 rounded-2xl border bg-card/95 p-2 shadow-lg backdrop-blur md:bottom-3 sm:gap-3 sm:p-3">
-          <div className="hidden min-w-0 sm:block">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-2 border-t bg-card/95 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 shadow-[0_-2px_16px_rgba(0,0,0,0.08)] backdrop-blur md:sticky md:inset-x-auto md:bottom-3 md:z-20 md:gap-3 md:rounded-2xl md:border md:p-3 md:shadow-lg">
+          <div className="hidden min-w-0 md:block">
             <p className="text-sm font-semibold">{t(`step.${activeStep.id}` as TranslationKey)}</p>
             <p className="text-xs text-muted-foreground">{progressPercentage}{t("builder.progressCompleteSuffix")}</p>
           </div>
-          <div className="flex w-full gap-2 sm:w-auto">
+          <div className="flex w-full gap-2 md:w-auto">
             <Button
               type="button"
               variant="outline"
               onClick={goPrevious}
               disabled={currentStepIndex <= 0}
-              className="min-w-[104px] flex-1 sm:flex-none"
+              className="h-12 flex-1 md:h-11 md:min-w-[104px] md:flex-none"
             >
               <ChevronLeft className="h-4 w-4" />
               {t("builder.back")}
             </Button>
             {activeStep.optional ? (
-              <Button type="button" variant="outline" onClick={skipCurrentStep} className="min-w-[104px] flex-1 sm:flex-none">
+              <Button type="button" variant="outline" onClick={skipCurrentStep} className="h-12 flex-1 md:h-11 md:min-w-[104px] md:flex-none">
                 {t("builder.skip")}
               </Button>
             ) : null}
             {currentStep !== "review" ? (
-              <Button type="button" onClick={goNext} className="min-w-[132px] flex-1 sm:flex-none">
-                {t("builder.next")}
-                <ChevronRight className="h-4 w-4" />
+              <Button type="button" onClick={goNext} className="h-12 flex-1 md:h-11 md:min-w-[132px] md:flex-none">
+                <span className="md:hidden">{t("builder.continue")}</span>
+                <span className="hidden md:inline">{t("builder.next")}</span>
+                <ArrowRight className="h-4 w-4 md:hidden" />
+                <ChevronRight className="hidden h-4 w-4 md:block" />
               </Button>
-            ) : null}
+            ) : (
+              <Button type="button" onClick={downloadPdf} className="h-12 flex-1 md:h-11 md:min-w-[132px] md:flex-none xl:hidden">
+                <Download className="h-4 w-4" />
+                {t("builder.download")}
+              </Button>
+            )}
           </div>
         </div>
 
@@ -3536,7 +3593,7 @@ export function ResumeBuilder({
         </div>
       </form>
 
-      <div id="resume-preview" className={cn("scroll-mt-32 xl:sticky xl:top-20 xl:block xl:self-start", currentStep !== "review" && "hidden", currentStep === "review" && "order-first xl:order-none")}>
+      <div id="resume-preview" className={cn("scroll-mt-32 xl:sticky xl:top-20 xl:block xl:self-start", currentStep !== "review" && "hidden", currentStep === "review" && "md:order-first xl:order-none")}>
         <div className="mb-2 flex items-center justify-between gap-2">
           <p className="text-sm font-semibold">{t("builder.preview")}</p>
           <div className="flex items-center gap-2">
@@ -3582,14 +3639,14 @@ export function ResumeBuilder({
         type="button"
         onClick={() => setIsPreviewOpen(true)}
         aria-label="Open large CV preview"
-        className={cn("fixed bottom-[calc(96px+env(safe-area-inset-bottom))] right-3 z-40 flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-xl xl:hidden", currentStep === "review" && "hidden")}
+        className={cn("fixed bottom-24 right-3 z-40 hidden min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-xl md:flex xl:hidden", currentStep === "review" && "md:hidden")}
       >
         <Maximize2 className="h-4 w-4" />
         {t("builder.preview")}
       </button>
 
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-        <DialogContent className="max-h-[94vh] w-[min(96vw,860px)] overflow-y-auto p-3 sm:p-5">
+        <DialogContent className="max-h-[94dvh] w-[min(96vw,860px)] overflow-y-auto p-3 sm:p-5">
           <div className="flex items-center justify-between gap-3 pr-10">
             <DialogTitle className="text-lg">{t("builder.preview")}</DialogTitle>
             <div className="flex gap-2">
@@ -3604,17 +3661,7 @@ export function ResumeBuilder({
         </DialogContent>
       </Dialog>
 
-      {currentStep === "review" ? (
-      <div className="fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-40 flex gap-2 md:bottom-3 rounded-full border bg-background/95 p-2 shadow-xl backdrop-blur xl:hidden">
-        <Button asChild variant="outline" className="flex-1 rounded-full">
-          <a href="#resume-preview">{t("builder.preview")}</a>
-        </Button>
-        <Button type="button" onClick={downloadPdf} className="flex-1 rounded-full">
-          <Download className="h-4 w-4" />
-          {t("builder.download")}
-        </Button>
-      </div>
-      ) : null}
+
     </div>
   );
 }
