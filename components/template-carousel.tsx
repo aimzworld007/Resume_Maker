@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ResumePreview } from "@/components/resume-preview";
 import { DecorativePreview } from "@/components/lazy-preview";
 import { getLayoutForTemplate } from "@/lib/template-layout";
-import { cn } from "@/lib/utils";
+import { cn, scrollBehavior } from "@/lib/utils";
 import type { ResumeData, TemplateSummary } from "@/types/resume";
 
 export function TemplateCarousel({
@@ -34,7 +34,7 @@ export function TemplateCarousel({
 
   useEffect(() => {
     itemRefs.current[selectedIndex]?.scrollIntoView({
-      behavior: "smooth",
+      behavior: scrollBehavior(),
       block: "nearest",
       inline: "center"
     });

@@ -233,7 +233,7 @@ export function ResumeShareControls({
                     href={`https://wa.me/?text=${encodeURIComponent(`Assalamu Alaikum, here is my CV: ${publicUrl}`)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold text-white"
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold text-slate-950"
                   >
                     Share on WhatsApp
                   </a>

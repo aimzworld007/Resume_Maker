@@ -64,9 +64,9 @@ export function ShareCvCard() {
             const url = shareUrl || "https://buildcv.online";
             const text = shareUrl ? `Assalamu Alaikum, here is my CV: ${url}` : "I made my CV with BuildCV.online";
             return [
-              ["WhatsApp", `https://wa.me/?text=${encodeURIComponent(text)}`, "bg-[#25D366] text-white"],
-              ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, "bg-[#1877F2] text-white"],
-              ["Telegram", `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, "bg-[#229ED9] text-white"],
+              ["WhatsApp", `https://wa.me/?text=${encodeURIComponent(text)}`, "bg-[#25D366] text-slate-950"],
+              ["Facebook", `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, "bg-[#166FE5] text-white"],
+              ["Telegram", `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, "bg-[#1A7DB0] text-white"],
               ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, "bg-[#0A66C2] text-white"],
               ["X (Twitter)", `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "bg-black text-white"]
             ].map(([label, href, cls]) => (

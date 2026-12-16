@@ -61,12 +61,13 @@ export function CustomizeOptions() {
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="grid gap-3">
-          <Label>{t("builder.accentColor")}</Label>
-          <div className="flex flex-wrap gap-2">
+          <Label id="group-accent-color">{t("builder.accentColor")}</Label>
+          <div role="group" aria-labelledby="group-accent-color" className="flex flex-wrap gap-2">
             {colorOptions.map((color) => (
               <button
                 key={color}
                 type="button"
+                aria-pressed={accentColor === color}
                 onClick={() => form.setValue("data.customization.accentColor", color, { shouldDirty: true, shouldValidate: true })}
                 className={cn(
                   "h-10 w-10 rounded-md border transition-transform max-md:h-11 max-md:w-11 hover:scale-105",
@@ -87,12 +88,13 @@ export function CustomizeOptions() {
         </div>
 
         <div className="grid gap-3">
-          <Label>{t("builder.fontColor")}</Label>
-          <div className="flex flex-wrap gap-2">
+          <Label id="group-font-color">{t("builder.fontColor")}</Label>
+          <div role="group" aria-labelledby="group-font-color" className="flex flex-wrap gap-2">
             {textColorOptions.map((color) => (
               <button
                 key={color}
                 type="button"
+                aria-pressed={textColor === color}
                 onClick={() => form.setValue("data.customization.textColor", color, { shouldDirty: true, shouldValidate: true })}
                 className={cn(
                   "h-10 w-10 rounded-md border transition-transform max-md:h-11 max-md:w-11 hover:scale-105",
@@ -113,12 +115,13 @@ export function CustomizeOptions() {
         </div>
 
         <div className="grid gap-3">
-          <Label>{t("builder.headingColor")}</Label>
-          <div className="flex flex-wrap gap-2">
+          <Label id="group-heading-color">{t("builder.headingColor")}</Label>
+          <div role="group" aria-labelledby="group-heading-color" className="flex flex-wrap gap-2">
             {headingColorOptions.map((color) => (
               <button
                 key={color}
                 type="button"
+                aria-pressed={headingColor === color}
                 onClick={() => form.setValue("data.customization.headingColor", color, { shouldDirty: true, shouldValidate: true })}
                 className={cn(
                   "h-10 w-10 rounded-md border transition-transform max-md:h-11 max-md:w-11 hover:scale-105",
@@ -139,12 +142,13 @@ export function CustomizeOptions() {
         </div>
 
         <div className="grid gap-3">
-          <Label>{t("builder.font")}</Label>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <Label id="group-font-family">{t("builder.font")}</Label>
+          <div role="group" aria-labelledby="group-font-family" className="grid gap-2 sm:grid-cols-2">
             {fontOptions.map((option) => (
               <button
                 key={option.id}
                 type="button"
+                aria-pressed={fontFamily === option.id}
                 onClick={() => form.setValue("data.customization.fontFamily", option.id, { shouldDirty: true, shouldValidate: true })}
                 className={cn(
                   "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",
@@ -162,12 +166,13 @@ export function CustomizeOptions() {
         </div>
 
         <div className="grid gap-3">
-          <Label>{t("builder.fontBoldness")}</Label>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <Label id="group-font-weight">{t("builder.fontBoldness")}</Label>
+          <div role="group" aria-labelledby="group-font-weight" className="grid gap-2 sm:grid-cols-3">
             {fontWeightOptions.map((option) => (
               <button
                 key={option.id}
                 type="button"
+                aria-pressed={fontWeight === option.id}
                 onClick={() => form.setValue("data.customization.fontWeight", option.id, { shouldDirty: true, shouldValidate: true })}
                 className={cn(
                   "rounded-md border bg-background p-3 text-left text-sm transition-colors hover:border-primary",

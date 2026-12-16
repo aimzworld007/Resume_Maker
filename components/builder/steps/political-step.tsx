@@ -46,40 +46,40 @@ export function PoliticalStep() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
-            <Label>{t("builder.fathersName")}</Label>
-            <Input placeholder={t("builder.fathersNamePh")} {...form.register("data.politicalProfile.fathersName")} />
+            <Label htmlFor="field-data-politicalProfile-fathersName">{t("builder.fathersName")}</Label>
+            <Input id="field-data-politicalProfile-fathersName" placeholder={t("builder.fathersNamePh")} {...form.register("data.politicalProfile.fathersName")} />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.mothersName")}</Label>
-            <Input placeholder={t("builder.mothersNamePh")} {...form.register("data.politicalProfile.mothersName")} />
+            <Label htmlFor="field-data-politicalProfile-mothersName">{t("builder.mothersName")}</Label>
+            <Input id="field-data-politicalProfile-mothersName" placeholder={t("builder.mothersNamePh")} {...form.register("data.politicalProfile.mothersName")} />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.district")}</Label>
-            <Input placeholder={t("builder.district")} {...form.register("data.politicalProfile.district")} />
+            <Label htmlFor="field-data-politicalProfile-district">{t("builder.district")}</Label>
+            <Input id="field-data-politicalProfile-district" placeholder={t("builder.district")} {...form.register("data.politicalProfile.district")} />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.upazila")}</Label>
-            <Input placeholder={t("builder.upazila")} {...form.register("data.politicalProfile.upazila")} />
+            <Label htmlFor="field-data-politicalProfile-upazila">{t("builder.upazila")}</Label>
+            <Input id="field-data-politicalProfile-upazila" placeholder={t("builder.upazila")} {...form.register("data.politicalProfile.upazila")} />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.union")}</Label>
-            <Input placeholder={t("builder.union")} {...form.register("data.politicalProfile.union")} />
+            <Label htmlFor="field-data-politicalProfile-union">{t("builder.union")}</Label>
+            <Input id="field-data-politicalProfile-union" placeholder={t("builder.union")} {...form.register("data.politicalProfile.union")} />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.postOffice")}</Label>
-            <Input placeholder={t("builder.postOfficePh")} {...form.register("data.politicalProfile.postOffice")} />
+            <Label htmlFor="field-data-politicalProfile-postOffice">{t("builder.postOffice")}</Label>
+            <Input id="field-data-politicalProfile-postOffice" placeholder={t("builder.postOfficePh")} {...form.register("data.politicalProfile.postOffice")} />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.village")}</Label>
-            <Input placeholder={t("builder.village")} {...form.register("data.politicalProfile.village")} />
+            <Label htmlFor="field-data-politicalProfile-village">{t("builder.village")}</Label>
+            <Input id="field-data-politicalProfile-village" placeholder={t("builder.village")} {...form.register("data.politicalProfile.village")} />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.presentAddress")}</Label>
-            <Input placeholder={t("builder.presentAddressPh")} {...form.register("data.politicalProfile.presentAddress")} />
+            <Label htmlFor="field-data-politicalProfile-presentAddress">{t("builder.presentAddress")}</Label>
+            <Input id="field-data-politicalProfile-presentAddress" placeholder={t("builder.presentAddressPh")} {...form.register("data.politicalProfile.presentAddress")} />
           </div>
           <div className="grid gap-2 sm:col-span-2">
-            <Label>Apply for Position (আবেদনকৃত পদ) <OptionalBadge /></Label>
-            <select
+            <Label htmlFor="field-applyPosition">Apply for Position (আবেদনকৃত পদ) <OptionalBadge /></Label>
+            <select id="field-applyPosition"
               className="h-11 w-full rounded-md border bg-background px-3 text-sm"
               value={politicalPositions.some((position) => position.en === translatePoliticalPosition(form.watch("data.politicalProfile.applyingPosition"))) ? translatePoliticalPosition(form.watch("data.politicalProfile.applyingPosition")) : ""}
               onChange={(event) => form.setValue("data.politicalProfile.applyingPosition", event.target.value, { shouldDirty: true })}
@@ -98,16 +98,16 @@ export function PoliticalStep() {
             <OptionalNote />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.partyOrganisation")}</Label>
-            <Input placeholder={t("builder.partyOrganisationPh")} {...form.register("data.politicalProfile.partyOrOrganisation")} />
+            <Label htmlFor="field-data-politicalProfile-partyOrOrganisation">{t("builder.partyOrganisation")}</Label>
+            <Input id="field-data-politicalProfile-partyOrOrganisation" placeholder={t("builder.partyOrganisationPh")} {...form.register("data.politicalProfile.partyOrOrganisation")} />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.constituency")}</Label>
-            <Input placeholder={t("builder.constituencyPh")} {...form.register("data.politicalProfile.constituency")} />
+            <Label htmlFor="field-data-politicalProfile-constituency">{t("builder.constituency")}</Label>
+            <Input id="field-data-politicalProfile-constituency" placeholder={t("builder.constituencyPh")} {...form.register("data.politicalProfile.constituency")} />
           </div>
           <div className="grid gap-2 sm:col-span-2">
-            <Label>{t("builder.currentPosition")}</Label>
-            <Input placeholder="e.g. Founding Member, Media & IT Lead, Community Leader" {...form.register("data.politicalProfile.currentPosition")} />
+            <Label htmlFor="field-data-politicalProfile-currentPosition">{t("builder.currentPosition")}</Label>
+            <Input id="field-data-politicalProfile-currentPosition" placeholder="e.g. Founding Member, Media & IT Lead, Community Leader" {...form.register("data.politicalProfile.currentPosition")} />
           </div>
         </div>
 
@@ -147,8 +147,8 @@ export function PoliticalStep() {
         </div>
 
         <div className="grid gap-2">
-          <Label>{t("builder.personalStatement")}</Label>
-          <Textarea
+          <Label htmlFor="field-data-politicalProfile-personalStatement">{t("builder.personalStatement")}</Label>
+          <Textarea id="field-data-politicalProfile-personalStatement"
             placeholder="As a socially conscious expatriate and political activist, I have devoted my career to advocating for justice, expatriate welfare, and democratic reform..."
             {...form.register("data.politicalProfile.personalStatement")}
           />

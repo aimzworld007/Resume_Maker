@@ -142,6 +142,7 @@ export function LanguagesSection() {
           <div key={field.id} className="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_1fr_auto]">
             <div className="grid gap-2">
               <select
+                aria-label={t("builder.chooseLanguage")}
                 className={quickSelectClass}
                 value={languageOptions.includes(form.watch(`data.languages.${index}.name`)) ? form.watch(`data.languages.${index}.name`) : ""}
                 onChange={(event) => form.setValue(`data.languages.${index}.name`, event.target.value, { shouldDirty: true, shouldValidate: true })}
@@ -161,6 +162,7 @@ export function LanguagesSection() {
             </div>
             <div className="grid gap-2">
               <select
+                aria-label={t("builder.chooseProficiency")}
                 className={quickSelectClass}
                 value={languageProficiencyOptions.includes(form.watch(`data.languages.${index}.proficiency`)) ? form.watch(`data.languages.${index}.proficiency`) : ""}
                 onChange={(event) => form.setValue(`data.languages.${index}.proficiency`, event.target.value, { shouldDirty: true, shouldValidate: true })}

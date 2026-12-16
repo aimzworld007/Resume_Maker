@@ -70,10 +70,10 @@ export function MobileHeaderMenu({ isLoggedIn, name, email, image, isAdmin = fal
       <DialogTrigger asChild>
         <button
           type="button"
-          aria-label={t("nav.menu")}
           className="flex h-11 items-center gap-1.5 rounded-full border bg-background pl-1 pr-2.5 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
+          <span className="sr-only">{t("nav.menu")}</span>
+          <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
             {isLoggedIn ? (
               image ? (
                 // eslint-disable-next-line @next/next/no-img-element

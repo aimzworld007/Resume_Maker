@@ -46,8 +46,8 @@ export function EducationSection() {
               </Button>
             </div>
             <div className="grid gap-2">
-              <Label>Education Level</Label>
-              <select
+              <Label htmlFor="field-education-level">Education Level</Label>
+              <select id="field-education-level"
                 className="h-11 w-full rounded-md border bg-background px-3 text-sm"
                 value={educationPresets.includes(form.watch(`data.education.${index}.degree`)) ? form.watch(`data.education.${index}.degree`) : "Custom"}
                 onChange={(event) => {
@@ -62,8 +62,8 @@ export function EducationSection() {
               </select>
             </div>
             <div className="grid gap-2">
-              <Label>Degree / Exam Name</Label>
-              <Input
+              <Label htmlFor={`field-data-education-${index}-degree`}>Degree / Exam Name</Label>
+              <Input id={`field-data-education-${index}-degree`}
                 placeholder="e.g. SSC, HSC, Honours in English"
                 aria-invalid={Boolean(getFieldMessage(`data.education.${index}.degree` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.education.${index}.degree` as FieldPath<ResumeFormInput>)}
@@ -86,9 +86,9 @@ export function EducationSection() {
               <Input placeholder="2019" {...form.register(`data.education.${index}.endDate`)} />
             </div>
             <div className="grid gap-2">
-              <Label>Result Point / Mark <OptionalBadge /></Label>
+              <Label htmlFor={`field-data-education-${index}-result`}>Result Point / Mark <OptionalBadge /></Label>
               <div className="flex items-center gap-2">
-                <Input inputMode="decimal" placeholder="e.g. 4.50" {...form.register(`data.education.${index}.result`)} />
+                <Input id={`field-data-education-${index}-result`} inputMode="decimal" placeholder="e.g. 4.50" {...form.register(`data.education.${index}.result`)} />
                 <span className="shrink-0 text-sm text-muted-foreground">out of</span>
                 <Input inputMode="decimal" placeholder="5.00" {...form.register(`data.education.${index}.resultTotal`)} />
               </div>

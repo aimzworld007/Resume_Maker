@@ -108,8 +108,8 @@ export function SummaryStep() {
             ))}
           </select>
           <div className="grid gap-2">
-            <Label>Soft Skills (tap to add)</Label>
-            <div className="flex flex-wrap gap-1.5">
+            <Label id="group-soft-skills">Soft Skills (tap to add)</Label>
+            <div role="group" aria-labelledby="group-soft-skills" className="flex flex-wrap gap-1.5">
               {softSkillOptions.map((skill) => {
                 const active = form.watch("data.skills").includes(skill);
                 return (

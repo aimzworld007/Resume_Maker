@@ -236,11 +236,13 @@ export function TemplateGallery({ templates }: { templates: TemplateSummary[] })
                     "relative block aspect-[0.707/1] w-full overflow-hidden bg-secondary/60 text-left",
                     viewMode === "grid" ? "border-b" : "rounded-md border"
                   )}
-                  aria-label={`Preview ${template.name}`}
                 >
+                  <span className="sr-only">{template.name}, </span>
+                  <span aria-hidden="true" className="contents">
                   <LazyPreview className="absolute left-1/2 top-0 h-full w-[760px] origin-top -translate-x-1/2 scale-[0.2] transition-transform duration-500 min-[420px]:scale-[0.24] sm:scale-[0.31] sm:group-hover:scale-[0.35]">
                     <ResumePreview data={johnDoeResumeData} layout={layout} />
                   </LazyPreview>
+                  </span>
                   <span className="absolute left-3 top-3 rounded-md bg-background/95 px-2 py-1 text-xs font-semibold shadow-sm">
                     {categoryName}
                   </span>

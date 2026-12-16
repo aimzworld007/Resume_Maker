@@ -1,6 +1,7 @@
 "use client";
 
 // State and actions of the resume builder (moved from resume-builder.tsx).
+import { scrollBehavior } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n";
 import { ResumeData, ResumeLayout, TemplateSummary } from "@/types/resume";
@@ -647,14 +648,14 @@ export function useResumeBuilder({
       window.history.pushState(null, "", `${url.pathname}${url.search}${url.hash}`);
     }
     setCurrentStep(nextStep);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }
 
   useEffect(() => {
     const bar = stepBarRef.current;
     const active = bar?.querySelector<HTMLElement>('[data-active-step="true"]');
     if (bar && active) {
-      bar.scrollTo({ left: active.offsetLeft - bar.clientWidth / 2 + active.clientWidth / 2, behavior: "smooth" });
+      bar.scrollTo({ left: active.offsetLeft - bar.clientWidth / 2 + active.clientWidth / 2, behavior: scrollBehavior() });
     }
   }, [currentStep]);
 

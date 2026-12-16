@@ -92,8 +92,8 @@ export function ProfileStep() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
-            <Label>{t("builder.fullName").replace(" *", "")}<RequiredStar /></Label>
-            <Input
+            <Label htmlFor="field-data-personalInfo-fullName">{t("builder.fullName").replace(" *", "")}<RequiredStar /></Label>
+            <Input id="field-data-personalInfo-fullName"
               placeholder="Your full name"
               aria-invalid={Boolean(getFieldMessage("data.personalInfo.fullName"))}
               className={invalidFieldClass("data.personalInfo.fullName")}
@@ -102,9 +102,9 @@ export function ProfileStep() {
             <FieldError path="data.personalInfo.fullName" />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.jobTitle")}</Label>
+            <Label htmlFor="field-data-personalInfo-headline">{t("builder.jobTitle")}</Label>
             <div className="flex gap-2">
-            <Input placeholder="e.g. Sales Executive" {...form.register("data.personalInfo.headline")} />
+            <Input id="field-data-personalInfo-headline" placeholder="e.g. Sales Executive" {...form.register("data.personalInfo.headline")} />
             <AiSuggestButton
               id="personal-headline"
               label="Headline"
@@ -115,8 +115,8 @@ export function ProfileStep() {
             </div>
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.email").replace(" *", "")}<RequiredStar /></Label>
-            <Input
+            <Label htmlFor="field-data-personalInfo-email">{t("builder.email").replace(" *", "")}<RequiredStar /></Label>
+            <Input id="field-data-personalInfo-email"
               type="email"
               placeholder="you@example.com"
               aria-invalid={Boolean(getFieldMessage("data.personalInfo.email"))}
@@ -126,16 +126,16 @@ export function ProfileStep() {
             <FieldError path="data.personalInfo.email" />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.mobileWhatsapp")}</Label>
-            <Input type="tel" placeholder="+971 5X XXX XXXX" {...form.register("data.personalInfo.phone")} />
+            <Label htmlFor="field-data-personalInfo-phone">{t("builder.mobileWhatsapp")}</Label>
+            <Input id="field-data-personalInfo-phone" type="tel" placeholder="+971 5X XXX XXXX" {...form.register("data.personalInfo.phone")} />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.currentCity")}</Label>
-            <Input placeholder="e.g. Dubai" {...form.register("data.personalInfo.location")} />
+            <Label htmlFor="field-data-personalInfo-location">{t("builder.currentCity")}</Label>
+            <Input id="field-data-personalInfo-location" placeholder="e.g. Dubai" {...form.register("data.personalInfo.location")} />
           </div>
           <div className="grid gap-2">
-            <Label>{t("builder.country")}</Label>
-            <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalInfo.country")}>
+            <Label htmlFor="field-data-personalInfo-country">{t("builder.country")}</Label>
+            <select id="field-data-personalInfo-country" className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalInfo.country")}>
               <option value="">{t("builder.selectCountry")}</option>
               {countryOptions.map((country) => (
                 <option key={country} value={country}>{country}</option>
@@ -155,7 +155,7 @@ export function ProfileStep() {
           </div>
           {socialLinkFields.fields.map((field, index) => (
             <div key={field.id} className="grid gap-2 sm:grid-cols-[160px_1fr_auto]">
-              <select className="h-11 rounded-md border bg-background px-3 text-sm" {...form.register(`data.personalInfo.socialLinks.${index}.type`)}>
+              <select aria-label={t("builder.linkType")} className="h-11 rounded-md border bg-background px-3 text-sm" {...form.register(`data.personalInfo.socialLinks.${index}.type`)}>
                 {socialLinkTypes.map((type) => (
                   <option key={type} value={type}>{type}</option>
                 ))}

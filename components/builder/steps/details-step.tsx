@@ -16,8 +16,8 @@ export function DetailsStep() {
       </CardHeader>
       <CardContent className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
-          <Label>{t("builder.nationality")}</Label>
-          <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.nationality")}>
+          <Label htmlFor="field-data-personalDetails-nationality">{t("builder.nationality")}</Label>
+          <select id="field-data-personalDetails-nationality" className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.nationality")}>
             <option value="">{t("builder.selectNationality")}</option>
             {nationalityOptions.map((nationality) => (
               <option key={nationality} value={nationality}>{nationality}</option>
@@ -25,16 +25,16 @@ export function DetailsStep() {
           </select>
         </div>
         <div className="grid gap-2">
-          <Label>{t("builder.dateOfBirth")}</Label>
-          <Input
+          <Label htmlFor="field-dateOfBirth">{t("builder.dateOfBirth")}</Label>
+          <Input id="field-dateOfBirth"
             type="date"
             value={dobToInputValue(form.watch("data.personalDetails.dateOfBirth"))}
             onChange={(event) => form.setValue("data.personalDetails.dateOfBirth", dobFromInputValue(event.target.value), { shouldDirty: true })}
           />
         </div>
         <div className="grid gap-2">
-          <Label>{t("builder.visaStatus")} <OptionalBadge /></Label>
-          <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.visaStatus")}>
+          <Label htmlFor="field-data-personalDetails-visaStatus">{t("builder.visaStatus")} <OptionalBadge /></Label>
+          <select id="field-data-personalDetails-visaStatus" className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.visaStatus")}>
             <option value="">{t("builder.selectVisaOptional")}</option>
             {["Employment Visa", "Residence Visa", "Visit Visa", "Tourist Visa", "Golden Visa", "Freelance Visa", "Student Visa", "Family Visa", "Own Visa", "No Visa"].map((option) => (
               <option key={option} value={option}>{option}</option>
@@ -43,8 +43,8 @@ export function DetailsStep() {
           <OptionalNote />
         </div>
         <div className="grid gap-2">
-          <Label>{t("builder.drivingLicense")} <OptionalBadge /></Label>
-          <select className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.drivingLicense")}>
+          <Label htmlFor="field-data-personalDetails-drivingLicense">{t("builder.drivingLicense")} <OptionalBadge /></Label>
+          <select id="field-data-personalDetails-drivingLicense" className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalDetails.drivingLicense")}>
             <option value="">Don&apos;t show (optional)</option>
             {["UAE Driving License", "GCC Driving License", "Bangladesh Driving License", "International Driving License", "Valid Driving License"].map((option) => (
               <option key={option} value={option}>{option}</option>
@@ -53,8 +53,8 @@ export function DetailsStep() {
           <OptionalNote />
         </div>
         <div className="grid gap-2">
-          <Label>{t("builder.passportNumber")} <OptionalBadge /></Label>
-          <select
+          <Label htmlFor="field-passportNumber">{t("builder.passportNumber")} <OptionalBadge /></Label>
+          <select id="field-passportNumber"
             className="h-11 w-full rounded-md border bg-background px-3 text-sm"
             value={showPassport ? "yes" : "no"}
             onChange={(event) => {
@@ -70,8 +70,8 @@ export function DetailsStep() {
           <OptionalNote />
         </div>
         <div className="grid gap-2">
-          <Label>{t("builder.emiratesId")} <OptionalBadge /></Label>
-          <select
+          <Label htmlFor="field-emiratesId">{t("builder.emiratesId")} <OptionalBadge /></Label>
+          <select id="field-emiratesId"
             className="h-11 w-full rounded-md border bg-background px-3 text-sm"
             value={showEmiratesId ? "yes" : "no"}
             onChange={(event) => {

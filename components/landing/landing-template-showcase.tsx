@@ -9,7 +9,7 @@ import { ScaledResumePage } from "@/components/scaled-resume-page";
 import { DecorativePreview, LazyPreview } from "@/components/lazy-preview";
 import { johnDoeResumeData } from "@/lib/sample-resume";
 import { getLayoutForTemplate } from "@/lib/template-layout";
-import { cn } from "@/lib/utils";
+import { cn, scrollBehavior, prefersReducedMotion } from "@/lib/utils";
 import type { TemplateSummary } from "@/types/resume";
 import { useLanguage } from "@/lib/i18n";
 
@@ -48,11 +48,11 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
   const selectedIndex = Math.max(0, templates.findIndex((template) => template.id === selectedTemplate?.id));
 
   useEffect(() => {
-    if (paused || templates.length < 2) return;
+    if (paused || templates.length < 2 || prefersReducedMotion()) return;
     const timer = window.setInterval(() => {
       const next = templates[(selectedIndex + 1) % templates.length];
       setSelectedId(next.id);
-      trackRef.current?.children[(selectedIndex + 1) % templates.length]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      trackRef.current?.children[(selectedIndex + 1) % templates.length]?.scrollIntoView({ behavior: scrollBehavior(), inline: "center", block: "nearest" });
     }, 4000);
     return () => window.clearInterval(timer);
   }, [paused, selectedIndex, templates]);
@@ -63,7 +63,7 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
   function move(direction: 1 | -1) {
     const nextIndex = (selectedIndex + direction + templates.length) % templates.length;
     setSelectedId(templates[nextIndex].id);
-    trackRef.current?.children[nextIndex]?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    trackRef.current?.children[nextIndex]?.scrollIntoView({ behavior: scrollBehavior(), inline: "center", block: "nearest" });
   }
 
   return (
@@ -111,9 +111,18 @@ export function LandingTemplateShowcase({ templates }: { templates: TemplateSumm
               );
             })}
           </div>
-          <div className="mt-2 flex justify-center gap-1.5">
+          <div className="mt-1 flex flex-wrap justify-center">
             {templates.map((template, index) => (
-              <button key={template.id} type="button" aria-label={`Template ${index + 1}`} onClick={() => setSelectedId(template.id)} className={cn("h-2 rounded-full transition-all", index === selectedIndex ? "w-6 bg-primary" : "w-2 bg-muted-foreground/30")} />
+              <button
+                key={template.id}
+                type="button"
+                aria-label={`Template ${index + 1}`}
+                aria-current={index === selectedIndex ? "true" : undefined}
+                onClick={() => setSelectedId(template.id)}
+                className="flex h-6 min-w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className={cn("h-2 rounded-full transition-all", index === selectedIndex ? "w-6 bg-primary" : "w-2 bg-muted-foreground/30")} />
+              </button>
             ))}
           </div>
         </div>
