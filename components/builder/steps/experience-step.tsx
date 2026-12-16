@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2, Plus } from "lucide-react";
+import { Briefcase, Building2, CalendarDays, MapPin, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { ResumeFormInput } from "@/schemas/resume";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useBuilder } from "@/components/builder/builder-context";
-import { FieldHelp, OptionalBadge } from "@/components/builder/builder-shared";
+import { AddItemButton, FieldHelp, OptionalBadge, SectionIcon } from "@/components/builder/builder-shared";
 import { AiSuggestButton, FieldError } from "@/components/builder/fields";
 
 export function ExperienceStep() {
@@ -21,29 +21,10 @@ export function ExperienceStep() {
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-2">
-            {t("builder.experience")}
+            <SectionIcon icon={Briefcase} />{t("builder.experience")}
             <OptionalBadge />
             <FieldHelp text={t("builder.experienceHelp")} />
           </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
-            onClick={() =>
-              experienceFields.append({
-                id: uid("exp"),
-                company: "",
-                role: "",
-                startDate: "",
-                endDate: "",
-                current: false,
-                bullets: [""]
-              })
-            }
-          >
-            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
-            {t("builder.add")}
-          </Button>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -56,7 +37,7 @@ export function ExperienceStep() {
               </Button>
             </div>
             <div className="grid gap-2">
-              <Input
+              <Input icon={Briefcase}
                 placeholder="Senior Product Operations Manager"
                 aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.role` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.experience.${index}.role` as FieldPath<ResumeFormInput>)}
@@ -65,7 +46,7 @@ export function ExperienceStep() {
               <FieldError path={`data.experience.${index}.role` as FieldPath<ResumeFormInput>} />
             </div>
             <div className="grid gap-2">
-              <Input
+              <Input icon={Building2}
                 placeholder="Northstar Labs"
                 aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.company` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.experience.${index}.company` as FieldPath<ResumeFormInput>)}
@@ -73,10 +54,10 @@ export function ExperienceStep() {
               />
               <FieldError path={`data.experience.${index}.company` as FieldPath<ResumeFormInput>} />
             </div>
-            <Input placeholder="Austin, TX" {...form.register(`data.experience.${index}.location`)} />
+            <Input icon={MapPin} placeholder="Austin, TX" {...form.register(`data.experience.${index}.location`)} />
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
-                <Input
+                <Input icon={CalendarDays}
                   placeholder="Mar 2022"
                   aria-invalid={Boolean(getFieldMessage(`data.experience.${index}.startDate` as FieldPath<ResumeFormInput>))}
                   className={invalidFieldClass(`data.experience.${index}.startDate` as FieldPath<ResumeFormInput>)}
@@ -84,7 +65,7 @@ export function ExperienceStep() {
                 />
                 <FieldError path={`data.experience.${index}.startDate` as FieldPath<ResumeFormInput>} />
               </div>
-              <Input placeholder="Present" {...form.register(`data.experience.${index}.endDate`)} />
+              <Input icon={CalendarDays} placeholder="Present" {...form.register(`data.experience.${index}.endDate`)} />
             </div>
             <div className="grid gap-2">
               <div className="flex gap-2">
@@ -117,6 +98,16 @@ export function ExperienceStep() {
         {!experienceFields.fields.length ? (
           <p className="text-sm text-muted-foreground">{t("builder.noExperience")}</p>
         ) : null}
+        <AddItemButton onClick={() =>
+              experienceFields.append({
+                id: uid("exp"),
+                company: "",
+                role: "",
+                startDate: "",
+                endDate: "",
+                current: false,
+                bullets: [""]
+              })}>{t("builder.addExperience")}</AddItemButton>
       </CardContent>
     </Card>
       </>

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { type TranslationKey } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { useBuilder } from "@/components/builder/builder-context";
-import { FieldHelp, OptionalBadge, signatureFontOptions, signatureSizeOptions } from "@/components/builder/builder-shared";
+import { FieldHelp, OptionalBadge, SectionIcon, signatureFontOptions, signatureSizeOptions } from "@/components/builder/builder-shared";
 
 export function SignatureStep() {
   const { form, signatureFont, signatureImage, signatureSize, t, uploadSignature } = useBuilder();
@@ -16,7 +16,7 @@ export function SignatureStep() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <FileSignature className="h-5 w-5" />
+          <SectionIcon icon={FileSignature} />
           {t("builder.signature")} <OptionalBadge />
         </CardTitle>
       </CardHeader>

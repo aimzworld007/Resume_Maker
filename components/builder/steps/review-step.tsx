@@ -2,11 +2,11 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
+import { Download, Send, Share2 } from "lucide-react";
 import { displayPoliticalPosition } from "@/lib/political-positions";
 import { AiEnhancementPanel } from "@/components/ai-enhancement-panel";
 import { useBuilder } from "@/components/builder/builder-context";
-import { AtsPanel, CoverLetterPanel } from "@/components/builder/builder-shared";
+import { AtsPanel, CoverLetterPanel, SectionIcon } from "@/components/builder/builder-shared";
 
 export function ShareCvCard() {
   const { canSave, isPublishingShare, resumeId, serverAutosaveIdRef, setIsPublishingShare, setMessage, setShareUrl, shareUrl, t } = useBuilder();
@@ -14,7 +14,7 @@ export function ShareCvCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t("builder.shareCv")}</CardTitle>
+        <CardTitle className="flex items-center gap-3"><SectionIcon icon={Share2} />{t("builder.shareCv")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {shareUrl ? (
@@ -99,7 +99,7 @@ export function SendCvCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>CV Complete — Send CV?</CardTitle>
+        <CardTitle className="flex items-center gap-3"><SectionIcon icon={Send} />CV Complete — Send CV?</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="leading-7 text-muted-foreground">

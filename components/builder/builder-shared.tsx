@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 // Constants, types and pure helpers of the resume builder (moved from resume-builder.tsx).
 import { type TranslationKey, useLanguage } from "@/lib/i18n";
 import dynamic from "next/dynamic";
 import { ResumeFormInput } from "@/schemas/resume";
 import { ResumeData, emptyResumeData } from "@/types/resume";
-import { BarChart3, Briefcase, FileSignature, FileText, FileUp, FolderKanban, GraduationCap, HelpCircle, Landmark, LayoutTemplate, Linkedin, ListPlus, Palette, PencilLine, Type, Users } from "lucide-react";
+import { BarChart3, Briefcase, FileSignature, FileText, FileUp, FolderKanban, GraduationCap, HelpCircle, Landmark, LayoutTemplate, Linkedin, ListPlus, Palette, PencilLine, Plus, Type, Users, type LucideIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import professionPresets from "@/lib/profession-presets.json";
 import { type FieldPath } from "react-hook-form";
 
@@ -155,6 +156,30 @@ export function dobFromInputValue(value: string) {
 
 export function isBuilderStepId(value?: string | null): value is BuilderStepId {
   return builderSteps.some((step) => step.id === value);
+}
+
+/** Tinted icon badge shown before a section title. */
+export function SectionIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+      <Icon className="h-5 w-5" />
+    </span>
+  );
+}
+
+/** Full-width "+ Add …" button placed under a list, where the new item appears. */
+export function AddItemButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      onClick={onClick}
+      className="h-11 w-full border-dashed font-semibold text-primary hover:border-primary hover:text-primary"
+    >
+      <Plus className="h-4 w-4" aria-hidden="true" />
+      {children}
+    </Button>
+  );
 }
 
 export function OptionalBadge() {

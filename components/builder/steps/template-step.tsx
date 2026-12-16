@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LayoutTemplate } from "lucide-react";
 import { TemplateCarousel } from "@/components/template-carousel";
 import { useBuilder } from "@/components/builder/builder-context";
-import { FieldHelp } from "@/components/builder/builder-shared";
+import { FieldHelp, SectionIcon } from "@/components/builder/builder-shared";
 
 export function TemplateStep() {
   const { displayPreviewData, selectTemplate, selectedTemplateId, t, templates } = useBuilder();
@@ -13,7 +13,7 @@ export function TemplateStep() {
     <Card>
       <CardHeader className="px-4 pb-2 pt-4 sm:px-6 sm:pb-4 sm:pt-6">
         <CardTitle className="flex items-center gap-2">
-          <LayoutTemplate className="h-5 w-5" />
+          <SectionIcon icon={LayoutTemplate} />
           {t("builder.chooseTemplate")}
           <FieldHelp text={t("builder.templateHelp")} />
         </CardTitle>

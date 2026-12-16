@@ -1,12 +1,12 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Check, ImagePlus, Lightbulb, ListPlus, UserRound, X } from "lucide-react";
+import { Briefcase, Check, Globe, ImagePlus, Lightbulb, Link2, ListPlus, Mail, MapPin, Phone, UserRound, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { FieldIcon, Input } from "@/components/ui/input";
 import { useBuilder } from "@/components/builder/builder-context";
-import { RequiredStar, countryOptions, socialLinkTypes } from "@/components/builder/builder-shared";
+import { countryOptions, RequiredStar, socialLinkTypes } from "@/components/builder/builder-shared";
 import { AiSuggestButton, FieldError } from "@/components/builder/fields";
 
 export function ProfileStep() {
@@ -93,7 +93,7 @@ export function ProfileStep() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
             <Label htmlFor="field-data-personalInfo-fullName">{t("builder.fullName").replace(" *", "")}<RequiredStar /></Label>
-            <Input id="field-data-personalInfo-fullName"
+            <Input icon={UserRound} id="field-data-personalInfo-fullName"
               placeholder="Your full name"
               aria-invalid={Boolean(getFieldMessage("data.personalInfo.fullName"))}
               className={invalidFieldClass("data.personalInfo.fullName")}
@@ -104,7 +104,7 @@ export function ProfileStep() {
           <div className="grid gap-2">
             <Label htmlFor="field-data-personalInfo-headline">{t("builder.jobTitle")}</Label>
             <div className="flex gap-2">
-            <Input id="field-data-personalInfo-headline" placeholder="e.g. Sales Executive" {...form.register("data.personalInfo.headline")} />
+            <Input icon={Briefcase} id="field-data-personalInfo-headline" placeholder="e.g. Sales Executive" {...form.register("data.personalInfo.headline")} />
             <AiSuggestButton
               id="personal-headline"
               label="Headline"
@@ -116,7 +116,7 @@ export function ProfileStep() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="field-data-personalInfo-email">{t("builder.email").replace(" *", "")}<RequiredStar /></Label>
-            <Input id="field-data-personalInfo-email"
+            <Input icon={Mail} id="field-data-personalInfo-email"
               type="email"
               placeholder="you@example.com"
               aria-invalid={Boolean(getFieldMessage("data.personalInfo.email"))}
@@ -127,20 +127,22 @@ export function ProfileStep() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="field-data-personalInfo-phone">{t("builder.mobileWhatsapp")}</Label>
-            <Input id="field-data-personalInfo-phone" type="tel" placeholder="+971 5X XXX XXXX" {...form.register("data.personalInfo.phone")} />
+            <Input icon={Phone} id="field-data-personalInfo-phone" type="tel" placeholder="+971 5X XXX XXXX" {...form.register("data.personalInfo.phone")} />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="field-data-personalInfo-location">{t("builder.currentCity")}</Label>
-            <Input id="field-data-personalInfo-location" placeholder="e.g. Dubai" {...form.register("data.personalInfo.location")} />
+            <Input icon={MapPin} id="field-data-personalInfo-location" placeholder="e.g. Dubai" {...form.register("data.personalInfo.location")} />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="field-data-personalInfo-country">{t("builder.country")}</Label>
-            <select id="field-data-personalInfo-country" className="h-11 w-full rounded-md border bg-background px-3 text-sm" {...form.register("data.personalInfo.country")}>
-              <option value="">{t("builder.selectCountry")}</option>
-              {countryOptions.map((country) => (
-                <option key={country} value={country}>{country}</option>
-              ))}
-            </select>
+            <FieldIcon icon={Globe}>
+              <select id="field-data-personalInfo-country" className="h-11 w-full rounded-md border bg-background px-3 pl-10 text-sm" {...form.register("data.personalInfo.country")}>
+                <option value="">{t("builder.selectCountry")}</option>
+                {countryOptions.map((country) => (
+                  <option key={country} value={country}>{country}</option>
+                ))}
+              </select>
+            </FieldIcon>
           </div>
         </div>
         <div className="space-y-3 rounded-lg border bg-secondary/30 p-3">
@@ -160,7 +162,7 @@ export function ProfileStep() {
                   <option key={type} value={type}>{type}</option>
                 ))}
               </select>
-              <Input placeholder="Paste your link" {...form.register(`data.personalInfo.socialLinks.${index}.url`)} />
+              <Input icon={Link2} placeholder="Paste your link" {...form.register(`data.personalInfo.socialLinks.${index}.url`)} />
               <Button type="button" variant="ghost" size="sm" className="max-md:text-red-600 max-md:hover:bg-red-50 max-md:hover:text-red-700 max-md:dark:text-red-400 max-md:dark:hover:bg-red-950/40 max-md:h-11" onClick={() => socialLinkFields.remove(index)}>
                 <X className="h-4 w-4" /> Remove
               </Button>

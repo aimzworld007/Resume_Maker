@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2, Plus } from "lucide-react";
+import { BadgeCheck, Building2, CalendarDays, GraduationCap, MapPin, Percent, School, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { type FieldPath } from "react-hook-form";
 import { ResumeFormInput } from "@/schemas/resume";
 import { useBuilder } from "@/components/builder/builder-context";
-import { OptionalBadge, OptionalNote, educationPresets } from "@/components/builder/builder-shared";
+import { AddItemButton, educationPresets, OptionalBadge, OptionalNote, SectionIcon } from "@/components/builder/builder-shared";
 import { FieldError } from "@/components/builder/fields";
 
 export function EducationSection() {
@@ -18,22 +18,7 @@ export function EducationSection() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2">{t("builder.education")} <OptionalBadge /></span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
-            onClick={() =>
-              educationFields.append({
-                id: uid("edu"),
-                school: "",
-                degree: ""
-              })
-            }
-          >
-            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
-            {t("builder.add")}
-          </Button>
+          <span className="flex items-center gap-2"><SectionIcon icon={GraduationCap} />{t("builder.education")} <OptionalBadge /></span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -63,7 +48,7 @@ export function EducationSection() {
             </div>
             <div className="grid gap-2">
               <Label htmlFor={`field-data-education-${index}-degree`}>Degree / Exam Name</Label>
-              <Input id={`field-data-education-${index}-degree`}
+              <Input icon={GraduationCap} id={`field-data-education-${index}-degree`}
                 placeholder="e.g. SSC, HSC, Honours in English"
                 aria-invalid={Boolean(getFieldMessage(`data.education.${index}.degree` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.education.${index}.degree` as FieldPath<ResumeFormInput>)}
@@ -72,7 +57,7 @@ export function EducationSection() {
               <FieldError path={`data.education.${index}.degree` as FieldPath<ResumeFormInput>} />
             </div>
             <div className="grid gap-2">
-              <Input
+              <Input icon={School}
                 placeholder="University of Colorado"
                 aria-invalid={Boolean(getFieldMessage(`data.education.${index}.school` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.education.${index}.school` as FieldPath<ResumeFormInput>)}
@@ -80,15 +65,15 @@ export function EducationSection() {
               />
               <FieldError path={`data.education.${index}.school` as FieldPath<ResumeFormInput>} />
             </div>
-            <Input placeholder="Denver, CO" {...form.register(`data.education.${index}.location`)} />
+            <Input icon={MapPin} placeholder="Denver, CO" {...form.register(`data.education.${index}.location`)} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input placeholder="2015" {...form.register(`data.education.${index}.startDate`)} />
-              <Input placeholder="2019" {...form.register(`data.education.${index}.endDate`)} />
+              <Input icon={CalendarDays} placeholder="2015" {...form.register(`data.education.${index}.startDate`)} />
+              <Input icon={CalendarDays} placeholder="2019" {...form.register(`data.education.${index}.endDate`)} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor={`field-data-education-${index}-result`}>Result Point / Mark <OptionalBadge /></Label>
               <div className="flex items-center gap-2">
-                <Input id={`field-data-education-${index}-result`} inputMode="decimal" placeholder="e.g. 4.50" {...form.register(`data.education.${index}.result`)} />
+                <Input icon={Percent} id={`field-data-education-${index}-result`} inputMode="decimal" placeholder="e.g. 4.50" {...form.register(`data.education.${index}.result`)} />
                 <span className="shrink-0 text-sm text-muted-foreground">out of</span>
                 <Input inputMode="decimal" placeholder="5.00" {...form.register(`data.education.${index}.resultTotal`)} />
               </div>
@@ -106,6 +91,12 @@ export function EducationSection() {
           </div>
         ))}
         {!educationFields.fields.length ? <p className="text-sm text-muted-foreground">{t("builder.noEducation")}</p> : null}
+        <AddItemButton onClick={() =>
+              educationFields.append({
+                id: uid("edu"),
+                school: "",
+                degree: ""
+              })}>{t("builder.addEducation")}</AddItemButton>
       </CardContent>
     </Card>
   );
@@ -118,16 +109,7 @@ export function CertificationsSection() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2">{t("builder.certifications")} <OptionalBadge /></span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
-            onClick={() => certificationFields.append({ id: uid("cert"), name: "", issuer: "", issuedAt: "" })}
-          >
-            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
-            {t("builder.add")}
-          </Button>
+          <span className="flex items-center gap-2"><SectionIcon icon={BadgeCheck} />{t("builder.certifications")} <OptionalBadge /></span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -140,7 +122,7 @@ export function CertificationsSection() {
               </Button>
             </div>
             <div className="grid gap-2">
-              <Input
+              <Input icon={BadgeCheck}
                 placeholder="Certified Scrum Product Owner"
                 aria-invalid={Boolean(getFieldMessage(`data.certifications.${index}.name` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.certifications.${index}.name` as FieldPath<ResumeFormInput>)}
@@ -149,7 +131,7 @@ export function CertificationsSection() {
               <FieldError path={`data.certifications.${index}.name` as FieldPath<ResumeFormInput>} />
             </div>
             <div className="grid gap-2">
-              <Input
+              <Input icon={Building2}
                 placeholder="Scrum Alliance"
                 aria-invalid={Boolean(getFieldMessage(`data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>)}
@@ -157,10 +139,11 @@ export function CertificationsSection() {
               />
               <FieldError path={`data.certifications.${index}.issuer` as FieldPath<ResumeFormInput>} />
             </div>
-            <Input placeholder="2023" {...form.register(`data.certifications.${index}.issuedAt`)} />
+            <Input icon={CalendarDays} placeholder="2023" {...form.register(`data.certifications.${index}.issuedAt`)} />
           </div>
         ))}
         {!certificationFields.fields.length ? <p className="text-sm text-muted-foreground">{t("builder.noCertifications")}</p> : null}
+        <AddItemButton onClick={() => certificationFields.append({ id: uid("cert"), name: "", issuer: "", issuedAt: "" })}>{t("builder.addCertification")}</AddItemButton>
       </CardContent>
     </Card>
   );

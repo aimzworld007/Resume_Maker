@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type FieldPath } from "react-hook-form";
 import { ResumeFormInput } from "@/schemas/resume";
-import { ListPlus, Trash2, Plus } from "lucide-react";
+import { Heading, ListPlus, Phone, Trash2, UserRound, Users } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { useBuilder } from "@/components/builder/builder-context";
-import { OptionalBadge } from "@/components/builder/builder-shared";
+import { AddItemButton, OptionalBadge, SectionIcon } from "@/components/builder/builder-shared";
 import { AiSuggestButton, FieldError } from "@/components/builder/fields";
 
 export function ReferencesSection() {
@@ -18,16 +18,7 @@ export function ReferencesSection() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2 max-md:min-w-0 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-1">{t("builder.references")} <OptionalBadge /></span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
-            onClick={() => referenceFields.append({ id: uid("ref"), name: "", relation: "", contact: "" })}
-          >
-            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
-            {t("builder.add")}
-          </Button>
+          <span className="flex items-center gap-2 max-md:min-w-0 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-1"><SectionIcon icon={Users} />{t("builder.references")} <OptionalBadge /></span>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -40,7 +31,7 @@ export function ReferencesSection() {
               </Button>
             </div>
             <div className="grid gap-2">
-              <Input
+              <Input icon={UserRound}
                 placeholder="Jane Smith"
                 aria-invalid={Boolean(getFieldMessage(`data.references.${index}.name` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.references.${index}.name` as FieldPath<ResumeFormInput>)}
@@ -49,7 +40,7 @@ export function ReferencesSection() {
               <FieldError path={`data.references.${index}.name` as FieldPath<ResumeFormInput>} />
             </div>
             <div className="grid gap-2">
-              <Input
+              <Input icon={Users}
                 placeholder="Manager, Northstar Labs"
                 aria-invalid={Boolean(getFieldMessage(`data.references.${index}.relation` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.references.${index}.relation` as FieldPath<ResumeFormInput>)}
@@ -58,7 +49,7 @@ export function ReferencesSection() {
               <FieldError path={`data.references.${index}.relation` as FieldPath<ResumeFormInput>} />
             </div>
             <div className="grid gap-2">
-              <Input
+              <Input icon={Phone}
                 placeholder="jane.smith@example.com"
                 aria-invalid={Boolean(getFieldMessage(`data.references.${index}.contact` as FieldPath<ResumeFormInput>))}
                 className={invalidFieldClass(`data.references.${index}.contact` as FieldPath<ResumeFormInput>)}
@@ -69,6 +60,7 @@ export function ReferencesSection() {
           </div>
         ))}
         {!referenceFields.fields.length ? <p className="text-sm text-muted-foreground">{t("builder.noReferences")}</p> : null}
+        <AddItemButton onClick={() => referenceFields.append({ id: uid("ref"), name: "", relation: "", contact: "" })}>{t("builder.addReference")}</AddItemButton>
       </CardContent>
     </Card>
   );
@@ -82,25 +74,10 @@ export function CustomSectionsSection() {
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 max-md:min-w-0 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-1">
-            <ListPlus className="h-5 w-5" />
+            <SectionIcon icon={ListPlus} />
             {t("builder.extras")}
             <OptionalBadge />
           </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm" className="max-md:h-11 max-md:shrink-0 max-md:whitespace-nowrap"
-            onClick={() =>
-              customSectionFields.append({
-                id: uid("section"),
-                title: "",
-                fields: [{ id: uid("field"), label: "", value: "" }]
-              })
-            }
-          >
-            <Plus className="h-4 w-4 md:hidden" aria-hidden="true" />
-            {t("builder.addSection")}
-          </Button>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -111,7 +88,7 @@ export function CustomSectionsSection() {
             <div key={section.id} className="space-y-3 rounded-md border p-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-[220px] flex-1 grid gap-2">
-                  <Input
+                  <Input icon={Heading}
                     placeholder={t("builder.sectionTitlePh")}
                     aria-invalid={Boolean(getFieldMessage(`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>))}
                     className={invalidFieldClass(`data.customSections.${sectionIndex}.title` as FieldPath<ResumeFormInput>)}
@@ -168,6 +145,12 @@ export function CustomSectionsSection() {
             Add custom sections for awards, publications, volunteer work, availability, or any other CV details.
           </p>
         ) : null}
+        <AddItemButton onClick={() =>
+              customSectionFields.append({
+                id: uid("section"),
+                title: "",
+                fields: [{ id: uid("field"), label: "", value: "" }]
+              })}>{t("builder.addSection")}</AddItemButton>
       </CardContent>
     </Card>
   );
