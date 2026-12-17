@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { MobileBottomNav } from "@/components/mobile-bottom-nav";
+import { SiteFooter } from "@/components/site-footer";
 import { LanguageProvider } from "@/lib/i18n";
 import { PwaInstall } from "@/components/pwa-install";
 import { NoticePopup } from "@/components/notice-popup";
@@ -97,14 +98,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <LanguageProvider>
           {children}
-          <footer className="border-t px-4 py-5 text-center text-sm text-muted-foreground">
-            <p className="mt-1">
-              Build with ❤ &amp; Developed by{" "}
-              <a href="https://naxasit.com" target="_blank" rel="noreferrer" className="font-medium text-foreground hover:text-primary">
-                Naxas IT
-              </a>
-            </p>
-          </footer>
+          <SiteFooter />
           <MobileBottomNav />
           <PwaInstall />
           <NoticePopup />
