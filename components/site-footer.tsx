@@ -24,15 +24,6 @@ export function SiteFooter() {
         <a href="https://naxasit.com" target="_blank" rel="noreferrer" className={linkClass}>
           Naxas IT
         </a>
-        <span aria-hidden="true">·</span>
-        <a
-          href="https://naxasit.com"
-          target="_blank"
-          rel="noreferrer"
-          className={linkClass}
-        >
-          naxasit.com
-        </a>
       </p>
     </footer>
   );
