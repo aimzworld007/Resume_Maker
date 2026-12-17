@@ -18,16 +18,14 @@ export function SiteFooter() {
           <Heart className="h-4 w-4 fill-red-500 text-red-500" aria-label={t("footer.love")} role="img" />
           {t("footer.by")}
         </span>
+        <span className="font-semibold text-foreground">Naxas IT</span>
+        <span aria-hidden="true">·</span>
         <a
           href="https://naxasit.com"
           target="_blank"
           rel="noreferrer"
-          className="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline"
+          className="font-semibold text-primary underline underline-offset-4 hover:no-underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Naxas IT
-        </a>
-        <span aria-hidden="true">·</span>
-        <a href="https://naxasit.com" target="_blank" rel="noreferrer" className="underline-offset-4 hover:text-primary hover:underline">
           naxasit.com
         </a>
       </p>
